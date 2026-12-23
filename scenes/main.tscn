@@ -23,7 +23,7 @@ background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 2
 ambient_light_color = Color(0.42, 0.4, 0.62, 1)
-ambient_light_energy = 0.7
+ambient_light_energy = 1.15
 tonemap_mode = 2
 glow_enabled = true
 glow_intensity = 0.7
@@ -45,13 +45,13 @@ light_energy = 0.6
 shadow_enabled = true
 directional_shadow_max_distance = 80.0
 
-[node name="City" type="NavigationRegion3D" parent="."]
+[node name="City" type="NavigationRegion3D" parent="." groups=["city"]]
 script = ExtResource("2")
 
 [node name="Player" parent="." instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 6)
 
-[node name="Spawner" type="Node" parent="."]
+[node name="Spawner" type="Node" parent="." groups=["spawner"]]
 script = ExtResource("3")
 enemy_scene = ExtResource("6")
 

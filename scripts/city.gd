@@ -17,6 +17,10 @@ const WALLS: Array[Color] = [
 ## Точки на улицах, где могут появляться враги.
 var street_points: Array[Vector3] = []
 
+## Карта навигации для крупных тварей: они не лезут в узкие щели.
+var big_map: RID
+
+var _big_region: RID
 var _rng := RandomNumberGenerator.new()
 var _materials := {}
 
@@ -159,19 +163,37 @@ func _border() -> void:
 
 
 func _bake() -> void:
+	navigation_mesh = _nav_settings(0.75)
+	bake_navigation_mesh(false)
+	var big := _nav_settings(1.25)
+	var source := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(big, source, self)
+	NavigationServer3D.bake_from_source_geometry_data(big, source)
+	big_map = NavigationServer3D.map_create()
+	NavigationServer3D.map_set_active(big_map, true)
+	_big_region = NavigationServer3D.region_create()
+	NavigationServer3D.region_set_map(_big_region, big_map)
+	NavigationServer3D.region_set_navigation_mesh(_big_region, big)
+
+
+func _exit_tree() -> void:
+	NavigationServer3D.free_rid(_big_region)
+	NavigationServer3D.free_rid(big_map)
+
+
+func _nav_settings(radius: float) -> NavigationMesh:
 	var mesh := NavigationMesh.new()
 	mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
 	mesh.geometry_collision_mask = 1
 	mesh.cell_size = 0.25
 	mesh.cell_height = 0.25
-	mesh.agent_radius = 0.75
+	mesh.agent_radius = radius
 	mesh.agent_height = 2.0
 	mesh.agent_max_climb = 0.25
 	# Навигация нужна только на земле, крыши отрезаем.
 	var edge := half_size()
 	mesh.filter_baking_aabb = AABB(Vector3(-edge, -1, -edge), Vector3(edge * 2, 4, edge * 2))
-	navigation_mesh = mesh
-	bake_navigation_mesh(false)
+	return mesh
 
 
 # --- Кирпичики ---

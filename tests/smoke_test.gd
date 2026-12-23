@@ -46,7 +46,7 @@ func _run() -> void:
 	_check("Esc снимает паузу", not paused)
 
 	# Все типы врагов добираются до героя из-за домов и бьют
-	for type in [&"thug", &"pyro", &"runner", &"brute"]:
+	for type: StringName in Enemy.TYPES:
 		player.health = player.max_health
 		var enemy = spawner.spawn(type, Vector3(54, 0.1, 27))
 		var waited := 0.0
@@ -54,66 +54,146 @@ func _run() -> void:
 			await _wait(0.25)
 			waited += 0.25
 		_check("%s нашёл и ударил героя" % type, player.health < player.max_health)
-		enemy.queue_free()
+		_clear()
 		await _wait(0.1)
 	player.health = player.max_health
 
 	# Поглощение каждой силы когтями
-	for type in [&"pyro", &"runner", &"brute"]:
-		var enemy = spawner.spawn(type, _front(player, 2.0))
+	for type in [&"pyro", &"runner", &"brute", &"knight", &"golem", &"storm"]:
+		var enemy = spawner.spawn(type, _front(player, 2.4))
 		await _wait(0.1)
 		player.start_absorb()
 		_check("здорового врага (%s) поглотить нельзя" % type, player._absorbing == null)
-		for i in 20:
+		for i in 60:
 			if enemy.can_be_absorbed():
 				break
-			enemy.global_position = _front(player, 1.8)
+			player.health = player.max_health
+			enemy.global_position = _front(player, 1.8 + enemy.radius())
 			player.claw()
-			await _wait(0.4)
+			await _wait(0.1)
+			if i == 1:
+				await _shot("1_claw_%s" % type)
+			await _wait(0.3)
 		_check("%s ослаб от когтей" % type, enemy.can_be_absorbed())
-		enemy.global_position = _front(player, 1.8)
+		enemy.global_position = _front(player, 1.8 + enemy.radius())
 		player.health = 50.0
 		var power: StringName = enemy.power
 		player.start_absorb()
 		await _wait(0.4)
-		await _shot("2_absorb_%s" % type)
+		if type == &"knight":
+			await _shot("2_absorb")
 		await _wait(0.7)
 		_check("получена сила %s" % power, player.powers.get(power, 0) == 1)
 		_check("поглощение лечит", player.health > 50.0)
 
 	# Каждая сила наносит урон
-	for id in [&"fire", &"dash", &"slam"]:
-		var target = spawner.spawn(&"brute", _front(player, 4.0))
+	player.gain_power(&"blood")
+	for id in Powers.ORDER:
+		player.health = player.max_health
+		var target = spawner.spawn(&"golem", _front(player, 4.0))
 		await _wait(0.1)
 		var before: float = target.health
 		player.select_power(id)
 		player.use_selected_power()
-		await _wait(0.12)
+		if id == &"sword":
+			await _wait(0.4)
+			target.global_position = _front(player, 3.0)
+			player.claw()
+		await _wait(0.14)
 		await _shot("3_power_%s" % id)
+		if id == &"frost":
+			_check("лёд замораживает", target._frozen > 0.0)
 		await _wait(0.6)
 		_check("сила %s наносит урон" % id, target.health < before)
-		target.queue_free()
+		_clear()
 		await _wait(0.2)
 	_check("после рывка столкновения вернулись", player.collision_mask == 5)
 
-	# Повторное поглощение повышает уровень
-	player.gain_power(&"fire")
-	_check("сила растёт", player.powers[&"fire"] == 2)
+	# Меч горит 10 секунд, затем столько же перезаряжается
+	await _wait(1.0)
+	_check("меч ещё горит", player.sword_time > 3.0)
+	await _wait(player.sword_time + 0.1)
+	_check("меч погас, перезарядка 10 секунд", player.sword_time == 0.0 and absf(player.cooldowns[&"sword"] - 10.0) < 0.3)
+
+	# Повторное поглощение повышает уровень выше прежнего предела
+	for i in 30:
+		player.gain_power(&"fire")
+	_check("сила растёт до 20 уровня", player.powers[&"fire"] == Powers.MAX_LEVEL and Powers.MAX_LEVEL == 20)
+
+	# Зверь увеличивает запас здоровья
+	var beast = spawner.spawn(&"beast", _front(player, 2.5))
+	await _wait(0.1)
+	beast.take_damage(beast.health)
+	player.start_absorb()
+	await _wait(1.0)
+	_check("кровь зверя даёт +10 здоровья", player.max_health == 110.0)
+
+	# Босс выходит на 40-й победе и проходит три стадии
+	player.max_health = 100000.0
+	player.health = 100000.0
+	player.global_position = Vector3(18, 0.1, 30)
+	spawner.active = true
+	spawner.start_count = 0
+	spawner.max_count = 0
+	while spawner.kills < 40:
+		_check_quiet(spawner.boss == null, "босс вышел раньше срока")
+		var victim = spawner.spawn(&"thug", Vector3(54, 0.1, 27))
+		victim.take_damage(9999.0)
+		victim.take_damage(9999.0)
+	await _wait(0.2)
+	var boss = spawner.boss
+	_check("босс вышел после 40 побед", boss != null)
+	var models := {}
+	for stage in 3:
+		player.health = player.max_health
+		boss.global_position = _front(player, 7.0 + stage)
+		await _wait(2.0)
+		_check("босс, стадия %d: %s" % [stage + 1, boss.title()], boss.stage == stage)
+		models[boss.stats.model] = true
+		boss.global_position = _front(player, 6.5 + stage * 1.5)
+		boss.model.rotation.y = player.rotation.y + PI
+		boss.state = Enemy.State.CHASE
+		boss.velocity = Vector3.ZERO
+		await _wait(0.35)
+		await _shot("4_boss_%d" % (stage + 1))
+		var waited := 0.0
+		while player.health >= player.max_health and waited < 15.0:
+			await _wait(0.25)
+			waited += 0.25
+		_check("босс бьёт героя", player.health < player.max_health)
+		for attack in boss.stats.attacks:
+			boss._strike(attack)
+			await _wait(1.2)
+		boss.state = Enemy.State.CHASE
+		boss.take_damage(99999.0)
+		if stage < 2:
+			_check("босс не слабеет раньше третьей стадии", not boss.can_be_absorbed())
+			await _wait(2.6)
+	_check("у стадий разные модели", models.size() == 3)
+	_check("после третьей стадии босса можно поглотить", boss.can_be_absorbed())
+	boss.global_position = _front(player, 3.0)
+	player.start_absorb()
+	await _wait(1.0)
+	_check("за босса даётся Кровавая буря", player.powers[&"blood"] == 2 and spawner.boss == null)
+	_check("следующий босс ещё через 40 побед", spawner._next_boss == 80)
+	_clear()
+	await _wait(0.2)
 
 	# Обычная игра: толпа нападает
 	spawner.active = true
 	spawner.start_count = 16
+	spawner.max_count = 24
 	spawner.spawn_interval = 0.1
 	player.max_health = 100000.0
 	player.health = 100000.0
-	await _wait(9.0)
+	await _wait(11.0)
 	_check("толпа собралась", get_nodes_in_group("enemies").size() >= 12)
-	await _shot("4_crowd")
+	await _shot("5_crowd")
 
 	player.take_damage(1000000.0)
 	await _wait(0.6)
 	_check("герой может погибнуть", player.is_dead)
-	await _shot("5_death")
+	await _shot("6_death")
 	await _press(KEY_R)
 	await _wait(0.5)
 	var fresh = current_scene.get_node("Player")
@@ -124,7 +204,7 @@ func _run() -> void:
 
 
 func _front(player: Node3D, distance: float) -> Vector3:
-	return player.global_position + player._camera_forward() * distance + Vector3.UP * 0.1
+	return player.global_position + player.look_forward() * distance + Vector3.UP * 0.1
 
 
 func _press(key: Key) -> void:
@@ -146,6 +226,17 @@ func _check(what: String, ok: bool) -> void:
 	print("[ok] " if ok else "[ОШИБКА] ", what)
 	if not ok:
 		_failed += 1
+
+
+func _check_quiet(ok: bool, problem: String) -> void:
+	if not ok:
+		_check(problem, false)
+
+
+func _clear() -> void:
+	for enemy in get_nodes_in_group("enemies"):
+		enemy.remove_from_group("enemies")
+		enemy.queue_free()
 
 
 func _shot(file: String) -> void:
