@@ -1,0 +1,71 @@
+# Собирает vampire-game.exe, проверяет его на Windows и выкладывает в Releases.
+name: Сборка для Windows
+
+on:
+  workflow_dispatch:
+  push:
+    paths-ignore: ["**.md"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT: 4.4.1-stable
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Скачать Godot и шаблоны экспорта
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          base="https://github.com/godotengine/godot/releases/download/$GODOT"
+          for file in "Godot_v${GODOT}_win64.exe.zip" "Godot_v${GODOT}_export_templates.tpz" SHA512-SUMS.txt; do
+            curl -fsSL --retry 3 -O "$base/$file"
+          done
+          grep -E "(_win64\.exe\.zip|[0-9]-stable_export_templates\.tpz)$" SHA512-SUMS.txt | grep -v mono > sums.txt
+          test "$(wc -l < sums.txt)" -eq 2
+          sha512sum -c sums.txt
+          unzip -q "Godot_v${GODOT}_win64.exe.zip"
+          unzip -q "Godot_v${GODOT}_export_templates.tpz" 'templates/windows_*x86_64*' templates/version.txt
+          dest="$(cygpath "$APPDATA")/Godot/export_templates/${GODOT/-/.}"
+          mkdir -p "$dest" && mv templates/* "$dest/"
+          echo "GODOT_BIN=$(cygpath -m "$PWD")/Godot_v${GODOT}_win64_console.exe" >> "$GITHUB_ENV"
+
+      - name: Проверить механику
+        run: |
+          "$GODOT_BIN" --headless --path . --import
+          "$GODOT_BIN" --headless --fixed-fps 60 --path . -s tests/smoke_test.gd
+
+      - name: Собрать exe
+        run: |
+          mkdir -p build
+          "$GODOT_BIN" --headless --path . --export-release Windows build/vampire-game.exe
+          ls -l build
+
+      - name: Запустить собранный exe
+        run: |
+          cd build
+          timeout 120 ./vampire-game.exe --headless --fixed-fps 60 --quit-after 600 --log-file "$(cygpath -m "$RUNNER_TEMP")/game.log"
+          cat "$RUNNER_TEMP/game.log"
+          grep -q "Godot Engine" "$RUNNER_TEMP/game.log"
+          ! grep -E "SCRIPT ERROR|Parse Error|Failed to load" "$RUNNER_TEMP/game.log"
+
+      - name: Выложить в Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" build/vampire-game.exe \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Прототип, сборка ${{ github.run_number }}" \
+            --notes "Скачай vampire-game.exe и запусти двойным щелчком. Godot не нужен."
