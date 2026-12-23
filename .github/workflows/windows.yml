@@ -36,8 +36,8 @@ jobs:
           grep -E "(_win64\.exe\.zip|[0-9]-stable_export_templates\.tpz)$" SHA512-SUMS.txt | grep -v mono > sums.txt
           test "$(wc -l < sums.txt)" -eq 2
           sha512sum -c sums.txt
-          unzip -q "Godot_v${GODOT}_win64.exe.zip"
-          unzip -q "Godot_v${GODOT}_export_templates.tpz" 'templates/windows_*x86_64*' templates/version.txt
+          7z x -y -bso0 "Godot_v${GODOT}_win64.exe.zip"
+          7z x -y -bso0 -tzip "Godot_v${GODOT}_export_templates.tpz" 'templates/windows_*x86_64*' templates/version.txt
           dest="$(cygpath "$APPDATA")/Godot/export_templates/${GODOT/-/.}"
           mkdir -p "$dest" && mv templates/* "$dest/"
           echo "GODOT_BIN=$(cygpath -m "$PWD")/Godot_v${GODOT}_win64_console.exe" >> "$GITHUB_ENV"
