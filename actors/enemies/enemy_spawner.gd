@@ -119,15 +119,19 @@ func _random_type() -> EnemyData:
 		unlocked = unlocked if hunters.is_empty() else hunters
 	var weights := PackedFloat32Array()
 	for data: EnemyData in unlocked:
-		weights.append(data.spawn_weight)
+		weights.append(data.spawn_chance(session.kills))
 	return unlocked[_dice.rand_weighted(weights)]
 
 
-## Боссы идут в случайном порядке и не повторяются, пока не выйдут все.
+## Первым выходит хозяин места, он в списке первый. Дальше боссы идут в случайном порядке
+## и не повторяются, пока не выйдут все.
 func _on_boss_due() -> void:
 	if not active:
 		return
 	if _boss_order.is_empty():
 		_boss_order = bosses.duplicate()
 		_boss_order.shuffle()
+		if _bosses_spawned == 0:
+			_boss_order.erase(bosses[0])
+			_boss_order.append(bosses[0])
 	spawn_boss.call_deferred(_boss_order.pop_back(), random_point())

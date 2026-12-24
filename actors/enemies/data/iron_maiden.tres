@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/iron_maiden.glb" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/hook_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/rift_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="7"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/bone_prison.tres" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/blade_rain.tres" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/spirit_armor.tres" id="11"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+kind = 2
+duration = 4.0
+strength = 0.2
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+max_distance = 4.0
+damage = 36.0
+windup = 0.8
+cooldown = 1.9
+weight = 2
+pose = &"claws"
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+min_distance = 5.0
+max_distance = 22.0
+damage = 16.0
+windup = 0.8
+cooldown = 2.0
+recharge = 3.6
+weight = 1.4
+pose = &"shoot"
+speed = 27.0
+shape = 2
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("6")
+min_distance = 4.0
+max_distance = 18.0
+damage = 28.0
+windup = 0.9
+cooldown = 2.0
+recharge = 3.4
+weight = 1.2
+pose = &"slam"
+rays = 3
+steps = 7
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[resource]
+script = ExtResource("1")
+id = &"iron_maiden"
+title = "Железная дева"
+model = ExtResource("2")
+color = Color(1, 0.15, 0.1, 1)
+height = 3.1
+radius = 1.0
+health = 560.0
+speed = 3.0
+attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r3"), SubResource("r4")])
+abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+bonus_health = 10.0
+blood = 20.0
+unlock_kills = 46
+spawn_weight = 1.2

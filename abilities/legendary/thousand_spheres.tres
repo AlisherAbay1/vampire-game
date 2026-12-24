@@ -9,7 +9,7 @@
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("2")
 form = ExtResource("3")
-count = 10
+count = 8
 duration = 14.0
 ghostly = false
 

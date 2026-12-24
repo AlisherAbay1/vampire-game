@@ -8,7 +8,7 @@ extends EnemyAttack
 ## Сколько секунд круг горит до удара.
 @export var delay := 1.0
 @export var delay_step := 0.1
-@export var lightning := true
+@export var look := Hazard.Look.LIGHTNING
 ## Круг появляется уже в начале замаха.
 @export var warn_early := true
 
@@ -36,7 +36,7 @@ func _place(enemy: Enemy) -> void:
 		hazard.radius = radius
 		hazard.delay = delay + i * delay_step
 		hazard.color = enemy.data.color
-		hazard.lightning = lightning
+		hazard.look = look
 		hazard.hit = hit(enemy)
 		hazard.against_monsters = enemy.allegiance.fights_monsters()
 		hazard.place(enemy.get_parent(), enemy.target.global_position + offset)

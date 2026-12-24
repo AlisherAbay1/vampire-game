@@ -44,6 +44,12 @@ def basis(direction, hint=(0, 0, 1)):
 
 # --- Формы: функция расстояния от точек P (N, 3) ---
 
+def bounded(f, center, radius):
+    """Помечает форму шаром, за которым её можно не считать: лепка идёт в разы быстрее."""
+    f.bound = (np.asarray(center, float), float(radius))
+    return f
+
+
 def cone(a, b, r1, r2):
     a, b = np.asarray(a, float), np.asarray(b, float)
     ba = b - a
@@ -52,7 +58,7 @@ def cone(a, b, r1, r2):
     def f(p):
         t = np.clip((p - a) @ ba / l2, 0, 1)
         return np.linalg.norm(p - a - t[:, None] * ba, axis=1) - (r1 + (r2 - r1) * t)
-    return f
+    return bounded(f, (a + b) / 2, np.sqrt(l2) / 2 + max(r1, r2))
 
 
 def ell(c, r, rot=None):
@@ -65,7 +71,7 @@ def ell(c, r, rot=None):
         k0 = np.linalg.norm(q / r, axis=1)
         k1 = np.linalg.norm(q / (r * r), axis=1)
         return np.where(k0 < 1e-6, -r.min(), k0 * (k0 - 1) / np.maximum(k1, 1e-9))
-    return f
+    return bounded(f, c, r.max())
 
 
 def box(c, h, rnd=0.01, rot=None):
@@ -77,7 +83,7 @@ def box(c, h, rnd=0.01, rot=None):
             q = q @ rot.T
         q = np.abs(q) - (h - rnd)
         return np.linalg.norm(np.maximum(q, 0), axis=1) + np.minimum(q.max(axis=1), 0) - rnd
-    return f
+    return bounded(f, c, np.linalg.norm(h))
 
 
 def belt(c, rx, rz, h, rnd=0.012):
@@ -91,7 +97,14 @@ def belt(c, rx, rz, h, rnd=0.012):
         top = np.abs(q[:, 1]) - h + rnd
         out = np.hypot(np.maximum(side, 0), np.maximum(top, 0))
         return out + np.minimum(np.maximum(side, top), 0) - rnd
-    return f
+    return bounded(f, c, np.hypot(max(rx, rz), h))
+
+
+def turned(f, at, rot):
+    """Форма f, построенная в нуле, повёрнутая и поставленная в точку at."""
+    def g(p):
+        return f((p - at) @ rot.T)
+    return bounded(g, at, f.bound[1])
 
 
 def crystal(a, b, w):
@@ -107,7 +120,7 @@ def crystal(a, b, w):
         t = q[:, 1] / length
         width = w * np.where(t < 0.55, 0.75 + 0.45 * t, (1 - t) / 0.45)
         return np.maximum((side - width) * 0.85, -q[:, 1])
-    return f
+    return bounded(f, (a + b) / 2, length / 2 + w)
 
 
 def skirt(top, bottom, r0, r1, folds=9, amp=0.02, flat=1.25, rag=0.04):
@@ -141,6 +154,24 @@ MATERIALS = {
 }
 
 
+# Дальше этого расстояния от формы её вклад не считается.
+MARGIN = 0.12
+FAR = 9.0
+
+
+def _near(f, p):
+    """Номера точек рядом с формой или None, если границ у неё нет."""
+    if not hasattr(f, "bound"):
+        return None
+    center, radius = f.bound
+    away = p - center
+    return np.flatnonzero(np.einsum("ij,ij->i", away, away) < (radius + MARGIN) ** 2)
+
+
+def _join(d, e, k, cut):
+    return -smin(-d, e, k) if cut else smin(d, e, k)
+
+
 class Group:
     def __init__(self, mat, k, res, bump, bump_freq, keep, glow):
         self.mat, self.k, self.res = mat, k, res
@@ -156,12 +187,46 @@ class Group:
         return self
 
     def sdf(self, p):
-        d = np.full(len(p), 9.0)
+        d = np.full(len(p), FAR)
         for f, _, _, k, cut in self.prims:
-            e = f(p)
-            d = -smin(-d, e, k) if cut else smin(d, e, k)
+            near = _near(f, p)
+            if near is None:
+                d = _join(d, f(p), k, cut)
+            elif len(near):
+                d[near] = _join(d[near], f(p[near]), k, cut)
+        return self._bumpy(d, p)
+
+    def sample(self, lo, n):
+        """То же на решётке: форма считается только в своём кубе ячеек."""
+        d = np.full(n, FAR)
+        for f, _, _, k, cut in self.prims:
+            start, stop = np.zeros(3, int), n
+            if hasattr(f, "bound"):
+                center, radius = f.bound
+                reach = radius + MARGIN
+                start = np.clip(np.floor((center - reach - lo) / self.res).astype(int), 0, n)
+                stop = np.clip(np.ceil((center + reach - lo) / self.res).astype(int) + 1, 0, n)
+                if (stop <= start).any():
+                    continue
+            for x in range(start[0], stop[0], 16):
+                part = (slice(x, min(x + 16, stop[0])), slice(start[1], stop[1]), slice(start[2], stop[2]))
+                e = f(self._cells(lo, part)).reshape(d[part].shape)
+                d[part] = _join(d[part], e, k, cut)
         if self.bump:
-            d = d + self.bump * fbm(p, self.bump_freq)
+            for x in range(0, n[0], 16):
+                part = (slice(x, min(x + 16, n[0])), slice(0, n[1]), slice(0, n[2]))
+                d[part] = self._bumpy(d[part].ravel(), self._cells(lo, part)).reshape(d[part].shape)
+        return d
+
+    def _cells(self, lo, part):
+        axes = [lo[i] + np.arange(q.start, q.stop) * self.res for i, q in enumerate(part)]
+        return np.stack(np.meshgrid(*axes, indexing="ij"), -1).reshape(-1, 3)
+
+    def _bumpy(self, d, p):
+        if self.bump:
+            near = np.flatnonzero(np.abs(d) < 0.1)
+            if len(near):
+                d[near] += self.bump * fbm(p[near], self.bump_freq)
         return d
 
 
@@ -181,6 +246,11 @@ class Model:
             self.groups[name] = Group(mat or name, k, res, bump, bump_freq, keep, glow)
         return self.groups[name]
 
+    def lighten(self, share):
+        """Облегчает тяжёлую модель: каждая группа оставляет меньше треугольников."""
+        for g in self.groups.values():
+            g.keep *= share
+
     def surface(self, points, tris, weights, color, mat="cloth"):
         """Тонкая двусторонняя поверхность (плащ, перепонка крыла)."""
         self.raw.append((np.asarray(points, float), np.asarray(tris, int), weights, np.asarray(color, float), mat))
@@ -191,15 +261,7 @@ class Model:
         solid = [q for q in g.prims if not q[4]]
         lo, hi = self._bounds(g, solid)
         n = np.maximum(np.ceil((hi - lo) / g.res).astype(int) + 1, 4)
-        axes = [lo[i] + np.arange(n[i]) * g.res for i in range(3)]
-        d = np.empty(n, np.float32)
-        yy, zz = np.meshgrid(axes[1], axes[2], indexing="ij")
-        for i in range(0, n[0], 16):
-            xs = axes[0][i:i + 16]
-            p = np.empty((len(xs), n[1], n[2], 3))
-            p[..., 0] = xs[:, None, None]
-            p[..., 1], p[..., 2] = yy, zz
-            d[i:i + 16] = g.sdf(p.reshape(-1, 3)).reshape(len(xs), n[1], n[2])
+        d = g.sample(lo, n)
         v, t, _, _ = marching_cubes(d, 0.0)
         v = v * g.res + lo
         if g.keep < 1 and len(t) > 600:
@@ -221,7 +283,13 @@ class Model:
         face = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
         if (face * normal[t[:, 0]]).sum() < 0:
             t = t[:, ::-1]
-        dist = np.stack([q[0](v) for q in solid])
+        dist = np.full((len(solid), len(v)), FAR)
+        for row, (f, *_) in zip(dist, solid):
+            near = _near(f, v)
+            if near is None:
+                row[:] = f(v)
+            else:
+                row[near] = f(v[near])
         w = np.exp(-np.clip((dist - dist.min(0)) / self.blend, 0, 40))
         w /= w.sum(0)
         color = np.einsum("pv,pc->vc", w, np.stack([q[2] for q in solid]))
@@ -298,7 +366,11 @@ class Model:
     def _write(self, path, parts):
         blob, views, accessors = bytearray(), [], []
 
-        def put(arr, kind, comp, target=None, bounds=False):
+        def packed(share):
+            """Доли от 0 до 1 в двух байтах: файл заметно легче, глаз разницы не видит."""
+            return np.round(share * 65535).astype("<u2")
+
+        def put(arr, kind, comp, target=None, bounds=False, share=False):
             while len(blob) % 4:
                 blob.append(0)
             view = {"buffer": 0, "byteOffset": len(blob), "byteLength": arr.nbytes}
@@ -307,6 +379,8 @@ class Model:
             blob.extend(arr.tobytes())
             views.append(view)
             acc = {"bufferView": len(views) - 1, "componentType": comp, "count": len(arr), "type": kind}
+            if share:
+                acc["normalized"] = True
             if bounds:
                 acc["min"], acc["max"] = arr.min(0).tolist(), arr.max(0).tolist()
             accessors.append(acc)
@@ -323,13 +397,13 @@ class Model:
             attributes = {
                 "POSITION": put((v * self.scale).astype("<f4"), "VEC3", 5126, 34962, True),
                 "NORMAL": put(n.astype("<f4"), "VEC3", 5126, 34962),
-                "JOINTS_0": put(top.astype("<u2"), "VEC4", 5123, 34962),
-                "WEIGHTS_0": put(tw.astype("<f4"), "VEC4", 5126, 34962),
+                "JOINTS_0": put(top.astype("u1"), "VEC4", 5121, 34962),
+                "WEIGHTS_0": put(packed(tw), "VEC4", 5123, 34962, share=True),
             }
             if glow is None:
                 rgb = np.clip(c * 1.35, 0, 1) ** 1.9
                 rgba = np.hstack([rgb, np.ones((len(v), 1))])
-                attributes["COLOR_0"] = put(rgba.astype("<f4"), "VEC4", 5126, 34962)
+                attributes["COLOR_0"] = put(packed(rgba), "VEC4", 5123, 34962, share=True)
                 # Координаты в покое и потёртость: по ним шейдер рисует мелкий рельеф.
                 attributes["TEXCOORD_0"] = put(v[:, :2].astype("<f4"), "VEC2", 5126, 34962)
                 attributes["TEXCOORD_1"] = put(np.stack([v[:, 2], edge], 1).astype("<f4"), "VEC2", 5126, 34962)

@@ -29,6 +29,10 @@ static func create(kind: EnemyData.Gait) -> MonsterGait:
 			return HoundGait.new()
 		EnemyData.Gait.FLY:
 			return FlyGait.new()
+		EnemyData.Gait.SLITHER:
+			return SlitherGait.new()
+		EnemyData.Gait.CENTAUR:
+			return CentaurGait.new()
 	return MonsterGait.new()
 
 

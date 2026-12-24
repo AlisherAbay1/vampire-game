@@ -5,6 +5,9 @@ extends EnemyAttack
 @export var flight_time := 1.2
 @export var radius := 3.0
 @export var size := 0.6
+@export var shape := Projectile.Shape.ROCK
+## Что вырывается из места падения.
+@export var look := Hazard.Look.BURST
 
 
 func sound() -> StringName:
@@ -26,11 +29,12 @@ func strike(enemy: Enemy) -> void:
 	warning.radius = radius
 	warning.delay = flight_time
 	warning.color = enemy.data.color
+	warning.look = look
 	warning.hit = hit(enemy)
 	warning.against_monsters = enemy.allegiance.fights_monsters()
 	warning.place(enemy.get_parent(), to)
 	var rock := Projectile.new()
-	rock.shape = Projectile.Shape.ROCK
+	rock.shape = shape
 	rock.size = size
 	rock.color = enemy.data.color
 	rock.gravity = EnemyMover.GRAVITY

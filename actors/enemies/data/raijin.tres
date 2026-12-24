@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/raijin.glb" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/area_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/beam_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="7"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="8"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/thunder_god.tres" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/lightning.tres" id="11"]
+[ext_resource type="Resource" path="res://abilities/data/thunder_step.tres" id="12"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+kind = 4
+duration = 0.8
+strength = 1.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+min_distance = 4.0
+max_distance = 30.0
+damage = 28.0
+windup = 0.7
+cooldown = 2.4
+weight = 2
+pose = &"slam"
+count = 9
+scatter = 8.0
+radius = 2.4
+delay = 0.8
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+min_distance = 4.0
+max_distance = 28.0
+damage = 16.0
+windup = 0.6
+cooldown = 2.4
+weight = 1.1
+pose = &"cast"
+ring = true
+count = 20
+speed = 13.0
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("6")
+min_distance = 5.0
+max_distance = 24.0
+damage = 11.0
+windup = 0.8
+cooldown = 2.0
+recharge = 4.2
+pose = &"cast"
+duration = 1.6
+width = 0.5
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("7")
+max_distance = 3.8
+damage = 32.0
+windup = 0.5
+cooldown = 1.2
+pose = &"swing"
+
+[resource]
+script = ExtResource("1")
+id = &"raijin"
+title = "Райдзин"
+model = ExtResource("2")
+gait = 1
+color = Color(0.6, 0.85, 1, 1)
+height = 2.8
+radius = 0.85
+health = 540.0
+speed = 5.4
+travel = 2
+flight_height = 1.8
+attacks = Array[ExtResource("8")]([SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r5")])
+blood_color = Color(0.3, 0.5, 1, 1)
+abilities = Array[ExtResource("9")]([ExtResource("10"), ExtResource("11"), ExtResource("12")])
+bonus_health = 12.0
+blood = 20.0
+unlock_kills = 64
+spawn_weight = 1.2

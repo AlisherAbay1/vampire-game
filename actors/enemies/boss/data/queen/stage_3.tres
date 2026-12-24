@@ -54,7 +54,7 @@ count = 12
 scatter = 11.0
 radius = 2.8
 delay = 0.9
-lightning = false
+look = 0
 warn_early = false
 
 [sub_resource type="Resource" id="r5"]

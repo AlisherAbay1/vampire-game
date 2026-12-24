@@ -1,6 +1,6 @@
 class_name ProjectileAttack
 extends EnemyAttack
-## Выстрел: один снаряд, веер или кольцо во все стороны.
+## Выстрел: один снаряд, веер или кольцо во все стороны. Можно дать очередью.
 
 @export var count := 1
 @export var spread_degrees := 0.0
@@ -8,6 +8,11 @@ extends EnemyAttack
 @export var size := 0.22
 @export var ring := false
 @export var shape := Projectile.Shape.ORB
+## Насколько быстро снаряд доворачивает за жертвой, радиан в секунду.
+@export var homing := 0.0
+## Сколько залпов подряд и пауза между ними.
+@export var volleys := 1
+@export var volley_gap := 0.18
 
 
 func sound() -> StringName:
@@ -15,13 +20,26 @@ func sound() -> StringName:
 
 
 func strike(enemy: Enemy) -> void:
+	_fire(enemy, 0)
+	if volleys < 2:
+		return
+	var burst := enemy.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	for i in range(1, volleys):
+		burst.tween_interval(volley_gap)
+		burst.tween_callback(_fire.bind(enemy, i))
+
+
+func _fire(enemy: Enemy, volley: int) -> void:
+	if not enemy.is_alive() or enemy.can_be_absorbed() or not is_instance_valid(enemy.target):
+		return
 	var height := 1.1 if ring else enemy.data.height * 0.62
 	var from := enemy.global_position + Vector3.UP * height
 	var aim := (enemy.senses.target_point() - from).normalized()
 	for i in count:
 		var dir := aim
 		if ring:
-			dir = Vector3.FORWARD.rotated(Vector3.UP, TAU * i / count)
+			# Следующее кольцо летит в промежутки предыдущего.
+			dir = Vector3.FORWARD.rotated(Vector3.UP, TAU * (i + volley * 0.5) / count)
 		elif count > 1:
 			var share := float(i) / (count - 1) - 0.5
 			dir = aim.rotated(Vector3.UP, deg_to_rad(spread_degrees) * share)
@@ -34,6 +52,8 @@ func _launch(enemy: Enemy, from: Vector3, dir: Vector3) -> void:
 	projectile.color = enemy.data.color
 	projectile.size = size
 	projectile.shape = shape
+	projectile.homing = homing
+	projectile.prey = enemy.target
 	projectile.target_mask = enemy.allegiance.foe_mask()
 	var blow := hit(enemy)
 	projectile.impact = func(_point: Vector3, collider: Object) -> void:

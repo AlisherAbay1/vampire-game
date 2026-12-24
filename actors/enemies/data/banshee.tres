@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/banshee.glb" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/wave_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="7"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/spirit_wave.tres" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/call_of_dead.tres" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/mirage.tres" id="11"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+kind = 5
+duration = 2.5
+strength = 0.5
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+min_distance = 1.0
+max_distance = 18.0
+damage = 24.0
+windup = 0.9
+cooldown = 2.0
+recharge = 4.0
+weight = 1.5
+pose = &"roar"
+reach = 18.0
+speed = 14.0
+waves = 2
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+min_distance = 4.0
+max_distance = 30.0
+damage = 16.0
+windup = 0.6
+cooldown = 2.6
+weight = 1.4
+pose = &"cast"
+count = 4
+spread_degrees = 70.0
+speed = 11.0
+shape = 5
+homing = 1.6
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("6")
+max_distance = 3.0
+damage = 24.0
+windup = 0.4
+cooldown = 1.2
+pose = &"claws"
+
+[resource]
+script = ExtResource("1")
+id = &"banshee"
+title = "Банши"
+model = ExtResource("2")
+gait = 1
+color = Color(0.3, 1, 0.85, 1)
+height = 2.5
+radius = 0.5
+health = 290.0
+speed = 5.0
+travel = 2
+flight_height = 1.6
+attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r3"), SubResource("r4")])
+blood_color = Color(0.4, 1, 0.9, 1)
+abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+blood = 20.0
+unlock_kills = 36
+spawn_weight = 1.2

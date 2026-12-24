@@ -4,9 +4,18 @@ extends TestSuite
 
 func run() -> void:
 	make_player_immortal()
-	player.global_position = Vector3(18, 0.1, 30)
-	for data in spawner.bosses:
+	player.global_position = arena()
+	for data in bosses():
 		await _fight(data)
+
+
+func bosses() -> Array[BossData]:
+	return spawner.bosses
+
+
+## Просторное место для боя.
+func arena() -> Vector3:
+	return Vector3(18, 0.1, 30)
 
 
 func _fight(data: BossData) -> void:

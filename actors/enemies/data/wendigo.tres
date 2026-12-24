@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/wendigo.glb" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/leap_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/wave_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="7"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/soul_harvest.tres" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/demon_form.tres" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/blood_rush.tres" id="11"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+kind = 2
+duration = 4.0
+strength = 0.2
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+max_distance = 4.2
+damage = 32.0
+windup = 0.45
+cooldown = 1.1
+weight = 2.2
+pose = &"claws"
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+min_distance = 6.0
+max_distance = 22.0
+damage = 34.0
+windup = 0.55
+cooldown = 2.0
+recharge = 3.2
+weight = 1.2
+pose = &"claws"
+landing_radius = 4.0
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("3")
+kind = 5
+duration = 2.5
+strength = 0.5
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("6")
+min_distance = 1.0
+max_distance = 14.0
+damage = 18.0
+windup = 0.9
+cooldown = 1.6
+recharge = 6.0
+weight = 0.7
+pose = &"roar"
+reach = 14.0
+statuses = Array[ExtResource("3")]([SubResource("r4")])
+
+[resource]
+script = ExtResource("1")
+id = &"wendigo"
+title = "Вендиго"
+model = ExtResource("2")
+color = Color(1, 0.25, 0.1, 1)
+height = 2.9
+radius = 0.75
+health = 400.0
+speed = 7.2
+travel = 1
+attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r3"), SubResource("r5")])
+abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+bonus_health = 8.0
+blood = 20.0
+unlock_kills = 22
+spawn_weight = 1.2

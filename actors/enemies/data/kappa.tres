@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/kappa.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/wave_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/pool_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="7"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/water_dragon.tres" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/water_wheel.tres" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/swamp.tres" id="11"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+max_distance = 4.0
+damage = 30.0
+windup = 0.7
+cooldown = 1.6
+weight = 2
+pose = &"claws"
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+kind = 5
+duration = 2.5
+strength = 0.5
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+min_distance = 1.0
+max_distance = 16.0
+damage = 24.0
+windup = 0.8
+cooldown = 2.0
+recharge = 3.6
+weight = 1.2
+pose = &"slam"
+reach = 16.0
+statuses = Array[ExtResource("4")]([SubResource("r2")])
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("4")
+kind = 6
+duration = 1.2
+strength = 1.0
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("6")
+min_distance = 5.0
+max_distance = 20.0
+damage = 6.0
+windup = 0.7
+cooldown = 2.0
+recharge = 4.0
+pose = &"cast"
+look = 7
+radius = 3.6
+accent = Color(0.2, 0.5, 0.6, 1)
+statuses = Array[ExtResource("4")]([SubResource("r4")])
+
+[resource]
+script = ExtResource("1")
+id = &"kappa"
+title = "Каппа-великан"
+model = ExtResource("2")
+color = Color(0.3, 0.8, 1, 1)
+height = 2.9
+radius = 0.95
+health = 430.0
+speed = 4.0
+attacks = Array[ExtResource("7")]([SubResource("r1"), SubResource("r3"), SubResource("r5")])
+blood_color = Color(0.2, 0.6, 0.3, 1)
+abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+bonus_health = 8.0
+blood = 20.0
+unlock_kills = 14
+spawn_weight = 1.2

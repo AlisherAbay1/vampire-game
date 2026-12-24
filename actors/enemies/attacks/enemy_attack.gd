@@ -6,7 +6,10 @@ extends Resource
 @export var max_distance := 2.0
 @export var damage := 8.0
 @export var windup := 0.45
+## Пауза после удара перед любой следующей атакой.
 @export var cooldown := 1.2
+## Через сколько секунд враг может повторить именно эту атаку. Остальные ему доступны.
+@export var recharge := 0.0
 ## Чем больше, тем чаще враг выбирает эту атаку из подходящих.
 @export var weight := 1.0
 ## Имя приёма из actors/enemies/animation/moves.
@@ -30,6 +33,11 @@ func needs_sight() -> bool:
 
 ## Годится ли тем, кто дерётся с монстрами.
 func suits_thralls() -> bool:
+	return true
+
+
+## Ранит ли сама. Призыв и лечение не ранят.
+func is_harmful() -> bool:
 	return true
 
 

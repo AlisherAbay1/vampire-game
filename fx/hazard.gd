@@ -2,10 +2,13 @@ class_name Hazard
 extends Node3D
 ## Опасное место на земле: круг предупреждает, затем туда бьёт атака.
 
+## Что вырывается из круга вместе с ударом.
+enum Look { BURST, LIGHTNING, SPIKES, CORN, POPCORN }
+
 var radius := 2.0
 var delay := 0.8
 var color := Color.WHITE
-var lightning := false
+var look := Look.BURST
 ## Чем бьёт. Без него круг только предупреждает.
 var hit: Hit
 ## Бьёт монстров, а не вампира и его слуг.
@@ -50,9 +53,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _strike() -> void:
-	if lightning:
-		var sky := global_position + Vector3.UP * 26.0
-		SpellFx.bolt(get_parent(), sky, global_position, color, 0.16, 0.35)
+	_erupt()
 	if hit == null:
 		return
 	Fx.burst(get_parent(), global_position + Vector3.UP * 0.5, color, radius)
@@ -62,3 +63,16 @@ func _strike() -> void:
 		var to := victim.global_position - global_position
 		if absf(to.y) < 2.5 and Vector2(to.x, to.z).length() <= radius + 0.3 + victim.girth():
 			victim.take_hit(hit)
+
+
+func _erupt() -> void:
+	match look:
+		Look.LIGHTNING:
+			var sky := global_position + Vector3.UP * 26.0
+			SpellFx.bolt(get_parent(), sky, global_position, color, 0.16, 0.35)
+		Look.SPIKES:
+			SpellFx.spikes(get_parent(), global_position, color, radius)
+		Look.CORN:
+			CornFx.stalks(get_parent(), global_position, radius)
+		Look.POPCORN:
+			CornFx.popcorn(get_parent(), global_position, radius)

@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/bone_dragon.glb" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/leap_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/pool_attack.gd" id="7"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="8"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/abyss_breath.tres" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/bone_prison.tres" id="11"]
+[ext_resource type="Resource" path="res://abilities/data/repulsion.tres" id="12"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+kind = 5
+duration = 2.5
+strength = 0.5
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+min_distance = 5.0
+max_distance = 30.0
+damage = 18.0
+windup = 0.7
+cooldown = 2.6
+weight = 1.8
+pose = &"breath"
+count = 9
+spread_degrees = 50.0
+speed = 19.0
+volleys = 3
+volley_gap = 0.25
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("3")
+kind = 2
+duration = 4.0
+strength = 0.2
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("5")
+max_distance = 5.0
+damage = 44.0
+windup = 0.5
+cooldown = 1.2
+weight = 2
+pose = &"bite"
+statuses = Array[ExtResource("3")]([SubResource("r3")])
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("6")
+min_distance = 8.0
+max_distance = 26.0
+damage = 42.0
+windup = 0.7
+cooldown = 2.0
+recharge = 3.8
+pose = &"rear"
+landing_radius = 6.0
+
+[sub_resource type="Resource" id="r6"]
+script = ExtResource("7")
+min_distance = 6.0
+max_distance = 26.0
+damage = 11.0
+windup = 0.8
+cooldown = 2.0
+recharge = 4.6
+weight = 0.8
+pose = &"breath"
+count = 3
+radius = 3.2
+accent = Color(0.3, 0.8, 1, 1)
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[resource]
+script = ExtResource("1")
+id = &"bone_dragon"
+title = "Костяной дракон"
+model = ExtResource("2")
+gait = 5
+color = Color(0.3, 0.85, 1, 1)
+height = 3.4
+radius = 1.25
+health = 1150.0
+speed = 6.4
+travel = 2
+flight_height = 1.8
+attacks = Array[ExtResource("8")]([SubResource("r2"), SubResource("r4"), SubResource("r5"), SubResource("r6")])
+blood_color = Color(0.3, 0.8, 1, 1)
+abilities = Array[ExtResource("9")]([ExtResource("10"), ExtResource("11"), ExtResource("12")])
+bonus_health = 24.0
+blood = 40.0
+unlock_kills = 120
+spawn_weight = 0.9

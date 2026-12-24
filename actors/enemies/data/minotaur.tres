@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/minotaur.glb" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/charge_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/wave_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="7"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/oni_club.tres" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/slam.tres" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/inner_gates.tres" id="11"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+kind = 4
+duration = 0.8
+strength = 1.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+min_distance = 7.0
+max_distance = 28.0
+damage = 40.0
+windup = 0.8
+cooldown = 2.0
+recharge = 3.4
+weight = 1.8
+pose = &"roar"
+speed = 28.0
+width = 2.0
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+max_distance = 4.6
+damage = 38.0
+windup = 0.65
+cooldown = 1.5
+weight = 2.2
+pose = &"swing"
+shockwave = true
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("6")
+min_distance = 1.0
+max_distance = 16.0
+damage = 28.0
+windup = 0.8
+cooldown = 2.0
+recharge = 4.2
+pose = &"slam"
+reach = 16.0
+
+[resource]
+script = ExtResource("1")
+id = &"minotaur"
+title = "Минотавр"
+model = ExtResource("2")
+color = Color(1, 0.35, 0.05, 1)
+height = 3.2
+radius = 1.05
+health = 660.0
+speed = 5.0
+attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r3"), SubResource("r4")])
+abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+bonus_health = 14.0
+blood = 20.0
+unlock_kills = 24
+spawn_weight = 1.2

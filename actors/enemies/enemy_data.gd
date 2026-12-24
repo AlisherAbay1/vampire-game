@@ -3,13 +3,15 @@ extends Resource
 ## Описание типа врага. Поведение складывается из списка атак.
 
 ## Как существо передвигается, от этого зависит анимация.
-enum Gait { WALK, HOVER, CRAWL, HOP, HOUND, FLY }
+enum Gait { WALK, HOVER, CRAWL, HOP, HOUND, FLY, SLITHER, CENTAUR }
 
 ## Где существо может пройти: по улицам, ещё и по стенам или по воздуху.
 enum Travel { GROUND, WALLS, AIR }
 
 ## С этого радиуса тварь считается крупной и ходит только по широким проходам.
 const BIG_RADIUS := 0.6
+## Столько побед после знакомства тварь встречается в полную силу.
+const FRESH_KILLS := 60.0
 
 @export var id: StringName
 @export var title := ""
@@ -53,6 +55,12 @@ const BIG_RADIUS := 0.6
 
 func is_big() -> bool:
 	return radius >= BIG_RADIUS
+
+
+## Насколько часто появляется после стольких побед: слабые понемногу уступают место новым.
+func spawn_chance(kills: int) -> float:
+	var stale := maxf(kills - unlock_kills - FRESH_KILLS, 0.0) / FRESH_KILLS
+	return spawn_weight / (1.0 + stale)
 
 
 ## Достанет ли существо того, кто стоит на крыше.

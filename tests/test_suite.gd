@@ -28,7 +28,19 @@ func bind_scene() -> void:
 
 ## Где проходит проверка.
 func location() -> LocationData:
-	return load("res://world/locations/city.tres")
+	return place("city")
+
+
+func place(id: String) -> LocationData:
+	return load("res://world/locations/%s.tres" % id)
+
+
+## Те из жителей, кого нет в уже проверенных местах. property: roster или bosses.
+func newcomers(residents: Array, known: Array, property: StringName) -> Array:
+	var seen := []
+	for id: String in known:
+		seen.append_array(place(id).get(property))
+	return residents.filter(func(data: Resource) -> bool: return data not in seen)
 
 
 func run() -> void:

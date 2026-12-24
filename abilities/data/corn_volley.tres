@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+count = 24
+spread_degrees = 9.0
+speed = 34.0
+size = 0.16
+shape = 7
+interval = 0.05
+push = 3.0
+
+[resource]
+script = ExtResource("1")
+id = &"corn_volley"
+title = "Кукурузная очередь"
+description = "Вампир расстреливает врагов зёрнами. Трофей Кукурузного барона."
+school = 0
+element = 3
+color = Color(1, 0.72, 0.12, 1)
+damage = 11.0
+cooldown = 6.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Очередь"
+essence = "урожая"
+accent = Color(0.45, 0.7, 0.15, 1)
+sound = &"corn"

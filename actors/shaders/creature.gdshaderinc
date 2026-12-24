@@ -118,6 +118,10 @@ void fragment() {
 	} else {
 		EMISSION = base * (0.1 + rim * 0.7);
 	}
+	if (style != ICE && style != JELLY) {
+		// Слабый собственный свет: тёмные твари не сливаются с ночной улицей.
+		EMISSION = albedo * (0.12 + rim * 0.4) + vec3(0.05, 0.05, 0.08) * rim;
+	}
 	ALBEDO = albedo;
 	METALLIC = style == METAL ? metallic * (1.0 - smoothstep(0.6, 0.8, large) * 0.6) : metallic;
 	ROUGHNESS = clamp(rough, 0.04, 1.0);

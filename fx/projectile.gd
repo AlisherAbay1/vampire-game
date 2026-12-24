@@ -2,7 +2,7 @@ class_name Projectile
 extends Node3D
 ## Летящий снаряд. Не знает, кто его выпустил: о попадании сообщает через impact.
 
-enum Shape { ORB, BLADE, NEEDLE, ROCK, BIRD, SKULL }
+enum Shape { ORB, BLADE, NEEDLE, ROCK, BIRD, SKULL, COB, KERNEL }
 
 const HOMING_REACH := 30.0
 
@@ -15,6 +15,8 @@ var shape := Shape.ORB
 var pierce := false
 ## Насколько быстро доворачивает к ближайшему врагу, радиан в секунду.
 var homing := 0.0
+## За кем гонится. Без него самонаведение ищет ближайшего врага.
+var prey: Actor
 var lifetime := 4.0
 var blast_radius := 0.0
 ## Слой тех, в кого можно попасть, кроме стен.
@@ -32,17 +34,21 @@ func launch(parent: Node, from: Vector3) -> void:
 
 func _ready() -> void:
 	add_child(ProjectileLook.body(self))
-	add_child(ProjectileLook.trail(self))
 	if shape != Shape.ROCK:
-		get_parent().add_child.call_deferred(Ribbon.create(self, color, size * 0.7))
+		var width := size * ProjectileLook.ribbon_share(shape)
+		get_parent().add_child.call_deferred(Ribbon.create(self, color, width))
 	if size >= 0.45 and shape == Shape.ORB:
 		add_child(ProjectileLook.orbit(self))
+	_turn_forward()
+	# Зёрна летят десятками: дым и свет у каждого лишние.
+	if shape == Shape.KERNEL:
+		return
+	add_child(ProjectileLook.trail(self))
 	var light := OmniLight3D.new()
 	light.light_color = color
 	light.light_energy = 2.0
 	light.omni_range = 6.0
 	add_child(light)
-	_turn_forward()
 
 
 func _physics_process(delta: float) -> void:
@@ -94,10 +100,13 @@ func _explode(point: Vector3, collider: Object) -> void:
 
 
 func _steer(delta: float) -> void:
-	var enemy := Targeting.nearest(get_tree(), global_position, HOMING_REACH)
-	if enemy == null:
+	# Жертва могла исчезнуть, пока снаряд летел.
+	var quarry: Actor = prey if is_instance_valid(prey) else null
+	if quarry == null:
+		quarry = Targeting.nearest(get_tree(), global_position, HOMING_REACH)
+	if quarry == null:
 		return
-	var wanted := (enemy.center() - global_position).normalized()
+	var wanted := (quarry.center() - global_position).normalized()
 	var dir := velocity.normalized()
 	if dir.dot(wanted) < 0.999:
 		var turn := minf(homing * delta / maxf(dir.angle_to(wanted), 0.01), 1.0)

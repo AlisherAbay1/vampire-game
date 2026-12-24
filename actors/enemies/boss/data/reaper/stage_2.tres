@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/reaper_2.glb" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/charge_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/rift_attack.gd" id="7"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="8"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/reaper_scythe.tres" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/soul_harvest.tres" id="11"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+kind = 4
+duration = 0.8
+strength = 1.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+min_distance = 8.0
+max_distance = 34.0
+damage = 38.0
+windup = 0.65
+cooldown = 2.8
+weight = 1.8
+pose = &"rear"
+speed = 32.0
+width = 2.6
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("3")
+kind = 2
+duration = 4.0
+strength = 0.2
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("5")
+max_distance = 6.4
+damage = 36.0
+windup = 0.5
+cooldown = 1.1
+weight = 2.4
+pose = &"swing"
+shockwave = true
+statuses = Array[ExtResource("3")]([SubResource("r3")])
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("6")
+min_distance = 5.0
+max_distance = 30.0
+damage = 17.0
+windup = 0.6
+cooldown = 2.4
+weight = 1.3
+pose = &"cast"
+count = 7
+spread_degrees = 60.0
+speed = 22.0
+shape = 1
+
+[sub_resource type="Resource" id="r6"]
+script = ExtResource("3")
+kind = 5
+duration = 2.5
+strength = 0.5
+
+[sub_resource type="Resource" id="r7"]
+script = ExtResource("7")
+min_distance = 5.0
+max_distance = 24.0
+damage = 32.0
+windup = 0.75
+cooldown = 3.0
+weight = 1.1
+pose = &"rear"
+rays = 5
+spread_degrees = 110.0
+look = 2
+statuses = Array[ExtResource("3")]([SubResource("r6")])
+
+[resource]
+script = ExtResource("1")
+id = &"reaper_2"
+title = "Всадник на бледном коне"
+model = ExtResource("2")
+model_scale = 1.5
+gait = 7
+color = Color(0.35, 0.75, 1, 1)
+height = 5.6
+radius = 1.2
+health = 2300.0
+speed = 8.6
+attacks = Array[ExtResource("8")]([SubResource("r2"), SubResource("r4"), SubResource("r5"), SubResource("r7")])
+blood_color = Color(0.35, 0.75, 1, 1)
+abilities = Array[ExtResource("9")]([ExtResource("10"), ExtResource("11")])
+blood = 120.0
+spawn_weight = 1.0

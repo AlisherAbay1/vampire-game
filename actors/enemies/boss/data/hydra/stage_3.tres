@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/hydra_3.glb" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/beam_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/wave_attack.gd" id="7"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/leap_attack.gd" id="8"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="9"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/swamp.tres" id="11"]
+[ext_resource type="Resource" path="res://abilities/data/water_dragon.tres" id="12"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+kind = 1
+duration = 5.0
+strength = 0.18
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+kind = 2
+duration = 4.0
+strength = 0.2
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("4")
+max_distance = 7.4
+damage = 40.0
+windup = 0.5
+cooldown = 1.0
+weight = 2.6
+pose = &"bite"
+statuses = Array[ExtResource("3")]([SubResource("r1"), SubResource("r2")])
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("3")
+kind = 0
+duration = 3.0
+strength = 0.22
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("5")
+min_distance = 4.0
+max_distance = 30.0
+damage = 18.0
+windup = 0.6
+cooldown = 1.9
+weight = 1.8
+pose = &"breath"
+count = 9
+spread_degrees = 100.0
+speed = 15.0
+homing = 1.8
+volleys = 3
+volley_gap = 0.3
+statuses = Array[ExtResource("3")]([SubResource("r4")])
+
+[sub_resource type="Resource" id="r6"]
+script = ExtResource("6")
+min_distance = 5.0
+max_distance = 28.0
+damage = 13.0
+windup = 0.8
+cooldown = 2.0
+recharge = 3.6
+weight = 1.1
+pose = &"breath"
+duration = 2.0
+width = 0.8
+statuses = Array[ExtResource("3")]([SubResource("r4")])
+
+[sub_resource type="Resource" id="r7"]
+script = ExtResource("7")
+min_distance = 1.0
+max_distance = 24.0
+damage = 34.0
+windup = 0.8
+cooldown = 2.0
+recharge = 3.4
+weight = 1.2
+pose = &"rear"
+reach = 24.0
+waves = 2
+
+[sub_resource type="Resource" id="r8"]
+script = ExtResource("8")
+min_distance = 9.0
+max_distance = 28.0
+damage = 40.0
+windup = 0.7
+cooldown = 2.0
+recharge = 3.6
+weight = 0.9
+pose = &"rear"
+landing_radius = 7.0
+
+[resource]
+script = ExtResource("1")
+id = &"hydra_3"
+title = "Бессмертная гидра"
+model = ExtResource("2")
+model_scale = 1.7
+gait = 4
+color = Color(0.6, 1, 0.2, 1)
+height = 6.6
+radius = 1.4
+health = 3000.0
+speed = 5.6
+travel = 1
+attacks = Array[ExtResource("9")]([SubResource("r3"), SubResource("r5"), SubResource("r6"), SubResource("r7"), SubResource("r8")])
+blood_color = Color(0.4, 0.8, 0.1, 1)
+abilities = Array[ExtResource("10")]([ExtResource("11"), ExtResource("12")])
+blood = 120.0
+spawn_weight = 1.0

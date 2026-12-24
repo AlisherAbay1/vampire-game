@@ -89,6 +89,29 @@ static func ice_wave(
 		tween.tween_callback(spike.queue_free)
 
 
+## Шипы, пронзающие землю внутри круга.
+static func spikes(parent: Node, pos: Vector3, color: Color, radius: float) -> void:
+	var mat := FxMaterials.rock(color)
+	for i in 9:
+		var away := sqrt(i / 9.0) * radius * 0.85
+		var at := pos + Vector3(cos(i * 2.4), 0, sin(i * 2.4)) * away
+		if FxMaterials.blocks_view(parent, at):
+			continue
+		var height := randf_range(1.4, 2.6) * (1.3 - away / radius * 0.5)
+		var spike := MeshInstance3D.new()
+		spike.mesh = FxMaterials.spike()
+		spike.material_override = mat
+		parent.add_child(spike)
+		spike.global_position = at + Vector3.DOWN * height * 0.5
+		spike.rotation = Vector3(randf_range(-0.25, 0.25), randf() * TAU, randf_range(-0.25, 0.25))
+		spike.scale = Vector3(height * 0.3, height, height * 0.3)
+		var tween := spike.create_tween()
+		tween.tween_property(spike, "position:y", at.y + height * 0.4, 0.08)
+		tween.tween_interval(0.5)
+		tween.tween_property(spike, "position:y", at.y - height, 0.35)
+		tween.tween_callback(spike.queue_free)
+
+
 ## Росчерки клинков вокруг точки.
 static func slashes(
 	parent: Node, center: Vector3, color: Color, radius: float, amount := 12

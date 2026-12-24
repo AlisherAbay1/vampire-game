@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/scorpion.glb" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/pool_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="7"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/thorn_forest.tres" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/bone_spears.tres" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/lava_lake.tres" id="11"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+kind = 2
+duration = 4.0
+strength = 0.2
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+max_distance = 4.4
+damage = 30.0
+windup = 0.4
+cooldown = 1.2
+weight = 2
+pose = &"claws"
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("3")
+kind = 1
+duration = 5.0
+strength = 0.18
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("5")
+min_distance = 5.0
+max_distance = 24.0
+damage = 20.0
+windup = 0.55
+cooldown = 2.2
+weight = 1.2
+pose = &"roar"
+count = 3
+spread_degrees = 20.0
+speed = 24.0
+shape = 2
+size = 0.35
+statuses = Array[ExtResource("3")]([SubResource("r3")])
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("3")
+kind = 0
+duration = 3.0
+strength = 0.22
+
+[sub_resource type="Resource" id="r6"]
+script = ExtResource("6")
+min_distance = 5.0
+max_distance = 20.0
+damage = 9.0
+windup = 0.7
+cooldown = 2.0
+recharge = 4.2
+weight = 0.8
+pose = &"cast"
+look = 4
+radius = 3.0
+accent = Color(1, 0.7, 0.2, 1)
+statuses = Array[ExtResource("3")]([SubResource("r5")])
+
+[resource]
+script = ExtResource("1")
+id = &"scorpion"
+title = "Адский скорпион"
+model = ExtResource("2")
+gait = 2
+color = Color(1, 0.4, 0.05, 1)
+height = 2.0
+radius = 1.05
+health = 420.0
+speed = 6.4
+travel = 1
+attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r4"), SubResource("r6")])
+blood_color = Color(1, 0.5, 0.1, 1)
+abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+bonus_health = 8.0
+blood = 20.0
+unlock_kills = 9
+spawn_weight = 1.2

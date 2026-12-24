@@ -4,7 +4,23 @@ extends Node
 
 static var _dice := RandomNumberGenerator.new()
 
+## Сколько ещё перезаряжается каждая из редких атак.
+var _spent: Dictionary[EnemyAttack, float] = {}
+
 @onready var _body: Enemy = owner
+
+
+func _physics_process(delta: float) -> void:
+	for attack: EnemyAttack in _spent.keys():
+		_spent[attack] -= delta
+		if _spent[attack] <= 0.0:
+			_spent.erase(attack)
+
+
+## Редкая атака уходит на перезарядку.
+func spend(attack: EnemyAttack) -> void:
+	if attack.recharge > 0.0:
+		_spent[attack] = attack.recharge
 
 
 func to_target() -> Vector3:
@@ -64,4 +80,6 @@ func pick_attack(distance: float) -> EnemyAttack:
 func _can_use(attack: EnemyAttack, distance: float) -> bool:
 	if _body.allegiance.fights_monsters() and not attack.suits_thralls():
 		return false
-	return attack.fits(distance) and (not attack.needs_sight() or sees_target())
+	if attack in _spent or not attack.fits(distance):
+		return false
+	return not attack.needs_sight() or sees_target()

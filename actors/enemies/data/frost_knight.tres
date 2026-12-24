@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/frost_knight.glb" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/rift_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/charge_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="7"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/ice_age.tres" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/moon_fang.tres" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/ice_fortress.tres" id="11"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+kind = 5
+duration = 2.5
+strength = 0.5
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+max_distance = 4.8
+damage = 42.0
+windup = 0.7
+cooldown = 1.4
+weight = 2.4
+pose = &"swing"
+shockwave = true
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+min_distance = 4.0
+max_distance = 22.0
+damage = 34.0
+windup = 0.8
+cooldown = 3.0
+weight = 1.4
+pose = &"slam"
+rays = 3
+steps = 8
+look = 2
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("3")
+kind = 3
+duration = 1.0
+strength = 1.0
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("6")
+min_distance = 7.0
+max_distance = 20.0
+damage = 36.0
+windup = 0.7
+cooldown = 2.0
+recharge = 4.2
+weight = 0.9
+pose = &"stab"
+speed = 24.0
+statuses = Array[ExtResource("3")]([SubResource("r4")])
+
+[resource]
+script = ExtResource("1")
+id = &"frost_knight"
+title = "Рыцарь стужи"
+model = ExtResource("2")
+color = Color(0.45, 0.85, 1, 1)
+height = 3.1
+radius = 0.95
+health = 780.0
+speed = 4.8
+attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r3"), SubResource("r5")])
+blood_color = Color(0.4, 0.7, 1, 1)
+abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+bonus_health = 16.0
+blood = 20.0
+unlock_kills = 78
+spawn_weight = 1.2

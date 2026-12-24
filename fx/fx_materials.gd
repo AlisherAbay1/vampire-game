@@ -7,6 +7,8 @@ const WAVE := preload("res://fx/shaders/wave_ring.gdshader")
 const AURA := preload("res://fx/shaders/aura.gdshader")
 const BEAM := preload("res://fx/shaders/beam.gdshader")
 const MAX_MESHES := 200
+## Ближе этого к камере крупные предметы эффектов не ставятся.
+const VIEW_GAP := 1.5
 
 static var _auras: Dictionary[Color, ShaderMaterial] = {}
 static var _soft_texture: GradientTexture2D
@@ -215,3 +217,12 @@ static func wet(color: Color) -> StandardMaterial3D:
 	mat.emission = color
 	mat.emission_energy_multiplier = 0.35
 	return mat
+
+
+## Предмет, выросший прямо перед камерой, закрыл бы весь экран.
+static func blocks_view(parent: Node, at: Vector3) -> bool:
+	var eye := parent.get_viewport().get_camera_3d()
+	if eye == null:
+		return false
+	var away := eye.global_position - at
+	return Vector2(away.x, away.z).length() < VIEW_GAP

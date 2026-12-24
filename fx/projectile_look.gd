@@ -30,7 +30,20 @@ static func body(projectile: Projectile) -> MeshInstance3D:
 		Projectile.Shape.ROCK:
 			node.mesh = _rock(size)
 			node.material_override = FxMaterials.rock(color)
+		Projectile.Shape.COB:
+			node.mesh = CornFx.cob_mesh()
+			node.scale = Vector3.ONE * size * 4.0
+			node.rotation.x = -PI * 0.5
+		Projectile.Shape.KERNEL:
+			node.mesh = FxMaterials.ball()
+			node.scale = Vector3(1.6, 1.3, 2.2) * size
+			node.material_override = FxMaterials.glow(color, 0.8)
 	return node
+
+
+## Ширина ленты в размерах снаряда. За кукурузой она тонкая, чтобы были видны сами зёрна.
+static func ribbon_share(shape: Projectile.Shape) -> float:
+	return 0.15 if shape in [Projectile.Shape.COB, Projectile.Shape.KERNEL] else 0.7
 
 
 ## Вокруг крупной сферы кружатся лезвия второго цвета.

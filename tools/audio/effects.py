@@ -153,6 +153,18 @@ def ice(v):
     return reverb(mix(*parts, (crack, 0, 0.8)), 1.0, 0.3)
 
 
+def corn(v):
+    """Лопающаяся кукуруза: россыпь глухих щелчков."""
+    rng = np.random.RandomState(300 + v)
+    pops = []
+    for _ in range(16):
+        s = rng.uniform(0.05, 0.09)
+        pop = sine(sweep([rng.uniform(500, 900), 160], s, 0.4), s) * env(s, 0.001, 0.02)
+        snap = band(noise(s, rng.randint(1 << 30)), 1200, 6000) * env(s, 0.001, 0.008)
+        pops.append((pop + snap * 0.7, rng.uniform(0, 0.6) ** 1.3, rng.uniform(0.25, 0.7)))
+    return reverb(mix(*pops), 0.7, 0.15)
+
+
 def lightning(v):
     s = 0.9
     rng = np.random.RandomState(270 + v)
@@ -246,7 +258,7 @@ EFFECTS = {
     "explosion": (explosion, 2, 0.9), "player_hurt": (player_hurt, 3, 0.75), "player_death": (player_death, 1, 0.9),
     "absorb": (absorb, 1, 0.75), "new_power": (new_power, 1, 0.55), "level_up": (level_up, 1, 0.45),
     "cast_magic": (cast_magic, 2, 0.5), "cast_blade": (cast_blade, 2, 0.55), "cast_body": (cast_body, 2, 0.6),
-    "fire": (fire, 2, 0.6), "ice": (ice, 2, 0.6), "lightning": (lightning, 2, 0.7), "earth": (earth, 2, 0.8),
+    "fire": (fire, 2, 0.6), "ice": (ice, 2, 0.6), "corn": (corn, 2, 0.6), "lightning": (lightning, 2, 0.7), "earth": (earth, 2, 0.8),
     "wind": (wind, 1, 0.6), "blood_magic": (blood_magic, 2, 0.6), "dash": (dash, 2, 0.55), "bat": (bat, 1, 0.6),
     "step": (step, 4, 0.3), "jump": (jump, 1, 0.35), "land": (land, 1, 0.55), "heartbeat": (heartbeat, 1, 0.7),
     "frenzy": (frenzy, 1, 0.8), "shot": (shot, 2, 0.4), "chain": (chain, 1, 0.55),

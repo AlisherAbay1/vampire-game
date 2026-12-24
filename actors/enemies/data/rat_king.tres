@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/rat_king.glb" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/leap_attack.gd" id="5"]
+[ext_resource type="Resource" path="res://actors/enemies/data/runner.tres" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/summon_attack.gd" id="7"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/pool_attack.gd" id="8"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="9"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/plague_swarm.tres" id="11"]
+[ext_resource type="Resource" path="res://abilities/data/blood_rush.tres" id="12"]
+[ext_resource type="Resource" path="res://abilities/data/poison_mist.tres" id="13"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+kind = 1
+duration = 5.0
+strength = 0.18
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+max_distance = 3.8
+damage = 24.0
+windup = 0.4
+cooldown = 1.1
+weight = 2
+pose = &"bite"
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+min_distance = 6.0
+max_distance = 18.0
+damage = 28.0
+windup = 0.6
+cooldown = 2.0
+recharge = 3.2
+pose = &"rear"
+landing_radius = 4.0
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("7")
+min_distance = 1.0
+max_distance = 30.0
+windup = 1.0
+cooldown = 1.6
+recharge = 9.0
+weight = 0.5
+pose = &"roar"
+minion = ExtResource("6")
+count = 3
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("8")
+min_distance = 5.0
+max_distance = 18.0
+damage = 8.0
+windup = 0.7
+cooldown = 2.0
+recharge = 4.5
+weight = 0.8
+pose = &"breath"
+radius = 2.8
+count = 2
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[resource]
+script = ExtResource("1")
+id = &"rat_king"
+title = "Крысиный король"
+model = ExtResource("2")
+gait = 4
+color = Color(0.7, 0.9, 0.2, 1)
+height = 2.0
+radius = 0.9
+health = 300.0
+speed = 8.2
+travel = 1
+attacks = Array[ExtResource("9")]([SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r5")])
+blood_color = Color(0.5, 0.7, 0.1, 1)
+abilities = Array[ExtResource("10")]([ExtResource("11"), ExtResource("12"), ExtResource("13")])
+blood = 20.0
+unlock_kills = 14
+spawn_weight = 1.2

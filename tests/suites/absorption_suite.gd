@@ -1,6 +1,8 @@
 extends TestSuite
 ## Каждого врага можно ослабить и поглотить, и вся книга способностей достижима.
 
+const PLACES := ["city", "snow", "hell"]
+
 
 func run() -> void:
 	_every_ability_is_reachable()
@@ -10,8 +12,9 @@ func run() -> void:
 
 func _every_ability_is_reachable() -> void:
 	var owners := _bestiary()
-	for boss in spawner.bosses:
-		owners.append_array(boss.stages)
+	for id: String in PLACES:
+		for boss in place(id).bosses:
+			owners.append_array(boss.stages)
 	for file in ResourceLoader.list_directory("res://abilities/data/"):
 		var ability: AbilityData = load("res://abilities/data/" + file)
 		var found := owners.any(func(data: EnemyData) -> bool: return ability in data.abilities)
@@ -21,9 +24,8 @@ func _every_ability_is_reachable() -> void:
 ## Все, кто встречается хотя бы в одной локации.
 func _bestiary() -> Array[EnemyData]:
 	var found: Array[EnemyData] = []
-	for place: String in ["city", "snow", "hell"]:
-		var location: LocationData = load("res://world/locations/%s.tres" % place)
-		for data in location.roster:
+	for id: String in PLACES:
+		for data in place(id).roster:
 			if data not in found:
 				found.append(data)
 	return found

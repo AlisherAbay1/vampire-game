@@ -68,11 +68,12 @@ func _minion_climbs() -> void:
 	await reset_stage(Vector3(18, 0.1, 18))
 	var enemy := spawner.spawn(enemy_data("golem"), front(4.0))
 	enemy.set_physics_process(false)
-	enemy.global_position.y = 12.0
+	enemy.global_position.y = 9.0
 	var gaps := []
 	var minion := ShadowMinion.new()
 	minion.form = enemy_data("thug")
 	minion.position = front(4.0)
+	minion.master = player
 	minion.strike = func(victim: Enemy) -> void: gaps.append(victim.gap_to(minion.global_position))
 	player.get_parent().add_child(minion)
 	await wait(0.5)

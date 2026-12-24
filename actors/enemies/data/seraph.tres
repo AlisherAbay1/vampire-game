@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/seraph.glb" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/beam_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/area_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="7"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="8"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/feather_storm.tres" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/starburst.tres" id="11"]
+[ext_resource type="Resource" path="res://abilities/data/sword.tres" id="12"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+kind = 0
+duration = 3.0
+strength = 0.22
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+min_distance = 5.0
+max_distance = 28.0
+damage = 12.0
+windup = 0.8
+cooldown = 2.0
+recharge = 3.6
+weight = 1.4
+pose = &"cast"
+duration = 2.0
+width = 0.6
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+min_distance = 4.0
+max_distance = 30.0
+damage = 20.0
+windup = 0.55
+cooldown = 2.2
+weight = 1.6
+pose = &"spin"
+count = 11
+spread_degrees = 120.0
+speed = 20.0
+shape = 1
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("6")
+min_distance = 5.0
+max_distance = 28.0
+damage = 34.0
+windup = 0.8
+cooldown = 2.0
+recharge = 3.4
+weight = 1.1
+pose = &"roar"
+count = 9
+scatter = 8.0
+radius = 2.6
+look = 0
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("7")
+max_distance = 4.2
+damage = 40.0
+windup = 0.4
+cooldown = 1.0
+weight = 1.8
+pose = &"swing"
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[resource]
+script = ExtResource("1")
+id = &"seraph"
+title = "Падший серафим"
+model = ExtResource("2")
+gait = 5
+color = Color(1, 0.5, 0.1, 1)
+height = 2.9
+radius = 0.8
+health = 860.0
+speed = 6.8
+travel = 2
+flight_height = 2.0
+attacks = Array[ExtResource("8")]([SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r5")])
+abilities = Array[ExtResource("9")]([ExtResource("10"), ExtResource("11"), ExtResource("12")])
+bonus_health = 20.0
+blood = 32.0
+unlock_kills = 104
+spawn_weight = 1.2

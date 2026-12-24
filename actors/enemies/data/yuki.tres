@@ -44,7 +44,7 @@ count = 3
 scatter = 3.0
 radius = 2.2
 delay = 0.9
-lightning = false
+look = 0
 
 [resource]
 script = ExtResource("1")

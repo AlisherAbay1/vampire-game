@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+count = 3
+spread_degrees = 26.0
+speed = 19.0
+size = 0.42
+shape = 6
+blast_radius = 4.5
+interval = 0.16
+push = 12.0
+homing = 1.5
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+kind = 4
+duration = 0.8
+strength = 1.0
+
+[resource]
+script = ExtResource("1")
+id = &"corn_bomb"
+title = "Початок-бомба"
+description = "Три початка летят во врагов и взрываются попкорном. Трофей Кукурузного барона."
+school = 0
+element = 0
+color = Color(1, 0.8, 0.3, 1)
+damage = 70.0
+cooldown = 11.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Початок"
+essence = "попкорна"
+gesture = 1
+accent = Color(1, 0.95, 0.8, 1)
+sound = &"corn"
+statuses = Array[ExtResource("4")]([SubResource("r2")])

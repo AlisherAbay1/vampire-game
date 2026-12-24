@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/devourer.glb" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/hook_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/pool_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="7"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/abyss_breath.tres" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/attraction.tres" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/corpse_blast.tres" id="11"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+kind = 2
+duration = 4.0
+strength = 0.2
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+max_distance = 4.2
+damage = 34.0
+windup = 0.6
+cooldown = 1.4
+weight = 2
+pose = &"claws"
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+min_distance = 5.0
+max_distance = 20.0
+damage = 18.0
+windup = 0.65
+cooldown = 2.8
+weight = 1.6
+pose = &"roar"
+speed = 24.0
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("3")
+kind = 1
+duration = 5.0
+strength = 0.18
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("6")
+min_distance = 4.0
+max_distance = 18.0
+damage = 9.0
+windup = 0.7
+cooldown = 2.0
+recharge = 3.8
+pose = &"breath"
+count = 3
+radius = 2.8
+statuses = Array[ExtResource("3")]([SubResource("r4")])
+
+[resource]
+script = ExtResource("1")
+id = &"devourer"
+title = "Пожиратель"
+model = ExtResource("2")
+color = Color(1, 0.35, 0.15, 1)
+height = 3.0
+radius = 1.05
+health = 560.0
+speed = 4.2
+attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r3"), SubResource("r5")])
+abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+bonus_health = 10.0
+blood = 20.0
+unlock_kills = 14
+spawn_weight = 1.2

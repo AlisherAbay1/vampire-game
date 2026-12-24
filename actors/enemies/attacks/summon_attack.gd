@@ -11,6 +11,10 @@ func suits_thralls() -> bool:
 	return false
 
 
+func is_harmful() -> bool:
+	return false
+
+
 func sound() -> StringName:
 	return &"monster_growl"
 

@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/lich.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="3"]
+[ext_resource type="Resource" path="res://actors/enemies/data/ghoul.tres" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/summon_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/mend_attack.gd" id="6"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="7"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/area_attack.gd" id="8"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="9"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/call_of_dead.tres" id="11"]
+[ext_resource type="Resource" path="res://abilities/data/grave_hands.tres" id="12"]
+[ext_resource type="Resource" path="res://abilities/data/time_stop.tres" id="13"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+min_distance = 4.0
+max_distance = 32.0
+damage = 20.0
+windup = 0.6
+cooldown = 2.2
+weight = 2
+pose = &"cast"
+count = 5
+spread_degrees = 80.0
+speed = 12.0
+shape = 5
+homing = 2.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("5")
+max_distance = 30.0
+windup = 1.0
+cooldown = 1.6
+recharge = 9.0
+weight = 0.7
+pose = &"roar"
+minion = ExtResource("4")
+count = 3
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("6")
+max_distance = 30.0
+windup = 1.0
+cooldown = 1.6
+recharge = 9.0
+weight = 0.7
+pose = &"roar"
+share = 0.35
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("7")
+kind = 5
+duration = 2.5
+strength = 0.5
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("8")
+min_distance = 4.0
+max_distance = 26.0
+damage = 28.0
+windup = 0.8
+cooldown = 2.0
+recharge = 3.2
+weight = 1.2
+pose = &"slam"
+count = 6
+scatter = 6.0
+look = 2
+statuses = Array[ExtResource("7")]([SubResource("r4")])
+
+[resource]
+script = ExtResource("1")
+id = &"lich"
+title = "Лич"
+model = ExtResource("2")
+gait = 1
+color = Color(0.35, 1, 0.45, 1)
+height = 2.9
+radius = 0.7
+health = 560.0
+speed = 3.8
+travel = 2
+flight_height = 0.6
+attacks = Array[ExtResource("9")]([SubResource("r1"), SubResource("r2"), SubResource("r3"), SubResource("r5")])
+blood_color = Color(0.3, 1, 0.5, 1)
+abilities = Array[ExtResource("10")]([ExtResource("11"), ExtResource("12"), ExtResource("13")])
+bonus_health = 12.0
+blood = 20.0
+unlock_kills = 58
+spawn_weight = 1.2

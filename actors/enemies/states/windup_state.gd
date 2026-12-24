@@ -20,6 +20,7 @@ func physics_update(delta: float) -> void:
 	if _time_left > 0.0:
 		return
 	enemy.attack_cooldown = _attack.cooldown
+	enemy.senses.spend(_attack)
 	if not enemy.target.is_dead():
 		_attack.strike(enemy)
 		EventBus.enemy_struck.emit(enemy, _attack)

@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/marionette.glb" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/blink_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="7"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/three_worlds.tres" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/petals.tres" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/ice_mirrors.tres" id="11"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+kind = 2
+duration = 4.0
+strength = 0.2
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+max_distance = 3.4
+damage = 26.0
+windup = 0.32
+cooldown = 0.9
+weight = 2.2
+pose = &"spin"
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+min_distance = 6.0
+max_distance = 26.0
+windup = 0.35
+cooldown = 2.0
+recharge = 3.5
+weight = 1.2
+pose = &"cast"
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("6")
+min_distance = 5.0
+max_distance = 24.0
+damage = 12.0
+windup = 0.5
+cooldown = 2.2
+pose = &"claws"
+count = 6
+spread_degrees = 50.0
+speed = 22.0
+shape = 2
+volleys = 2
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[resource]
+script = ExtResource("1")
+id = &"marionette"
+title = "Марионетка"
+model = ExtResource("2")
+gait = 1
+color = Color(1, 0.25, 0.5, 1)
+height = 2.7
+radius = 0.5
+health = 280.0
+speed = 6.6
+travel = 1
+attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r3"), SubResource("r4")])
+blood_color = Color(1, 0.5, 0.6, 1)
+abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+blood = 20.0
+unlock_kills = 28
+spawn_weight = 1.2
