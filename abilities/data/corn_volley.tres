@@ -21,6 +21,7 @@ title = "Кукурузная очередь"
 description = "Вампир расстреливает врагов зёрнами. Трофей Кукурузного барона."
 school = 0
 element = 3
+matter = 15
 color = Color(1, 0.72, 0.12, 1)
 damage = 11.0
 cooldown = 6.0

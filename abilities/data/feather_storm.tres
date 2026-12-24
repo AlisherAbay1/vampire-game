@@ -11,7 +11,7 @@ count = 40
 spread_degrees = 95.0
 speed = 30.0
 size = 0.16
-shape = 2
+shape = 9
 interval = 0.015
 lifetime = 1.4
 

@@ -13,7 +13,7 @@ extends AbilityDelivery
 @export var lifetime := 4.0
 @export var damage_share := 1.0
 @export var push := 6.0
-## Вид снаряда: шар, лезвие или игла.
+## Вид снаряда. Шар сам показывает, из чего он сделан.
 @export var shape := Projectile.Shape.ORB
 ## Пауза между снарядами, 0 выпускает все сразу.
 @export var interval := 0.0
@@ -39,6 +39,7 @@ func _launch(index: int, context: CastContext) -> void:
 	projectile.accent = context.accent()
 	projectile.size = size
 	projectile.shape = shape
+	projectile.matter = Matter.of(context.paint)
 	projectile.pierce = pierce
 	projectile.homing = homing
 	projectile.lifetime = lifetime

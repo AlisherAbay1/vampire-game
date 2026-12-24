@@ -55,5 +55,5 @@ func _bite() -> void:
 
 func _transform_flash() -> void:
 	var at := player.global_position + Vector3.UP
-	Fx.burst(player.get_parent(), at, COLOR, 1.8, 0.4)
+	Fx.burst(player.get_parent(), at, COLOR, 1.8)
 	Fx.splash(player.get_parent(), at, COLOR, 24)

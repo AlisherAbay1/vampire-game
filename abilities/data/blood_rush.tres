@@ -6,6 +6,7 @@
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("2")
+guardian = 3
 duration = 8.0
 speed = 1.45
 damage = 1.5

@@ -13,7 +13,7 @@ scatter = 13.0
 radius = 3.0
 delay = 0.5
 interval = 0.05
-look = 1
+look = 5
 
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("3")
@@ -22,7 +22,7 @@ spread_degrees = 50.0
 speed = 36.0
 size = 0.7
 pierce = true
-shape = 2
+shape = 12
 lifetime = 1.6
 
 [sub_resource type="Resource" id="r3"]

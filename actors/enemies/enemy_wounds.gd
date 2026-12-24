@@ -65,5 +65,5 @@ func _split() -> void:
 
 func _on_status_tick(damage: float, color: Color) -> void:
 	if _body.is_vulnerable() and not _body.can_be_absorbed():
-		Fx.burst(_body.get_parent(), _body.center(), color, _body.data.radius + 0.4, 0.3)
+		Fx.burst(_body.get_parent(), _body.center(), color, _body.data.radius + 0.4)
 		_lose_health(damage)

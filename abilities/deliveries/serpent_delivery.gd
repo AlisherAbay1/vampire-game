@@ -19,6 +19,7 @@ func cast(context: CastContext) -> void:
 		serpent.lifetime = lifetime
 		serpent.color = context.color()
 		serpent.accent = context.accent()
+		serpent.matter = Matter.of(context.paint)
 		serpent.on_touch = func(enemy: Enemy) -> void:
 			context.strike(enemy, 1.0, serpent.velocity.normalized() * 8.0)
 		serpent.on_burst = func(point: Vector3) -> void:

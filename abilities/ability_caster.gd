@@ -19,7 +19,7 @@ func cast_selected() -> bool:
 	ability.start()
 	ability.train(CAST_EXPERIENCE)
 	for delivery in ability.data.deliveries:
-		var context := CastContext.new(_player, ability, delivery.power)
+		var context := CastContext.new(_player, ability, delivery.power, delivery.origin)
 		delivery.cast(context)
 	_player.stats.train(PlayerStats.Kind.SORCERY, 1.5)
 	inventory.recharge = _player.stats.recharge_scale()

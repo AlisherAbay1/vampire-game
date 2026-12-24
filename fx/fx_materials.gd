@@ -6,7 +6,13 @@ const RUNES := preload("res://fx/shaders/rune_circle.gdshader")
 const WAVE := preload("res://fx/shaders/wave_ring.gdshader")
 const AURA := preload("res://fx/shaders/aura.gdshader")
 const BEAM := preload("res://fx/shaders/beam.gdshader")
-const MAX_MESHES := 200
+const ICE := preload("res://fx/shaders/ice.gdshader")
+const WATER := preload("res://fx/shaders/water.gdshader")
+const FIREBALL := preload("res://fx/shaders/fireball.gdshader")
+const VOID := preload("res://fx/shaders/void_orb.gdshader")
+const SWIRL := preload("res://fx/shaders/swirl.gdshader")
+const ARC := preload("res://fx/shaders/arc.gdshader")
+const MAX_MESHES := 300
 ## Ближе этого к камере крупные предметы эффектов не ставятся.
 const VIEW_GAP := 1.5
 
@@ -17,7 +23,10 @@ static var _spike: CylinderMesh
 static var _tube: CylinderMesh
 static var _plane: PlaneMesh
 static var _box: BoxMesh
+static var _pebble: SphereMesh
 static var _shrink: Curve
+static var _swell: Curve
+static var _linger: Curve
 ## Сетки частиц по виду и цвету: одинаковые вспышки не создают их заново.
 static var _meshes: Dictionary[Array, Mesh] = {}
 
@@ -103,6 +112,15 @@ static func ball() -> SphereMesh:
 	return _ball
 
 
+## Шарик из малого числа граней для мелких деталей.
+static func pebble() -> SphereMesh:
+	if _pebble == null:
+		_pebble = SphereMesh.new()
+		_pebble.radial_segments = 8
+		_pebble.rings = 4
+	return _pebble
+
+
 ## Общий шип: основание единичного диаметра, единичная высота.
 static func spike() -> CylinderMesh:
 	if _spike == null:
@@ -150,6 +168,25 @@ static func shrink() -> Curve:
 	return _shrink
 
 
+## Дым раздувается, пока не растает.
+static func swell() -> Curve:
+	if _swell == null:
+		_swell = Curve.new()
+		_swell.add_point(Vector2(0, 0.45))
+		_swell.add_point(Vector2(1, 1))
+	return _swell
+
+
+## Обломок почти весь полёт целый и исчезает в конце.
+static func linger() -> Curve:
+	if _linger == null:
+		_linger = Curve.new()
+		_linger.add_point(Vector2(0, 1))
+		_linger.add_point(Vector2(0.7, 0.9))
+		_linger.add_point(Vector2(1, 0))
+	return _linger
+
+
 ## Летящая искра.
 static func spark_mesh(color: Color) -> BoxMesh:
 	var key := [&"spark", color]
@@ -189,6 +226,51 @@ static func bone(color: Color) -> StandardMaterial3D:
 	mat.emission_enabled = true
 	mat.emission = color
 	mat.emission_energy_multiplier = 0.15
+	return mat
+
+
+## Сетка по ключу: строится один раз, дальше берётся готовая.
+static func cached(key: Array, build: Callable) -> Mesh:
+	return _meshes[key] if _meshes.has(key) else _remember(key, build.call())
+
+
+static func ice(color: Color) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = ICE
+	mat.set_shader_parameter(&"tint", Color(color, 1.0))
+	return mat
+
+
+## clear: 1 вода, 0 густая кровь. crest: есть ли пенный гребень.
+static func water(color: Color, foam: Color, clear := 1.0, crest := 1.0) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = WATER
+	mat.set_shader_parameter(&"tint", Color(color, 1.0))
+	mat.set_shader_parameter(&"foam", Color(foam, 1.0))
+	mat.set_shader_parameter(&"clear", clear)
+	mat.set_shader_parameter(&"crest", crest)
+	return mat
+
+
+static func stone(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.3, 0.26, 0.23).lerp(color, 0.35)
+	mat.roughness = 0.95
+	mat.emission_enabled = true
+	mat.emission = mat.albedo_color
+	mat.emission_energy_multiplier = 0.12
+	return mat
+
+
+## Тонкая двусторонняя вещь: перо, лепесток, перепонка крыла.
+static func sheet(color: Color, energy: float) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.roughness = 0.6
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = energy
 	return mat
 
 

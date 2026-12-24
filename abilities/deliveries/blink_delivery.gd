@@ -47,14 +47,24 @@ func _visit(enemy: Enemy, visited: Array[int], context: CastContext) -> void:
 	_move(context, enemy.global_position + behind)
 	var look := enemy.global_position - context.position()
 	context.caster.rotation.y = atan2(-look.x, -look.z)
-	SpellFx.slashes(context.world(), enemy.center(), context.color(), 2.2, 6)
+	Slash.flurry(context.world(), enemy.center(), context.color(), 2.2, 4)
+	Lightning.crackle(context.world(), enemy.center(), context.color(), 2.4, 5)
 	context.strike(enemy)
 
 
 func _move(context: CastContext, to: Vector3) -> void:
 	var from := context.position()
-	SpellFx.bolt(context.world(), from + Vector3.UP, to + Vector3.UP, context.color(), 0.08, 0.3)
-	Fx.burst(context.world(), from + Vector3.UP, context.accent(), 1.2)
+	Lightning.strike(
+		context.world(), from + Vector3.UP, to + Vector3.UP, context.color(), 0.08, 0.3
+	)
+	Blast.play(
+		context.world(),
+		from + Vector3.UP,
+		Matter.of(context.paint),
+		context.color(),
+		context.accent(),
+		1.2
+	)
 	context.caster.global_position = to + Vector3.UP * 0.1
 	context.caster.velocity = Vector3.ZERO
 

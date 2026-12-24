@@ -10,7 +10,7 @@ radius = 5.5
 pulses = 3
 interval = 0.25
 push = 5.0
-look = 2
+look = 1
 shake = 0.2
 
 [resource]
@@ -20,6 +20,7 @@ title = "Водяное колесо"
 description = "Три круговых взмаха текучим клинком. По мотивам «Клинка, рассекающего демонов»."
 school = 1
 element = 1
+matter = 3
 color = Color(0.2, 0.6, 1, 1)
 damage = 50.0
 cooldown = 6.0

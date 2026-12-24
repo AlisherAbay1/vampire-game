@@ -25,7 +25,7 @@ func physics_update(delta: float) -> void:
 		_changed = true
 		enemy.model.kneeling = false
 		(enemy as Boss).next_stage()
-		Fx.burst(enemy.get_parent(), enemy.center(), enemy.data.color, 7.0, 0.7)
+		Fx.burst(enemy.get_parent(), enemy.center(), enemy.data.color, 7.0)
 		Fx.shockwave(enemy.get_parent(), enemy.global_position, enemy.data.color, SHOCK_RADIUS)
 		EventBus.impact.emit(enemy.global_position, 1.0)
 	if _time_left <= 0.0:

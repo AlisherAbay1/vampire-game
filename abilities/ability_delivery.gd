@@ -6,6 +6,9 @@ extends Resource
 ## где вместе работают стратегии с очень разным уроном.
 @export var power := 1.0
 
+## Способность, из которой стратегия пришла в слияние: от неё цвета и стихия эффектов.
+var origin: AbilityData
+
 
 func cast(_context: CastContext) -> void:
 	pass
@@ -19,6 +22,7 @@ func active_time() -> float:
 func amplified(factor: float, new_power: float) -> AbilityDelivery:
 	var copy: AbilityDelivery = duplicate()
 	copy.power = new_power
+	copy.origin = origin
 	copy._grow(factor)
 	return copy
 

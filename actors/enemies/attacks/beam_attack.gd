@@ -15,7 +15,7 @@ func sound() -> StringName:
 
 
 func prepare(enemy: Enemy) -> void:
-	Fx.burst(enemy.get_parent(), _muzzle(enemy), enemy.data.color, 1.0, windup)
+	Fx.burst(enemy.get_parent(), _muzzle(enemy), enemy.data.color, 1.0)
 
 
 func strike(enemy: Enemy) -> void:

@@ -18,6 +18,8 @@ const DAMAGE_PER_LEVEL := 0.25
 @export_multiline var description := ""
 @export var school := School.MAGIC
 @export var element := Element.SPIRIT
+## Из чего сделаны эффекты. AUTO берёт стихию; вода, яд и чёрное пламя указаны отдельно.
+@export var matter := Matter.Kind.AUTO
 @export var color := Color.WHITE
 ## Второй цвет эффектов. Прозрачный значит, что цвет один.
 @export var accent := Color.TRANSPARENT

@@ -2,7 +2,7 @@ class_name FlurryDelivery
 extends AbilityDelivery
 ## Серия ударов клинком или ладонями перед собой.
 
-enum Look { BLADE, PALMS }
+enum Look { BLADE, PALMS, STARS }
 
 @export var hits := 3
 @export var interval := 0.18
@@ -25,7 +25,16 @@ func _slash(index: int, context: CastContext) -> void:
 	if look == Look.PALMS:
 		SpellFx.palms(context.world(), center, context.color(), context.accent(), forward)
 	else:
-		SpellFx.slashes(context.world(), center, context.color(), reach * 0.5, 4)
+		# Каждый удар идёт навстречу предыдущему, последний размашистее всех.
+		var tilt := (
+			randf_range(0.2, 0.9) * (1.0 if index % 2 else -1.0) + (PI if index % 2 else 0.0)
+		)
+		var size := reach * (1.0 if index == hits - 1 else 0.72)
+		var eyes := from + Vector3.UP * 1.35
+		Slash.cut(context.world(), eyes, forward, tilt, context.color(), size)
+		if look == Look.STARS:
+			Slash.cut(context.world(), eyes, forward, tilt + 0.5, context.accent(), size * 0.8)
+			Fx.sparks(context.world(), center, context.color(), 1.6)
 	context.shake(0.12)
 	var share := finisher if index == hits - 1 else 1.0
 	for enemy in Targeting.in_cone(

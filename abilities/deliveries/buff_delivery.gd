@@ -16,7 +16,17 @@ const MAX_DAMAGE := 4.0
 
 func cast(context: CastContext) -> void:
 	context.caster.buffs.apply(context.ability.id, duration, speed, damage)
-	Fx.burst(context.world(), context.position() + Vector3.UP, context.color(), burst_radius)
+	Blast.play(
+		context.world(),
+		context.position(),
+		Matter.of(context.paint),
+		context.color(),
+		context.accent(),
+		burst_radius * 0.6
+	)
+	Fx.shockwave(
+		context.world(), context.position(), context.color(), burst_radius, context.accent()
+	)
 	Guardian.surround(context.caster, guardian, duration, context.color(), context.accent())
 	context.strike_area(context.position(), burst_radius)
 

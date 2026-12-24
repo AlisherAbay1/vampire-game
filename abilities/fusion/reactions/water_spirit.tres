@@ -10,7 +10,7 @@ radius = 8.0
 pulses = 3
 interval = 0.35
 push = 6.0
-look = 2
+look = 1
 shake = 0.1
 power = 0.22
 

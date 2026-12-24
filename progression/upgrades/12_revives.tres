@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"revives"
 title = "Второе сердце"
-description = "Один раз за забег вернёт к жизни."
+description = "Вместо смерти встанешь с полным здоровьем, раскидаешь врагов и на 4 с станешь неуязвим."
 effect = 11
 amount = 1.0
 max_level = 2

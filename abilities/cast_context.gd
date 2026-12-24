@@ -4,16 +4,21 @@ extends RefCounted
 
 var caster: Player
 var ability: AbilityData
+## Чьи цвета и стихию показывают эффекты: у слияния каждая половина выглядит собой.
+var paint: AbilityData
 ## Кто получает опыт за удары.
 var source: AbilityInstance
 var damage := 0.0
 var level := 1
 
 
-func _init(player: Player, instance: AbilityInstance, power := 1.0) -> void:
+func _init(
+	player: Player, instance: AbilityInstance, power := 1.0, look: AbilityData = null
+) -> void:
 	caster = player
 	source = instance
 	ability = instance.data
+	paint = look if look else ability
 	level = instance.level
 	damage = ability.damage_at(level) * _strength(player) * power
 
@@ -28,11 +33,11 @@ func tree() -> SceneTree:
 
 
 func color() -> Color:
-	return ability.color
+	return paint.color
 
 
 func accent() -> Color:
-	return ability.second_color()
+	return paint.second_color()
 
 
 func position() -> Vector3:

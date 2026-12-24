@@ -24,6 +24,7 @@ id = &"water_dragon"
 title = "Водяной дракон"
 description = "Дракон из воды сам ищет врагов и проходит их насквозь. По мотивам «Наруто»."
 school = 0
+matter = 3
 color = Color(0.15, 0.5, 1, 1)
 damage = 70.0
 cooldown = 9.0

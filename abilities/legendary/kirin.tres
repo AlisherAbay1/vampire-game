@@ -9,7 +9,7 @@
 script = ExtResource("2")
 radius = 7.0
 delay = 0.5
-look = 2
+look = 7
 push = 18.0
 
 [sub_resource type="Resource" id="r2"]

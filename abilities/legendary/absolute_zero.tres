@@ -8,6 +8,7 @@
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("2")
+look = 2
 radius = 26.0
 push = 0.0
 

@@ -15,13 +15,13 @@ func cast(context: CastContext) -> void:
 		context.space(), context.tree(), context.eyes(), context.look_direction(), reach
 	)
 	if current == null:
-		SpellFx.bolt(context.world(), from, context.aim_point(reach), context.color())
+		Lightning.strike(context.world(), from, context.aim_point(reach), context.color())
 		return
 	var struck: Array[Enemy] = []
 	var limit := jumps + context.level / levels_per_jump
 	while current != null and struck.size() < limit:
 		struck.append(current)
-		SpellFx.bolt(context.world(), from, current.center(), context.color())
+		Lightning.strike(context.world(), from, current.center(), context.color())
 		from = current.center()
 		context.strike(current)
 		current = Targeting.nearest(context.tree(), from, jump_reach, struck)

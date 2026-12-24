@@ -15,6 +15,7 @@ extends CanvasLayer
 @onready var _thirst: ThirstBar = $Thirst
 @onready var _stats: StatsPanel = $Stats
 @onready var _status: StatusLabel = $Status
+@onready var _lives: Label = $Lives
 @onready var _bat: Label = $Bat
 @onready var _rite: Label = $Rite
 
@@ -29,6 +30,8 @@ func _ready() -> void:
 	_thirst.bind(player.thirst)
 	_status.bind(player.status)
 	_stats.bind(player.stats)
+	player.second_life.changed.connect(_show_lives)
+	_show_lives(player.second_life.left)
 	player.stats.leveled.connect(_on_stat_leveled)
 	player.thirst.mood_changed.connect(_on_mood_changed)
 	session.score_changed.connect(_refresh_score)
@@ -45,6 +48,11 @@ func _process(_delta: float) -> void:
 		_hint.text = "E: поглотить босса" if target is Boss else "E: поглотить"
 	_bat.text = _bat_state()
 	_show_rite()
+
+
+func _show_lives(left: int) -> void:
+	_lives.visible = left > 0
+	_lives.text = "Вторых жизней: %d" % left
 
 
 func _refresh_score() -> void:

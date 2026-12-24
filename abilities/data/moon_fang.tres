@@ -19,6 +19,7 @@ title = "Лунный клык"
 description = "Полумесяц, который рассекает всех на линии. По мотивам «Блича»."
 school = 1
 element = 6
+matter = 10
 color = Color(0.35, 0.55, 1, 1)
 damage = 75.0
 cooldown = 3.2

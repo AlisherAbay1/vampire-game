@@ -28,6 +28,7 @@ id = &"nine_tails"
 title = "Девять хвостов"
 description = "Девять бомб хвостатого зверя одним выдохом."
 school = 0
+matter = 2
 color = Color(1, 0.3, 0.05, 1)
 damage = 310.0
 cooldown = 24.0

@@ -12,7 +12,7 @@ spread_degrees = 140.0
 speed = 17.0
 size = 0.13
 homing = 7.0
-shape = 1
+shape = 10
 interval = 0.04
 
 [sub_resource type="Resource" id="r2"]

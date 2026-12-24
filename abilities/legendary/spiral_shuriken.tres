@@ -7,6 +7,7 @@
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("2")
+shape = 14
 speed = 24.0
 size = 1.0
 blast_radius = 8.0
@@ -18,7 +19,7 @@ radius = 7.0
 duration = 2.5
 tick = 0.2
 pull = 6.0
-look = 2
+look = 10
 power = 0.15
 
 [resource]

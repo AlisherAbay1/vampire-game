@@ -6,6 +6,7 @@
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("2")
+look = 2
 hits = 16
 interval = 0.11
 reach = 5.0

@@ -1,8 +1,8 @@
 class_name SkyStrike
 extends Node3D
-## Предмет, падающий с неба в отмеченный круг.
+## Предмет, падающий с неба в отмеченный круг. Здесь срок и удар, внешность в SkyLook.
 
-enum Look { METEOR, BLADE, LIGHTNING, EXPLOSION }
+enum Look { METEOR, BLADE, LIGHTNING, EXPLOSION, MOON, BONE, SUN, BEAST }
 
 const HEIGHT := 24.0
 
@@ -10,12 +10,15 @@ var radius := 3.0
 var delay := 0.8
 var color := Color.WHITE
 var accent := Color.WHITE
+var matter := Matter.Kind.FIRE
 var look := Look.METEOR
 ## impact(point: Vector3)
 var impact: Callable
 
 var _time := 0.0
-var _body: MeshInstance3D
+var _body: Node3D
+## Откуда падает: слегка сбоку, чтобы падение было видно от первого лица.
+var _from := Vector3.UP * HEIGHT
 
 
 func place(parent: Node, at: Vector3) -> void:
@@ -24,74 +27,32 @@ func place(parent: Node, at: Vector3) -> void:
 
 
 func _ready() -> void:
-	_draw_mark.call_deferred()
-	if look != Look.LIGHTNING:
-		_body = _build_body()
-		add_child(_body)
+	SkyLook.warn.call_deferred(self)
+	_body = SkyLook.body(self)
+	if not _body:
+		return
+	add_child(_body)
+	if look == Look.METEOR:
+		_from += Vector3(randf_range(-9, 9), 0, randf_range(-9, 9))
+	elif look == Look.EXPLOSION:
+		_from = Vector3.UP * 1.5
+	_body.position = _from
 
 
 func _physics_process(delta: float) -> void:
 	_time += delta
 	var share := clampf(_time / delay, 0.0, 1.0)
 	if look == Look.EXPLOSION:
-		_body.scale = Vector3.ONE * (0.2 + share * radius * 0.35)
+		# Сгусток сжимается перед взрывом.
+		_body.scale = Vector3.ONE * radius * 0.28 * sin(minf(share * 2.0, 1.75) * PI * 0.5)
 	elif _body:
-		_body.position.y = HEIGHT * (1.0 - share * share)
+		_body.position = _from * (1.0 - share * share) + Vector3.UP * SkyLook.rest(self)
 	if _time >= delay:
 		_land()
 		queue_free()
 
 
-func _draw_mark() -> void:
-	Fx.runes(get_parent(), global_position, color, accent, radius, delay + 0.25)
-
-
 func _land() -> void:
-	var parent := get_parent()
-	if look == Look.LIGHTNING:
-		SpellFx.bolt(
-			parent, global_position + Vector3.UP * HEIGHT, global_position, color, 0.14, 0.3
-		)
-	Fx.burst(parent, global_position + Vector3.UP * 0.5, color, radius, 0.45)
 	EventBus.impact.emit(global_position, clampf(radius * 0.13, 0.25, 1.0))
-	Fx.shockwave(parent, global_position, color, radius * 1.2, accent)
-	if look != Look.BLADE:
-		Fx.pillar(parent, global_position, color, accent, radius * 0.45, 9.0 + radius)
+	SkyLook.land(self)
 	impact.call(global_position)
-
-
-func ball_radius() -> float:
-	return 1.0 if look == Look.EXPLOSION else radius * 0.35
-
-
-## Огненный хвост метеора.
-func _build_tail(thickness: float) -> CPUParticles3D:
-	var tail := CPUParticles3D.new()
-	tail.mesh = FxMaterials.puff_mesh(thickness * 2.6, Color(color, 0.8), 2.4)
-	tail.amount = 26
-	tail.lifetime = 0.5
-	tail.local_coords = false
-	tail.gravity = Vector3.UP * 6.0
-	tail.spread = 25.0
-	return tail
-
-
-func _build_body() -> MeshInstance3D:
-	var body := MeshInstance3D.new()
-	if look == Look.BLADE:
-		var sword := PrismMesh.new()
-		sword.size = Vector3(0.45, 3.2, 0.1)
-		body.mesh = sword
-		body.rotation = Vector3(PI, randf() * TAU, 0)
-	else:
-		var ball := SphereMesh.new()
-		ball.radius = ball_radius()
-		ball.height = ball.radius * 2.0
-		body.mesh = ball
-	var blade := look == Look.BLADE
-	if look == Look.METEOR:
-		body.add_child(_build_tail(ball_radius()))
-	body.material_override = (
-		FxMaterials.glow(color, 2.5) if blade else FxMaterials.energy(color, 4.0, 0.8)
-	)
-	return body

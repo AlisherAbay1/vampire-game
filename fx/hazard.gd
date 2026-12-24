@@ -69,7 +69,7 @@ func _erupt() -> void:
 	match look:
 		Look.LIGHTNING:
 			var sky := global_position + Vector3.UP * 26.0
-			SpellFx.bolt(get_parent(), sky, global_position, color, 0.16, 0.35)
+			Lightning.strike(get_parent(), sky, global_position, color, 0.16, 0.35)
 		Look.SPIKES:
 			SpellFx.spikes(get_parent(), global_position, color, radius)
 		Look.CORN:

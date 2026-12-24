@@ -18,7 +18,15 @@ func cast(context: CastContext) -> void:
 
 
 func _blast(at: Vector3, share: float, context: CastContext) -> void:
-	Fx.burst(context.world(), at + Vector3.UP, context.color(), radius, 0.5)
+	Blast.play(
+		context.world(),
+		at + Vector3.UP,
+		Matter.of(context.paint),
+		context.color(),
+		context.accent(),
+		radius * 0.8
+	)
+	Puffs.chunks(context.world(), at + Vector3.UP, FxShapes.bone_spear(context.color()), 14, 11.0)
 	Fx.pillar(context.world(), at, context.color(), context.accent(), radius * 0.35, 9.0)
 	Fx.splash(context.world(), at + Vector3.UP, Fx.BLOOD, 26)
 	EventBus.impact.emit(at, 0.6)

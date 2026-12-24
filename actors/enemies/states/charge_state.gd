@@ -23,7 +23,7 @@ func physics_update(delta: float) -> void:
 	if not _landed and enemy.senses.target_distance() <= _attack.width + enemy.data.radius:
 		_landed = true
 		var center := enemy.senses.target_point()
-		SpellFx.slashes(enemy.get_parent(), center, enemy.data.color, 1.8, 5)
+		Slash.flurry(enemy.get_parent(), center, enemy.data.color, 1.8, 5)
 		enemy.target.take_hit(_attack.hit(enemy))
 	_time_left -= delta
 	if _time_left <= 0.0 or enemy.is_on_wall():

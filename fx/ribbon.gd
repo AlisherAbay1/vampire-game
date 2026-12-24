@@ -13,13 +13,17 @@ var _material: StandardMaterial3D
 var _fade := 1.0
 
 
-static func create(target: Node3D, color: Color, width: float) -> Ribbon:
+static func create(target: Node3D, color: Color, width: float, energy := 1.6) -> Ribbon:
 	var ribbon := Ribbon.new()
 	ribbon._target = target
 	ribbon._width = maxf(width, 0.05)
-	ribbon._material = FxMaterials.glow(Color(color, 0.7), 3.0)
+	ribbon._material = FxMaterials.glow(Color(color, 0.6), energy)
 	ribbon._material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	ribbon._material.vertex_color_use_as_albedo = true
+	# Лента, которая прилетает к самым глазам, не должна закрыть вид.
+	ribbon._material.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	ribbon._material.distance_fade_min_distance = 1.2
+	ribbon._material.distance_fade_max_distance = 5.0
 	ribbon.mesh = ribbon._mesh
 	ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ribbon.top_level = true

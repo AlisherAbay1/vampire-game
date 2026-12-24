@@ -16,6 +16,7 @@ func cast(context: CastContext) -> void:
 func _dash(_index: int, context: CastContext) -> void:
 	if context.is_caster_busy():
 		return
+	DashTrail.follow(context.caster, context.paint, width, time)
 	context.caster.motor.dash(
 		speed,
 		time,

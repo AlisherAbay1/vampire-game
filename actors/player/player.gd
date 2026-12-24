@@ -9,8 +9,6 @@ signal died
 ## Опыт, который поглощённая жертва даёт каждой способности в ячейках.
 const ABSORBED_EXPERIENCE := 0.5
 
-var _revives := 0
-
 @onready var health: HealthComponent = $Health
 @onready var status: StatusComponent = $Status
 @onready var buffs: BuffComponent = $Buffs
@@ -22,6 +20,7 @@ var _revives := 0
 @onready var necromancer: Necromancer = $Necromancer
 @onready var abilities: AbilityInventory = $Abilities
 @onready var caster: AbilityCaster = $Caster
+@onready var second_life: SecondLife = $SecondLife
 @onready var head: PlayerHead = $Head
 
 
@@ -37,7 +36,6 @@ func _ready() -> void:
 	motor.jumped.connect(stats.train.bind(PlayerStats.Kind.AGILITY, 1.0))
 	motor.landed.connect(_on_landed)
 	EventBus.enemy_defeated.connect(_on_enemy_defeated)
-	_revives = int(Profile.bonus(UpgradeData.Effect.REVIVES))
 	abilities.learn_random(int(Profile.bonus(UpgradeData.Effect.START_ABILITIES)))
 	motor.start()
 	thirst.start()
@@ -81,9 +79,9 @@ func center() -> Vector3:
 	return global_position + Vector3.UP * 1.2
 
 
-## Во время поглощения и рывка вампира не достать.
+## Во время поглощения, рывка и сразу после воскрешения вампира не достать.
 func is_invulnerable() -> bool:
-	return is_dead() or absorber.is_absorbing() or motor.is_dashing()
+	return is_dead() or absorber.is_absorbing() or motor.is_dashing() or second_life.is_sheltered()
 
 
 func look_forward() -> Vector3:
@@ -158,20 +156,7 @@ func _on_status_tick(damage: float, _color: Color) -> void:
 		health.damage(damage)
 
 
-## Купленное воскрешение срабатывает вместо смерти: о ней тогда никто не узнаёт.
+## Вторая жизнь срабатывает вместо смерти: о гибели тогда никто не узнаёт.
 func _on_depleted() -> void:
-	if _revives > 0:
-		_revive()
-	else:
+	if not second_life.spend():
 		died.emit()
-
-
-func _revive() -> void:
-	_revives -= 1
-	health.restore(health.maximum * 0.5)
-	status.clear()
-	thirst.feed(BloodThirst.MAXIMUM)
-	EventBus.notice.emit("Кровь возвращает тебя к жизни", Color(1.0, 0.2, 0.3))
-	Fx.burst(get_parent(), global_position + Vector3.UP, Color(1.0, 0.1, 0.2), 6.0, 0.8)
-	for enemy in Targeting.in_radius(get_tree(), global_position, 7.0):
-		enemy.take_hit(Hit.new(30.0, (enemy.global_position - global_position).normalized() * 14.0))

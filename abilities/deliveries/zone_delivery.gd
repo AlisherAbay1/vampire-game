@@ -22,6 +22,7 @@ func cast(context: CastContext) -> void:
 	zone.color = context.color()
 	zone.look = look
 	zone.accent = context.accent()
+	zone.matter = Matter.of(context.paint)
 	zone.drift = context.forward() * drift
 	zone.follow = context.caster if around_self else null
 	zone.on_tick = func(center: Vector3) -> void: _affect(center, context)

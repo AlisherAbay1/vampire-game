@@ -31,6 +31,7 @@ func _drop(index: int, center: Vector3, context: CastContext) -> void:
 	strike.delay = delay
 	strike.color = context.color()
 	strike.accent = context.accent()
+	strike.matter = Matter.of(context.paint)
 	strike.look = look
 	strike.impact = func(place: Vector3) -> void:
 		context.shake(clampf(radius * 0.06, 0.1, 0.9))

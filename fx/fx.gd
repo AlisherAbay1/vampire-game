@@ -8,33 +8,20 @@ const BLOOD := Color(0.62, 0.0, 0.03)
 static var _flashes := 0
 
 
-## Вспышка: шар энергии, ослепительная середина, искры и свет.
-static func burst(parent: Node, pos: Vector3, color: Color, radius: float, time := 0.35) -> void:
-	var sphere := MeshInstance3D.new()
-	sphere.mesh = FxMaterials.ball()
-	var mat := FxMaterials.energy(color, 1.7, 0.12)
-	sphere.material_override = mat
-	sphere.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(sphere)
-	sphere.global_position = pos
-	sphere.scale = Vector3.ONE * 0.2
-	var tween := sphere.create_tween().set_parallel()
-	(
-		tween
-		. tween_property(sphere, "scale", Vector3.ONE * radius * 2.0, time)
-		. set_ease(Tween.EASE_OUT)
-		. set_trans(Tween.TRANS_CUBIC)
-	)
-	tween.tween_method(_fader(mat), 1.0, 0.0, time)
-	tween.chain().tween_callback(sphere.queue_free)
-	var core := MeshInstance3D.new()
-	core.mesh = FxMaterials.puff_mesh(1.0, Color(color.lerp(Color.WHITE, 0.4), 0.8), 1.2)
-	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	sphere.add_child(core)
-	core.create_tween().tween_property(core, "scale", Vector3.ONE * 0.05, time * 0.7)
-	if radius > 0.8:
-		sparks(parent, pos, color, radius)
-		flash(parent, pos, color, radius * 3.0, time)
+## Одноразовый предмет эффекта: сетка без тени в нужной точке.
+static func prop(parent: Node, mesh: Mesh, material: Material, pos: Vector3) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.material_override = material
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(node)
+	node.global_position = pos
+	return node
+
+
+## Вспышка чистой силы без определённой природы. Остальные взрывы делает Blast.
+static func burst(parent: Node, pos: Vector3, color: Color, radius: float) -> void:
+	Blast.play(parent, pos, Matter.Kind.ENERGY, color, color.lightened(0.5), radius)
 
 
 ## Искры, которые летят во все стороны и падают.
@@ -83,7 +70,7 @@ static func shockwave(
 		. set_ease(Tween.EASE_OUT)
 		. set_trans(Tween.TRANS_CUBIC)
 	)
-	tween.tween_method(_fader(mat), 1.0, 0.0, 0.5)
+	tween.tween_method(fader(mat), 1.0, 0.0, 0.5)
 	tween.chain().tween_callback(ring.queue_free)
 	if radius > 3.0:
 		dust(parent, pos, radius * 0.6, color.lerp(Color(0.4, 0.37, 0.36), 0.75))
@@ -115,29 +102,26 @@ static func runes(
 		. set_ease(Tween.EASE_OUT)
 	)
 	var fade := circle.create_tween()
-	fade.tween_method(_fader(mat), 0.0, 1.0, minf(time * 0.2, 0.15))
+	fade.tween_method(fader(mat), 0.0, 1.0, minf(time * 0.2, 0.15))
 	fade.tween_interval(time * 0.45)
-	fade.tween_method(_fader(mat), 1.0, 0.0, time * 0.35)
+	fade.tween_method(fader(mat), 1.0, 0.0, time * 0.35)
 	fade.tween_callback(circle.queue_free)
 	return circle
 
 
 ## Клубы пыли, расползающиеся по земле.
 static func dust(parent: Node, pos: Vector3, radius: float, color: Color) -> void:
-	var p := CPUParticles3D.new()
-	p.mesh = FxMaterials.puff_mesh(1.7, Color(color, 0.4), 0.8)
-	p.amount = clampi(int(radius * 6.0), 8, 30)
-	p.lifetime = 1.0
+	var p := Puffs.trail(Puffs.smoke_mesh(0.9, color, 0.4), clampi(int(radius * 5.0), 8, 26), 1.1)
+	p.local_coords = true
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
 	p.emission_ring_axis = Vector3.UP
 	p.emission_ring_radius = radius
 	p.emission_ring_inner_radius = radius * 0.3
 	p.emission_ring_height = 0.2
-	p.direction = Vector3.UP
 	p.spread = 70.0
 	p.initial_velocity_max = 2.2
 	p.gravity = Vector3.UP * 0.6
-	_shrinking(p)
+	p.scale_amount_curve = FxMaterials.swell()
 	_play_once(p, parent, pos + Vector3.UP * 0.3)
 
 
@@ -147,12 +131,7 @@ static func pillar(
 ) -> void:
 	var mat := FxMaterials.two_color(FxMaterials.BEAM, color, accent, 0.9)
 	mat.set_shader_parameter(&"length_scale", height)
-	var column := MeshInstance3D.new()
-	column.mesh = FxMaterials.tube()
-	column.material_override = mat
-	column.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(column)
-	column.global_position = pos + Vector3.UP * height * 0.5
+	var column := prop(parent, FxMaterials.tube(), mat, pos + Vector3.UP * height * 0.5)
 	column.scale = Vector3(radius, height, radius)
 	var tween := column.create_tween()
 	tween.tween_property(column, "scale", Vector3(0.02, height, 0.02), 0.45).set_ease(Tween.EASE_IN)
@@ -193,16 +172,11 @@ static func splash(parent: Node, pos: Vector3, color: Color, amount := 14) -> vo
 
 
 static func _flat_quad(parent: Node, pos: Vector3, material: Material) -> MeshInstance3D:
-	var node := MeshInstance3D.new()
-	node.mesh = FxMaterials.plane()
-	node.material_override = material
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(node)
-	node.global_position = pos
-	return node
+	return prop(parent, FxMaterials.plane(), material, pos)
 
 
-static func _fader(mat: ShaderMaterial) -> Callable:
+## Плавно меняет прозрачность материала через tween_method.
+static func fader(mat: ShaderMaterial) -> Callable:
 	return func(value: float) -> void: mat.set_shader_parameter(&"fade", value)
 
 

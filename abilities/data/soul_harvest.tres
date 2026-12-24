@@ -10,7 +10,7 @@ radius = 12.0
 pulses = 4
 interval = 0.35
 push = -3.0
-look = 1
+look = 5
 shake = 0.1
 
 [resource]

@@ -11,7 +11,7 @@ spread_degrees = 24.0
 speed = 34.0
 size = 0.5
 pierce = true
-shape = 2
+shape = 12
 lifetime = 1.5
 power = 0.3
 

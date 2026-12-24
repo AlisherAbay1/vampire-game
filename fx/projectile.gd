@@ -2,9 +2,27 @@ class_name Projectile
 extends Node3D
 ## Летящий снаряд. Не знает, кто его выпустил: о попадании сообщает через impact.
 
-enum Shape { ORB, BLADE, NEEDLE, ROCK, BIRD, SKULL, COB, KERNEL }
+enum Shape {
+	ORB,
+	BLADE,
+	NEEDLE,
+	ROCK,
+	BIRD,
+	SKULL,
+	COB,
+	KERNEL,
+	BAT,
+	FEATHER,
+	PETAL,
+	ICICLE,
+	BONE,
+	IMP,
+	SHURIKEN,
+}
 
 const HOMING_REACH := 30.0
+
+const GROW_TIME := 0.22
 
 var velocity := Vector3.ZERO
 var gravity := 0.0
@@ -12,6 +30,8 @@ var color := Color.WHITE
 var accent := Color.WHITE
 var size := 0.25
 var shape := Shape.ORB
+## Из чего сделан: от этого зависят след и взрыв.
+var matter := Matter.Kind.ENERGY
 var pierce := false
 ## Насколько быстро доворачивает к ближайшему врагу, радиан в секунду.
 var homing := 0.0
@@ -33,17 +53,22 @@ func launch(parent: Node, from: Vector3) -> void:
 
 
 func _ready() -> void:
-	add_child(ProjectileLook.body(self))
-	if shape != Shape.ROCK:
-		var width := size * ProjectileLook.ribbon_share(shape)
+	var body := ProjectileLook.body(self)
+	add_child(body)
+	# Вырастает в полёте: у самых глаз большой снаряд закрыл бы весь вид.
+	var full := body.scale
+	body.scale = full * 0.2
+	body.create_tween().tween_property(body, "scale", full, GROW_TIME)
+	var width := size * ProjectileLook.ribbon_share(self)
+	if width > 0.0:
 		get_parent().add_child.call_deferred(Ribbon.create(self, color, width))
-	if size >= 0.45 and shape == Shape.ORB:
-		add_child(ProjectileLook.orbit(self))
+	var trail := ProjectileLook.trail(self)
+	if trail:
+		add_child(trail)
 	_turn_forward()
-	# Зёрна летят десятками: дым и свет у каждого лишние.
-	if shape == Shape.KERNEL:
+	# Мелочь летит десятками, свет у каждой вещи лишний.
+	if size < 0.2:
 		return
-	add_child(ProjectileLook.trail(self))
 	var light := OmniLight3D.new()
 	light.light_color = color
 	light.light_energy = 2.0
@@ -93,7 +118,9 @@ func _trace(to: Vector3) -> Dictionary:
 
 
 func _explode(point: Vector3, collider: Object) -> void:
-	Fx.burst(get_parent(), point, color, maxf(blast_radius, size * 3.0))
+	Blast.play(
+		get_parent(), point, matter, color, accent, maxf(blast_radius, minf(size * 3.0, 1.6))
+	)
 	if blast_radius > 1.5:
 		EventBus.impact.emit(point, clampf(blast_radius * 0.12, 0.25, 1.0))
 	impact.call(point, collider)

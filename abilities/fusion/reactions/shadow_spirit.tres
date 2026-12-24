@@ -8,7 +8,7 @@
 script = ExtResource("2")
 radius = 12.0
 push = 0.0
-look = 3
+look = 6
 shake = 0.4
 power = 0.4
 

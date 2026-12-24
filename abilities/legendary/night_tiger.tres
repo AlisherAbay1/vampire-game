@@ -16,6 +16,7 @@ guardian = 2
 
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("3")
+look = 3
 reach = 26.0
 half_angle_degrees = 30.0
 push = 40.0

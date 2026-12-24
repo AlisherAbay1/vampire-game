@@ -10,14 +10,14 @@
 script = ExtResource("2")
 radius = 10.0
 delay = 1.0
-look = 3
+look = 6
 push = 10.0
 
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("3")
 radius = 9.0
 duration = 8.0
-look = 0
+look = 9
 power = 0.12
 
 [sub_resource type="Resource" id="r3"]
@@ -33,6 +33,7 @@ title = "Солнце бездны"
 description = "Чёрное солнце оставляет после себя выжженную землю."
 school = 0
 element = 0
+matter = 14
 color = Color(1, 0.2, 0.3, 1)
 damage = 320.0
 cooldown = 14.0

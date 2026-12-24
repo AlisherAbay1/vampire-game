@@ -71,6 +71,7 @@ static func _blend(first: AbilityData, second: AbilityData, path: FusionPath) ->
 	result.description = "Слияние: «%s» и «%s»." % [first.title, second.title]
 	result.school = first.school
 	result.element = first.element
+	result.matter = first.matter
 	result.gesture = first.gesture
 	result.sound = first.sound
 	result.color = first.color
@@ -90,7 +91,9 @@ static func _blend(first: AbilityData, second: AbilityData, path: FusionPath) ->
 		# Каждая половина бьёт со своей силой, а не с силой более мощной соседки.
 		var share := source.damage * path.damage / result.damage
 		for delivery in source.deliveries:
-			_add(result, delivery.amplified(size, delivery.power * share))
+			var part := delivery.amplified(size, delivery.power * share)
+			part.origin = delivery.origin if delivery.origin else source
+			_add(result, part)
 	_react(result, FusionReaction.between(first.element, second.element), size)
 	return result
 

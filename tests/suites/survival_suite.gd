@@ -78,12 +78,35 @@ func _revival() -> void:
 	await wait(0.5)
 	check("купленное воскрешение поднимает", not player.is_dead())
 	check("о гибели при этом не объявляют", deaths.is_empty() and not tree.paused)
+	check("встаёт с полным здоровьем", player.health.current >= player.health.maximum - 1.0)
+	await _crowd_after_revival()
 	session.blood = 70
 	var stock := Profile.blood
 	player.take_hit(Hit.new(100000.0))
 	await wait(0.5)
 	check("второй раз вампир погибает", player.is_dead() and deaths.size() == 1)
 	check("кровь после воскрешения не теряется", Profile.blood == stock + 70)
+
+
+## Толпа, которая убила вампира, не должна добить его сразу после воскрешения.
+func _crowd_after_revival() -> void:
+	var lives: Label = tree.current_scene.get_node("Hud/Lives")
+	check("потраченная жизнь пропала с экрана", not lives.visible)
+	var crowd: Array[Enemy] = []
+	for i in 8:
+		crowd.append(spawner.spawn(enemy_data("butcher"), front(2.5) + Vector3(i - 3.5, 0, 0)))
+	player.take_hit(Hit.new(100000.0))
+	await wait(SecondLife.SHELTER - 1.5)
+	check(
+		"после воскрешения толпа не достаёт", player.health.current >= player.health.maximum - 1.0
+	)
+	for enemy in crowd:
+		if is_instance_valid(enemy):
+			enemy.queue_free()
+	player.second_life.left = 1
+	check("оставшиеся жизни видно на экране", lives.visible and "1" in lives.text)
+	player.second_life.left = 0
+	await wait(2.0)
 
 
 func _closing() -> void:

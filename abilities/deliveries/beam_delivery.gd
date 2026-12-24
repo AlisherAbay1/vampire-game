@@ -15,6 +15,7 @@ func cast(context: CastContext) -> void:
 	beam.tick = tick
 	beam.color = context.color()
 	beam.accent = context.accent()
+	beam.matter = Matter.of(context.paint)
 	beam.source = func() -> PackedVector3Array:
 		return [context.hand(), context.eyes() + context.look_direction() * reach]
 	beam.on_tick = func(from: Vector3, to: Vector3) -> void: _burn(from, to, context)

@@ -23,7 +23,14 @@ func cast(context: CastContext) -> void:
 func _crush(enemy: Enemy, context: CastContext) -> void:
 	if enemy.is_dead():
 		return
-	Fx.burst(context.world(), enemy.center(), context.color(), 1.5 + enemy.data.radius)
+	Blast.play(
+		context.world(),
+		enemy.center(),
+		Matter.of(context.paint),
+		context.color(),
+		context.accent(),
+		1.5 + enemy.data.radius
+	)
 	Fx.dust(context.world(), enemy.global_position, 1.5 + enemy.data.radius, context.color())
 	EventBus.impact.emit(enemy.global_position, 0.4)
 	context.strike(enemy)

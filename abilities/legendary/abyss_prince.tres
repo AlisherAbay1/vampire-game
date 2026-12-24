@@ -8,6 +8,7 @@
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("2")
+guardian = 4
 duration = 16.0
 speed = 1.7
 damage = 2.4
@@ -33,6 +34,7 @@ title = "Князь бездны"
 description = "Облик, пламя и гнев князя бездны разом."
 school = 2
 element = 6
+matter = 14
 color = Color(1, 0.2, 0.05, 1)
 damage = 150.0
 cooldown = 20.0
