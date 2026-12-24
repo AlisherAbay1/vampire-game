@@ -17,6 +17,7 @@ id = &"explosion"
 title = "Взрыв"
 description = "Одно заклинание, зато какое. Долго перезаряжается. По мотивам «Коносубы»."
 school = 0
+element = 0
 color = Color(1, 0.35, 0.1, 1)
 damage = 620.0
 cooldown = 40.0

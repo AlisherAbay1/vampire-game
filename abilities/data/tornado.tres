@@ -19,6 +19,7 @@ id = &"tornado"
 title = "Смерч"
 description = "Воронка уходит вперёд и тащит врагов за собой. По мотивам «Ванпанчмена»."
 school = 0
+element = 4
 color = Color(0.6, 0.85, 0.8, 1)
 damage = 24.0
 cooldown = 11.0

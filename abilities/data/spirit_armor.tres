@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/buff_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/deliveries/weapon_delivery.gd" id="3"]
+[ext_resource type="Resource" path="res://abilities/weapons/spirit_blade.tres" id="4"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+duration = 11.0
+speed = 1.15
+damage = 1.2
+burst_radius = 7.0
+guardian = 1
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+weapon = ExtResource("4")
+duration = 11.0
+
+[resource]
+script = ExtResource("1")
+id = &"spirit_armor"
+title = "Доспех духа-великана"
+description = "Рёбра великана закрывают тебя, а в руке его исполинский меч. По мотивам «Наруто»."
+school = 2
+color = Color(0.6, 0.3, 1, 1)
+damage = 95.0
+cooldown = 16.0
+deliveries = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
+noun = "Доспех"
+essence = "духа-великана"
+gesture = 1
+accent = Color(1, 0.8, 1, 1)
+sound = &"earth"
+element = 8

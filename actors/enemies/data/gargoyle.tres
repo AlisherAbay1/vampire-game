@@ -1,5 +1,7 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
 
+[ext_resource type="Resource" path="res://abilities/data/clay_birds.tres" id="own_clay_birds"]
+[ext_resource type="Resource" path="res://abilities/data/sand_coffin.tres" id="own_sand_coffin"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/gargoyle.glb" id="2"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
@@ -40,7 +42,7 @@ radius = 0.7
 health = 200.0
 speed = 5.0
 attacks = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
-abilities = Array[ExtResource("9")]([ExtResource("6"), ExtResource("7"), ExtResource("8")])
+abilities = Array[ExtResource("9")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("own_sand_coffin"), ExtResource("own_clay_birds")])
 unlock_kills = 20
 spawn_weight = 1.2
 gait = 5

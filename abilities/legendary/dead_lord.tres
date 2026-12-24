@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/raise_dead_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/deliveries/summon_delivery.gd" id="3"]
+[ext_resource type="Resource" path="res://actors/enemies/data/knight.tres" id="4"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+window = 8.0
+limit = 7
+service = 80.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+form = ExtResource("4")
+count = 4
+duration = 16.0
+
+[resource]
+script = ExtResource("1")
+id = &"dead_lord"
+title = "Повелитель мёртвых"
+description = "Восемь секунд на воскрешение и вдвое больше свиты, а рыцари теней прикроют."
+school = 0
+color = Color(0.3, 1, 0.6, 1)
+damage = 75.0
+cooldown = 12.0
+deliveries = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
+is_fusion = true
+rank = 1
+accent = Color(0.6, 0.2, 1, 1)
+sound = &"blood_magic"
+element = 9

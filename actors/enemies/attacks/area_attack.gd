@@ -38,4 +38,5 @@ func _place(enemy: Enemy) -> void:
 		hazard.color = enemy.data.color
 		hazard.lightning = lightning
 		hazard.hit = hit(enemy)
+		hazard.against_monsters = enemy.allegiance.fights_monsters()
 		hazard.place(enemy.get_parent(), enemy.target.global_position + offset)

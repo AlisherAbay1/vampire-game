@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/nova_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+radius = 12.0
+pulses = 4
+interval = 0.35
+push = -3.0
+look = 1
+shake = 0.1
+
+[resource]
+script = ExtResource("1")
+id = &"soul_harvest"
+title = "Жатва душ"
+description = "Вытягивает души у всех вокруг и лечит тебя. По мотивам «Пожирателя душ»."
+school = 0
+color = Color(0.5, 1, 0.85, 1)
+damage = 34.0
+cooldown = 12.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+life_steal = 0.12
+noun = "Жатва"
+essence = "душ"
+gesture = 1
+accent = Color(1, 1, 1, 1)
+sound = &"cast_magic"
+element = 9

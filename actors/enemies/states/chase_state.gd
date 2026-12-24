@@ -1,12 +1,19 @@
 class_name ChaseState
 extends EnemyState
-## Идёт к игроку и выбирает атаку по расстоянию.
+## Идёт к жертве и выбирает атаку по расстоянию.
+
+## Слуга без дела держится рядом с хозяином.
+const ESCORT_DISTANCE := 5.0
 
 
 func physics_update(delta: float) -> void:
 	if enemy.target.is_dead():
 		return
 	var distance := enemy.target_distance()
+	if enemy.allegiance.is_escorting():
+		if distance > ESCORT_DISTANCE:
+			enemy.mover.approach(delta)
+		return
 	if enemy.in_attack_range(distance):
 		enemy.face(enemy.to_target(), delta * 10.0)
 		enemy.mover.hover()

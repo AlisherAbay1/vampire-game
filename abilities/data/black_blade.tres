@@ -16,6 +16,7 @@ id = &"black_blade"
 title = "Чёрный клинок"
 description = "Тяжёлый меч, который пьёт кровь. По мотивам «Чёрного клевера»."
 school = 1
+element = 6
 color = Color(0.6, 0.1, 0.2, 1)
 damage = 72.0
 cooldown = 12.0

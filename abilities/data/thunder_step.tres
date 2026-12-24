@@ -17,6 +17,7 @@ id = &"thunder_step"
 title = "Громовая вспышка"
 description = "Шесть молниеносных рывков подряд. По мотивам «Клинка, рассекающего демонов»."
 school = 1
+element = 2
 color = Color(1, 0.9, 0.3, 1)
 damage = 58.0
 cooldown = 10.0

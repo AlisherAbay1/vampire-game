@@ -1,6 +1,8 @@
 class_name SpellFx
 ## Разовые эффекты заклинаний и клинков: молнии, лёд, росчерки, поток силы.
 
+static var _hand: ArrayMesh
+
 
 ## Поток энергии от врага к вампиру.
 static func drain(parent: Node, from: Vector3, target: Node3D, color: Color, time: float) -> void:
@@ -133,3 +135,81 @@ static func cone_blast(
 	for i in 9:
 		var dir := forward.rotated(Vector3.UP, randf_range(-half_angle, half_angle) * 0.8)
 		Fx.burst(parent, from + dir * randf_range(1.5, reach), color, randf_range(0.8, 2.0), 0.4)
+
+
+## Песок стягивается вокруг тела и сжимается.
+static func coffin(victim: Enemy, color: Color, time: float) -> void:
+	var shell := MeshInstance3D.new()
+	shell.mesh = FxMaterials.ball()
+	shell.material_override = FxMaterials.rock(color)
+	var height := victim.data.height
+	shell.position.y = height * 0.5
+	shell.scale = Vector3(height, height, height) * 1.3
+	victim.add_child(shell)
+	Fx.dust(victim.get_parent(), victim.global_position, 1.2 + victim.data.radius, color)
+	var girth := victim.data.radius * 2.0 + 0.5
+	var tween := shell.create_tween()
+	(
+		tween
+		. tween_property(shell, "scale", Vector3(girth, height * 1.1, girth), time * 0.6)
+		. set_trans(Tween.TRANS_BACK)
+		. set_ease(Tween.EASE_OUT)
+	)
+	tween.tween_property(shell, "scale", Vector3(girth, height, girth) * 0.75, time * 0.4)
+	tween.tween_callback(shell.queue_free)
+
+
+## Вращающийся купол вокруг вампира.
+static func dome(body: Node3D, color: Color, accent: Color, radius: float, time: float) -> void:
+	var shell := MeshInstance3D.new()
+	shell.mesh = FxMaterials.ball()
+	shell.material_override = FxMaterials.energy(color, 1.3, 0.06)
+	shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shell.position.y = 1.0
+	shell.scale = Vector3.ONE * radius
+	body.add_child(shell)
+	var tween := shell.create_tween()
+	tween.tween_property(shell, "scale", Vector3.ONE * radius * 2.0, time * 0.4)
+	tween.parallel().tween_property(shell, "rotation:y", TAU, time)
+	tween.tween_callback(shell.queue_free)
+	Fx.shockwave(body.get_parent(), body.global_position, color, radius, accent)
+
+
+## Отпечаток ладони из света.
+static func palms(
+	parent: Node, center: Vector3, color: Color, accent: Color, forward: Vector3
+) -> void:
+	var side := forward.cross(Vector3.UP)
+	for i in 2:
+		var at := center + side * randf_range(-1.2, 1.2) + Vector3.UP * randf_range(-0.6, 0.7)
+		Fx.runes(parent, at, color, accent, 0.45, 0.25, -forward)
+		streak(parent, at - forward * 1.4, at, color, 0.05, 0.16)
+
+
+## Костяная кисть с растопыренными пальцами, ладонь смотрит вверх.
+static func hand_mesh() -> ArrayMesh:
+	if _hand:
+		return _hand
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_bone(surface, Vector3(0, -0.4, 0), Vector3(0, 0.75, 0), 0.05)
+	_bone(surface, Vector3(0.11, -0.4, 0.02), Vector3(0.06, 0.7, 0.03), 0.035)
+	for i in 5:
+		var spread := (i - 2) * 0.32
+		var palm := Vector3(sin(spread) * 0.17, 0.92, 0)
+		var joint := palm + Vector3(sin(spread) * 0.2, 0.2, 0.05)
+		_bone(surface, Vector3(0, 0.72, 0), palm, 0.045)
+		_bone(surface, palm, joint, 0.035)
+		_bone(surface, joint, joint + Vector3(sin(spread) * 0.05, 0.08, 0.17), 0.028)
+	_hand = surface.commit()
+	return _hand
+
+
+static func _bone(surface: SurfaceTool, from: Vector3, to: Vector3, radius: float) -> void:
+	var mesh := CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = from.distance_to(to) + radius * 2.0
+	mesh.radial_segments = 6
+	mesh.rings = 1
+	var turn := Basis(Quaternion(Vector3.UP, (to - from).normalized()))
+	surface.append_from(mesh, 0, Transform3D(turn, (from + to) * 0.5))

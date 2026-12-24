@@ -6,14 +6,18 @@ extends Resource
 enum School { MAGIC, BLADE, BODY }
 ## Жест, которым вампир применяет способность.
 enum Gesture { PUSH, RAISE, SLAM, SWEEP, GRASP }
+## Стихия. При слиянии две разные стихии вступают в реакцию.
+enum Element { FIRE, WATER, LIGHTNING, EARTH, WIND, BLOOD, SHADOW, STEEL, SPIRIT, DEATH }
 
-const MAX_LEVEL := 20
+## До этого уровня растёт обычная способность. С него же открывается слияние.
+const LEVELS_PER_RANK := 20
 const DAMAGE_PER_LEVEL := 0.25
 
 @export var id: StringName
 @export var title := ""
 @export_multiline var description := ""
 @export var school := School.MAGIC
+@export var element := Element.SPIRIT
 @export var color := Color.WHITE
 ## Второй цвет эффектов. Прозрачный значит, что цвет один.
 @export var accent := Color.TRANSPARENT
@@ -45,6 +49,11 @@ func all_parts() -> Array[StringName]:
 
 func second_color() -> Color:
 	return color if accent.a == 0.0 else accent
+
+
+## Предел уровня. У слитых он выше, поэтому им есть куда расти.
+func level_cap() -> int:
+	return LEVELS_PER_RANK * (rank + 1)
 
 
 func damage_at(level: int) -> float:

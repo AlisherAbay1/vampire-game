@@ -18,6 +18,7 @@ id = &"blood"
 title = "Кровавая буря"
 description = "Три секунды вытягивает кровь из всех вокруг."
 school = 0
+element = 5
 color = Color(1, 0.08, 0.25, 1)
 accent = Color(0.2, 0, 0.05, 1)
 gesture = 1

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+count = 9
+spread_degrees = 150.0
+speed = 14.0
+size = 0.3
+homing = 5.0
+blast_radius = 2.4
+interval = 0.08
+shape = 5
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+kind = 1
+duration = 5
+strength = 0.4
+
+[resource]
+script = ExtResource("1")
+id = &"plague_swarm"
+title = "Чумные черепа"
+description = "Девять черепов с ядовитым дымом сами летят к живым. По мотивам «Оверлорда»."
+school = 0
+color = Color(0.55, 0.9, 0.2, 1)
+damage = 30.0
+cooldown = 8.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Черепа"
+essence = "чумы"
+accent = Color(0.1, 0.2, 0.05, 1)
+sound = &"wind"
+element = 9
+statuses = Array[ExtResource("4")]([SubResource("r2")])

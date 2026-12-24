@@ -13,6 +13,7 @@ import boss_shogun
 import bosses
 import enemies
 import night_enemies
+import servants
 import weapons
 import wild_enemies
 from anatomy import *  # noqa: F403
@@ -79,7 +80,7 @@ def arms():
 
 MAKERS = {
     maker.__name__: maker
-    for maker in (*boss_shogun.ALL, *boss_queen.ALL, *bosses.ALL, *night_enemies.ALL, *wild_enemies.ALL, *enemies.ALL, *weapons.ALL, arms)
+    for maker in (*boss_shogun.ALL, *boss_queen.ALL, *bosses.ALL, *night_enemies.ALL, *wild_enemies.ALL, *enemies.ALL, *servants.ALL, *weapons.ALL, arms)
 }
 
 

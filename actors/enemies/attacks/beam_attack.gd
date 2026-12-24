@@ -32,10 +32,10 @@ func strike(enemy: Enemy) -> void:
 		var from := _muzzle(enemy)
 		return [from, from + (aim - from).normalized() * reach]
 	beam.on_tick = func(from: Vector3, to: Vector3) -> void:
-		var chest := enemy.target.global_position + Vector3.UP * 1.1
+		var chest := enemy.target_point()
 		if (
 			Geometry3D.get_closest_point_to_segment(chest, from, to).distance_to(chest)
-			< width + 0.5
+			< width + 0.5 + enemy.target.girth()
 		):
 			enemy.target.take_hit(hit(enemy))
 	# Луч живёт на самом враге и исчезает вместе с ним.
@@ -50,4 +50,4 @@ func _muzzle(enemy: Enemy) -> Vector3:
 
 
 func _aim_at(enemy: Enemy) -> Vector3:
-	return enemy.target.global_position + Vector3.UP * 1.0
+	return enemy.target_point()

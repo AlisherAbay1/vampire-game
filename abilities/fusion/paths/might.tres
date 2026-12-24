@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FusionPath" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_path.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"might"
+title = "Мощь"
+description = "Самый тяжёлый удар, но ждать его дольше."
+order = 1
+damage = 2.3
+size = 1.1
+cooldown = 1.0
+life_steal = 0.0

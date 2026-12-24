@@ -26,6 +26,7 @@ id = &"meteor"
 title = "Небесная кара"
 description = "Град метеоров на выбранное место. По мотивам «Наруто»."
 school = 0
+element = 3
 color = Color(1, 0.5, 0.15, 1)
 damage = 90.0
 cooldown = 18.0

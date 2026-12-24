@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
 
+[ext_resource type="Resource" path="res://abilities/data/spirit_armor.tres" id="own_spirit_armor"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/demon.glb" id="2"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
@@ -64,7 +65,7 @@ radius = 0.85
 health = 430.0
 speed = 5.4
 attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r3"), SubResource("r4")])
-abilities = Array[ExtResource("11")]([ExtResource("8"), ExtResource("9"), ExtResource("10")])
+abilities = Array[ExtResource("11")]([ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("own_spirit_armor")])
 unlock_kills = 30
 spawn_weight = 1.0
 gait = 5

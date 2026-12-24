@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/summon_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://actors/enemies/servants/double.tres" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+form = ExtResource("3")
+count = 5
+duration = 13.0
+ghostly = false
+
+[resource]
+script = ExtResource("1")
+id = &"shadow_doubles"
+title = "Теневые двойники"
+description = "Пять твоих копий бросаются в бой. По мотивам «Наруто»."
+school = 2
+color = Color(0.95, 0.1, 0.2, 1)
+damage = 36.0
+cooldown = 17.0
+deliveries = Array[ExtResource("4")]([SubResource("r1")])
+noun = "Двойники"
+essence = "ста двойников"
+gesture = 1
+accent = Color(1, 0.15, 0.2, 1)
+sound = &"cast_body"
+element = 6

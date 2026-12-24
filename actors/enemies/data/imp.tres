@@ -1,5 +1,7 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
 
+[ext_resource type="Resource" path="res://abilities/data/clay_birds.tres" id="own_clay_birds"]
+[ext_resource type="Resource" path="res://abilities/data/great_fireball.tres" id="own_great_fireball"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/imp.glb" id="2"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="3"]
@@ -39,7 +41,7 @@ radius = 0.35
 health = 50.0
 speed = 6.8
 attacks = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
-abilities = Array[ExtResource("9")]([ExtResource("6"), ExtResource("7"), ExtResource("8")])
+abilities = Array[ExtResource("9")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("own_great_fireball"), ExtResource("own_clay_birds")])
 unlock_kills = 0
 spawn_weight = 2.4
 gait = 5

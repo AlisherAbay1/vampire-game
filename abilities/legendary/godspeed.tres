@@ -33,6 +33,7 @@ id = &"godspeed"
 title = "Божественная скорость"
 description = "Двенадцать рывков быстрее звука и разгон после них."
 school = 2
+element = 2
 color = Color(1, 0.95, 0.6, 1)
 damage = 110.0
 cooldown = 9.0

@@ -7,6 +7,10 @@ extends EnemyAttack
 @export var crowd_limit := 11
 
 
+func suits_thralls() -> bool:
+	return false
+
+
 func sound() -> StringName:
 	return &"monster_growl"
 

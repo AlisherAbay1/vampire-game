@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FusionReaction" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_reaction.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/sky_strike_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+count = 5
+scatter = 8.0
+radius = 2.8
+delay = 0.4
+interval = 0.12
+look = 2
+power = 0.35
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+kind = 0
+duration = 3
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+first = 0
+second = 2
+title = "Плазма"
+description = "с неба бьют раскалённые разряды."
+delivery = SubResource("r1")
+statuses = Array[ExtResource("3")]([SubResource("r2")])

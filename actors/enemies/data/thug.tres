@@ -1,5 +1,8 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=12 format=3]
 
+[ext_resource type="Resource" path="res://abilities/data/palms64.tres" id="own_palms64"]
+[ext_resource type="Resource" path="res://abilities/data/heavenly_spin.tres" id="own_heavenly_spin"]
+[ext_resource type="Resource" path="res://abilities/data/shadow_doubles.tres" id="own_shadow_doubles"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/thug.glb" id="2"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
@@ -24,7 +27,7 @@ radius = 0.4
 health = 50.0
 speed = 4.2
 attacks = Array[ExtResource("4")]([SubResource("r1")])
-abilities = Array[ExtResource("7")]([ExtResource("5"), ExtResource("6")])
+abilities = Array[ExtResource("7")]([ExtResource("5"), ExtResource("6"), ExtResource("own_shadow_doubles"), ExtResource("own_heavenly_spin"), ExtResource("own_palms64")])
 unlock_kills = 0
 spawn_weight = 5.0
 blood = 5.0

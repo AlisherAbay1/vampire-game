@@ -27,6 +27,7 @@ id = &"thorn_forest"
 title = "Терновый лес"
 description = "Шипы прорастают из земли и пронзают всех на площади. По мотивам «Наруто»."
 school = 0
+element = 3
 color = Color(0.75, 0.1, 0.2, 1)
 damage = 70.0
 cooldown = 12.0

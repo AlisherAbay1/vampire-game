@@ -32,6 +32,7 @@ id = &"abyss_prince"
 title = "Князь бездны"
 description = "Облик, пламя и гнев князя бездны разом."
 school = 2
+element = 6
 color = Color(1, 0.2, 0.05, 1)
 damage = 150.0
 cooldown = 20.0

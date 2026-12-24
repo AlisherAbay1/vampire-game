@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+count = 7
+spread_degrees = 120.0
+speed = 16.0
+size = 0.34
+homing = 5.0
+blast_radius = 3.4
+interval = 0.09
+shape = 4
+
+[resource]
+script = ExtResource("1")
+id = &"clay_birds"
+title = "Глиняные птицы"
+description = "Стая глиняных птиц находит цели и взрывается. По мотивам «Наруто»."
+school = 0
+color = Color(1, 0.75, 0.4, 1)
+damage = 58.0
+cooldown = 9.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Птицы"
+essence = "взрывной глины"
+accent = Color(1, 0.6, 0.2, 1)
+sound = &"fire"
+element = 0

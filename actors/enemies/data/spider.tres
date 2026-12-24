@@ -1,5 +1,7 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
 
+[ext_resource type="Resource" path="res://abilities/data/plague_swarm.tres" id="own_plague_swarm"]
+[ext_resource type="Resource" path="res://abilities/data/bone_prison.tres" id="own_bone_prison"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/spider.glb" id="2"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
@@ -58,7 +60,7 @@ radius = 1.0
 health = 320.0
 speed = 5.6
 attacks = Array[ExtResource("6")]([SubResource("r2"), SubResource("r4")])
-abilities = Array[ExtResource("11")]([ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
+abilities = Array[ExtResource("11")]([ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("own_bone_prison"), ExtResource("own_plague_swarm")])
 unlock_kills = 40
 spawn_weight = 1.0
 gait = 2

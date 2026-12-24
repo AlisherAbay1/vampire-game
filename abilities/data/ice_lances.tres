@@ -27,6 +27,7 @@ id = &"ice_lances"
 title = "Ледяные копья"
 description = "Залп самонаводящихся сосулек. По мотивам «Re:Zero»."
 school = 0
+element = 1
 color = Color(0.5, 0.85, 1, 1)
 damage = 30.0
 cooldown = 5.0

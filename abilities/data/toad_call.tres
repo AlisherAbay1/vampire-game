@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/ally_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://actors/enemies/servants/toad.tres" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+form = ExtResource("3")
+seconds = 25.0
+landing_radius = 6.5
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("5")
+kind = 4
+duration = 1
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"toad_call"
+title = "Призыв исполинской жабы"
+description = "Жаба ростом с дом падает с неба и двадцать пять секунд давит врагов. По мотивам «Наруто»."
+school = 0
+color = Color(1, 0.45, 0.15, 1)
+damage = 110.0
+cooldown = 32.0
+deliveries = Array[ExtResource("4")]([SubResource("r1")])
+noun = "Призыв"
+essence = "жабьего вождя"
+accent = Color(1, 0.8, 0.3, 1)
+sound = &"earth"
+element = 8
+statuses = Array[ExtResource("5")]([SubResource("r2")])

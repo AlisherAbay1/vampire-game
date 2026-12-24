@@ -22,7 +22,7 @@ func physics_update(delta: float) -> void:
 	enemy.mover.wanted = _dir * _attack.speed
 	if not _landed and enemy.target_distance() <= _attack.width + enemy.data.radius:
 		_landed = true
-		var center := enemy.target.global_position + Vector3.UP * 1.2
+		var center := enemy.target_point()
 		SpellFx.slashes(enemy.get_parent(), center, enemy.data.color, 1.8, 5)
 		enemy.target.take_hit(_attack.hit(enemy))
 	_time_left -= delta

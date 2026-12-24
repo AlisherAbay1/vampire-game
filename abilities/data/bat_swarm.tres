@@ -19,6 +19,7 @@ id = &"bat_swarm"
 title = "Рой летучих мышей"
 description = "Стая сама находит жертв и возвращает кровь. По мотивам «Хеллсинга»."
 school = 0
+element = 5
 color = Color(0.65, 0.05, 0.25, 1)
 damage = 22.0
 cooldown = 7.0

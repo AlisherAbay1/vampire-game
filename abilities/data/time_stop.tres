@@ -24,6 +24,7 @@ id = &"time_stop"
 title = "Остановка времени"
 description = "Мир замирает на пять секунд, а ты нет. По мотивам «ДжоДжо»."
 school = 0
+element = 8
 color = Color(1, 0.85, 0.3, 1)
 damage = 15.0
 cooldown = 30.0

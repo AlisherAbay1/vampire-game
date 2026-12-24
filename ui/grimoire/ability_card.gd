@@ -17,9 +17,28 @@ func display(new_ability: AbilityInstance, chosen: bool, legendary: bool) -> voi
 	var kind: String = (
 		"слияние %d ранга" % maxi(data.rank, 1) if data.is_fusion else SCHOOLS[data.school]
 	)
-	text = "%s%s\n%s, ур. %d" % ["★ " if legendary else "", data.title, kind, ability.level]
+	var growth := "готова к слиянию" if ability.is_mature() else _level_text()
+	text = "%s%s\n%s, %s" % ["★ " if legendary else "", data.title, kind, growth]
+	_add_growth_bar()
 	for state: StringName in [&"normal", &"hover", &"pressed", &"focus"]:
 		add_theme_stylebox_override(state, _style(data.color, chosen, state == &"hover"))
+
+
+func _level_text() -> String:
+	return "ур. %d из %d" % [ability.level, ability.data.level_cap()]
+
+
+## Полоска внизу: сколько осталось до предела.
+func _add_growth_bar() -> void:
+	var data := ability.data
+	var bar := ColorRect.new()
+	bar.color = data.color if ability.is_mature() else data.color.darkened(0.3)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.anchor_top = 1.0
+	bar.anchor_bottom = 1.0
+	bar.anchor_right = float(ability.level) / data.level_cap()
+	bar.offset_top = -4.0
+	add_child(bar)
 
 
 func _style(color: Color, chosen: bool, hovered: bool) -> StyleBoxFlat:

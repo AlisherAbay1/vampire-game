@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="FusionReaction" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_reaction.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+count = 6
+spread_degrees = 50.0
+speed = 28.0
+size = 0.7
+pierce = true
+shape = 1
+lifetime = 1.3
+power = 0.25
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+kind = 0
+duration = 3
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+first = 0
+second = 7
+title = "Раскалённая сталь"
+description = "добела раскалённые клинки летят веером."
+delivery = SubResource("r1")
+statuses = Array[ExtResource("3")]([SubResource("r2")])

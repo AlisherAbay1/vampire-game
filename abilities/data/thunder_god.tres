@@ -27,6 +27,7 @@ id = &"thunder_god"
 title = "Гнев громовержца"
 description = "Молнии бьют по всем вокруг. По мотивам «Ван-Пис»."
 school = 0
+element = 2
 color = Color(1, 0.95, 0.45, 1)
 damage = 65.0
 cooldown = 13.0

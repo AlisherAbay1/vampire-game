@@ -23,6 +23,7 @@ id = &"palm_burst"
 title = "Взрывная ладонь"
 description = "Взрывы прямо из рук. По мотивам «Моей геройской академии»."
 school = 2
+element = 0
 color = Color(1, 0.6, 0.2, 1)
 damage = 70.0
 cooldown = 2.6

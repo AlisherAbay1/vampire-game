@@ -13,6 +13,7 @@ id = &"dash"
 title = "Рывок"
 description = "Стремительный бросок сквозь врагов."
 school = 2
+element = 4
 color = Color(0.15, 0.75, 1, 1)
 accent = Color(1, 1, 1, 1)
 gesture = 0

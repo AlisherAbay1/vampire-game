@@ -23,6 +23,7 @@ id = &"reaper_scythe"
 title = "Коса жнеца"
 description = "Огромная коса косит всех вокруг. По мотивам «Пожирателя душ»."
 school = 1
+element = 9
 color = Color(0.55, 1, 0.75, 1)
 damage = 62.0
 cooldown = 12.0

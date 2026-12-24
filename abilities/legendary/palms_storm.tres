@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/flurry_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/deliveries/nova_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+hits = 128
+interval = 0.03
+reach = 7.5
+finisher = 16.0
+push = 0.5
+look = 1
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+radius = 9.0
+pulses = 10
+interval = 0.35
+push = 10.0
+look = 4
+shake = 0.1
+power = 1.5
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+kind = 4
+duration = 0.6
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"palms_storm"
+title = "Сто двадцать восемь ладоней"
+description = "Вращение и удары слились в одно движение."
+school = 2
+color = Color(0.6, 0.85, 1, 1)
+damage = 40.0
+cooldown = 10.0
+deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+is_fusion = true
+rank = 1
+accent = Color(1, 1, 1, 1)
+sound = &"cast_body"
+element = 8
+statuses = Array[ExtResource("5")]([SubResource("r3")])

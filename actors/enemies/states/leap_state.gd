@@ -1,6 +1,6 @@
 class_name LeapState
 extends EnemyState
-## Полёт по дуге к месту, где стоял игрок.
+## Полёт по дуге к месту, где стояла жертва.
 
 const WARNING := Color(1.0, 0.25, 0.1)
 

@@ -17,6 +17,7 @@ id = &"demon_form"
 title = "Облик демона"
 description = "Двенадцать секунд в тебе живёт князь бездны. По мотивам «Чёрного клевера»."
 school = 2
+element = 6
 color = Color(0.9, 0.1, 0.1, 1)
 damage = 120.0
 cooldown = 20.0

@@ -23,6 +23,7 @@ id = &"eclipse_blade"
 title = "Клинок затмения"
 description = "Огонь и тьма в одном лезвии на 15 секунд."
 school = 1
+element = 0
 color = Color(1, 0.15, 0.1, 1)
 damage = 175.0
 cooldown = 12.0

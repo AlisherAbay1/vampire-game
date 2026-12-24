@@ -18,6 +18,7 @@ id = &"life_sphere"
 title = "Сфера жизни"
 description = "Огромный медленный шар из энергии всего живого. По мотивам «Жемчуга дракона»."
 school = 0
+element = 8
 color = Color(0.6, 0.9, 1, 1)
 damage = 340.0
 cooldown = 26.0

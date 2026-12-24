@@ -10,7 +10,7 @@ var blood := 0
 var levels: Dictionary[StringName, int] = {}
 ## Место -> больше всего побед за один забег.
 var records: Dictionary[StringName, int] = {}
-var settings := {"music": 0.7, "effects": 0.9, "sensitivity": 1.0}
+var settings := {"music": 0.7, "effects": 0.9, "sensitivity": 1.0, "sharpness": 1.0}
 
 var _path := "user://profile.cfg"
 var _upgrades: Array[UpgradeData] = []

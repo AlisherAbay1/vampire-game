@@ -32,6 +32,7 @@ id = &"sword_gates"
 title = "Врата клинков"
 description = "Сокровищница раскрывается, и мечи падают метеорами."
 school = 1
+element = 7
 color = Color(1, 0.8, 0.3, 1)
 damage = 115.0
 cooldown = 16.0

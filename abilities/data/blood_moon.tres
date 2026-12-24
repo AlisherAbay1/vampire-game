@@ -24,6 +24,7 @@ id = &"blood_moon"
 title = "Кровавая луна"
 description = "Луна падает на город. По мотивам «Наруто»."
 school = 0
+element = 5
 color = Color(1, 0.12, 0.15, 1)
 damage = 420.0
 cooldown = 34.0

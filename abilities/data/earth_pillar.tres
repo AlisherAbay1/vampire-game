@@ -18,6 +18,7 @@ id = &"earth_pillar"
 title = "Столп земли"
 description = "Столп выталкивает тебя на высоту крыш. По мотивам «Стального алхимика»."
 school = 0
+element = 3
 color = Color(0.8, 0.6, 0.3, 1)
 damage = 60.0
 cooldown = 7.0

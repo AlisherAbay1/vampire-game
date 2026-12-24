@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/blink_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+jumps = 3
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+kind = 4
+duration = 0.6
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"lightning_mark"
+title = "Метка летящего грома"
+description = "Ты возникаешь за спиной врага, потом ещё у двух. По мотивам «Наруто»."
+school = 2
+color = Color(1, 0.85, 0.2, 1)
+damage = 85.0
+cooldown = 6.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Метка"
+essence = "летящего грома"
+accent = Color(1, 0.6, 0.15, 1)
+sound = &"lightning"
+element = 2
+statuses = Array[ExtResource("4")]([SubResource("r2")])

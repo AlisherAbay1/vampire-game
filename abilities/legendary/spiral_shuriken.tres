@@ -27,6 +27,7 @@ id = &"spiral_shuriken"
 title = "Вихревой сюрикен"
 description = "Сфера с лезвиями разрывает цель на тысячу кусков."
 school = 0
+element = 4
 color = Color(0.6, 0.9, 1, 1)
 damage = 200.0
 cooldown = 8.0

@@ -30,6 +30,7 @@ id = &"lava_lake"
 title = "Озеро лавы"
 description = "Земля плавится, и десять секунд по ней не пройти. По мотивам «Ван-Пис»."
 school = 0
+element = 0
 color = Color(1, 0.35, 0.05, 1)
 damage = 34.0
 cooldown = 14.0

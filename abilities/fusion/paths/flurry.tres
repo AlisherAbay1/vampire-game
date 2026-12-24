@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FusionPath" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_path.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"flurry"
+title = "Шквал"
+description = "Бьёт слабее, зато почти без перерыва."
+order = 3
+damage = 1.05
+size = 1.15
+cooldown = 0.35
+life_steal = 0.0

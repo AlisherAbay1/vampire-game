@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FusionPath" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_path.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"balance"
+title = "Равновесие"
+description = "Всего понемногу: урон, размах и перезарядка."
+order = 0
+damage = 1.5
+size = 1.35
+cooldown = 0.7
+life_steal = 0.0

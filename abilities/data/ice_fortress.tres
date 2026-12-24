@@ -27,6 +27,7 @@ id = &"ice_fortress"
 title = "Ледяная крепость"
 description = "Кольцо кристаллов отрезает тебя от толпы. По мотивам «Хвоста феи»."
 school = 0
+element = 1
 color = Color(0.55, 0.85, 1, 1)
 damage = 50.0
 cooldown = 14.0

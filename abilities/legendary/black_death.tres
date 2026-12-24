@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/corpse_blast_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+radius = 9.0
+reach = 45.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+count = 20
+spread_degrees = 320.0
+speed = 16.0
+size = 0.34
+homing = 6.0
+blast_radius = 3.4
+interval = 0.05
+shape = 5
+power = 0.5
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+kind = 1
+duration = 7
+strength = 0.45
+
+[resource]
+script = ExtResource("1")
+id = &"black_death"
+title = "Чёрная смерть"
+description = "Павшие взрываются чумой, и она сама ищет живых."
+school = 0
+color = Color(0.5, 0.85, 0.1, 1)
+damage = 170.0
+cooldown = 12.0
+deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+is_fusion = true
+rank = 1
+accent = Color(0.4, 1, 0.1, 1)
+sound = &"blood_magic"
+element = 9
+statuses = Array[ExtResource("5")]([SubResource("r3")])

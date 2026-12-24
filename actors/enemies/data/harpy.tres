@@ -1,5 +1,7 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
 
+[ext_resource type="Resource" path="res://abilities/data/wind_scythe.tres" id="own_wind_scythe"]
+[ext_resource type="Resource" path="res://abilities/data/mirage.tres" id="own_mirage"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/harpy.glb" id="2"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
@@ -42,7 +44,7 @@ radius = 0.45
 health = 85.0
 speed = 7.4
 attacks = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
-abilities = Array[ExtResource("8")]([ExtResource("6"), ExtResource("7")])
+abilities = Array[ExtResource("8")]([ExtResource("6"), ExtResource("7"), ExtResource("own_mirage"), ExtResource("own_wind_scythe")])
 unlock_kills = 7
 spawn_weight = 1.4
 gait = 5

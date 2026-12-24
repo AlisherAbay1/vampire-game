@@ -11,7 +11,7 @@ static var _flashes := 0
 ## Вспышка: шар энергии, ослепительная середина, искры и свет.
 static func burst(parent: Node, pos: Vector3, color: Color, radius: float, time := 0.35) -> void:
 	var sphere := MeshInstance3D.new()
-	sphere.mesh = SphereMesh.new()
+	sphere.mesh = FxMaterials.ball()
 	var mat := FxMaterials.energy(color, 1.7, 0.12)
 	sphere.material_override = mat
 	sphere.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -40,10 +40,7 @@ static func burst(parent: Node, pos: Vector3, color: Color, radius: float, time 
 ## Искры, которые летят во все стороны и падают.
 static func sparks(parent: Node, pos: Vector3, color: Color, radius: float) -> void:
 	var p := CPUParticles3D.new()
-	var needle := BoxMesh.new()
-	needle.size = Vector3(0.035, 0.3, 0.035)
-	needle.material = FxMaterials.glow(color.lightened(0.35), 5.0)
-	p.mesh = needle
+	p.mesh = FxMaterials.spark_mesh(color)
 	p.particle_flag_align_y = true
 	p.amount = clampi(int(radius * 7.0), 8, 36)
 	p.lifetime = 0.55
@@ -204,13 +201,7 @@ static func _play_once(p: CPUParticles3D, parent: Node, pos: Vector3) -> void:
 ## Кровь из раны: струя по ходу удара и лужа на земле.
 static func blood(parent: Node3D, pos: Vector3, push: Vector3, color: Color, amount: float) -> void:
 	var drops := CPUParticles3D.new()
-	var drop := SphereMesh.new()
-	drop.radius = 0.05
-	drop.height = 0.18
-	drop.radial_segments = 6
-	drop.rings = 3
-	drop.material = FxMaterials.wet(color)
-	drops.mesh = drop
+	drops.mesh = FxMaterials.drop_mesh(color)
 	drops.particle_flag_align_y = true
 	drops.amount = clampi(int(amount * 20.0), 10, 40)
 	drops.lifetime = 0.7

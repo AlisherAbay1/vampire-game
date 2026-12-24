@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FusionReaction" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_reaction.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/flurry_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+hits = 8
+interval = 0.08
+reach = 5.5
+finisher = 3.0
+power = 0.16
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+kind = 2
+duration = 5
+strength = 0.3
+
+[resource]
+script = ExtResource("1")
+first = 5
+second = 7
+title = "Кровопускание"
+description = "серия быстрых разрезов перед тобой."
+delivery = SubResource("r1")
+statuses = Array[ExtResource("3")]([SubResource("r2")])

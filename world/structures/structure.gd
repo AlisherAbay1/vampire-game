@@ -3,7 +3,7 @@ extends StaticBody3D
 ## Временная преграда, выросшая из земли: стена, столп или кольцо глыб.
 ## Её видят снаряды и ноги, а крупные твари проламывают.
 
-enum Kind { STONE, ICE, THORNS }
+enum Kind { STONE, ICE, THORNS, BONES }
 
 const RISE_TIME := 0.22
 const BREAK_REACH := 0.7

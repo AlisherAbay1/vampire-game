@@ -1,10 +1,13 @@
 class_name Player
-extends CharacterBody3D
+extends Actor
 ## Главный герой. Сам только читает ввод и решает, какому компоненту работать.
 
 ## angle: откуда ударили, 0 это спереди, по часовой стрелке.
 signal damaged(angle: float)
 signal died
+
+## Опыт, который поглощённая жертва даёт каждой способности в ячейках.
+const ABSORBED_EXPERIENCE := 0.5
 
 var _revives := 0
 
@@ -15,6 +18,7 @@ var _revives := 0
 @onready var motor: PlayerMotor = $Motor
 @onready var melee: MeleeAttacker = $Melee
 @onready var absorber: Absorber = $Absorber
+@onready var necromancer: Necromancer = $Necromancer
 @onready var abilities: AbilityInventory = $Abilities
 @onready var caster: AbilityCaster = $Caster
 @onready var head: PlayerHead = $Head
@@ -71,6 +75,10 @@ func is_dead() -> bool:
 	return health.current <= 0.0
 
 
+func center() -> Vector3:
+	return global_position + Vector3.UP * 1.2
+
+
 ## Во время поглощения и рывка вампира не достать.
 func is_invulnerable() -> bool:
 	return is_dead() or absorber.is_absorbing() or motor.is_dashing()
@@ -111,6 +119,8 @@ func _process_actions() -> void:
 		caster.cast_selected()
 	if Input.is_action_just_pressed(&"absorb"):
 		absorber.start()
+	if Input.is_action_just_pressed(&"raise_dead"):
+		necromancer.raise_nearest()
 
 
 func _update_view(delta: float) -> void:
@@ -140,6 +150,7 @@ func _on_landed(fall_speed: float) -> void:
 
 func _on_enemy_defeated(enemy: Enemy, absorbed: bool) -> void:
 	thirst.feed(enemy.data.blood * (2.0 if absorbed else 0.6))
+	abilities.train_equipped(ABSORBED_EXPERIENCE if absorbed else 0.1)
 
 
 ## Купленное воскрешение срабатывает вместо смерти.

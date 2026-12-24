@@ -1,5 +1,7 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=20 format=3]
 
+[ext_resource type="Resource" path="res://abilities/data/sand_coffin.tres" id="own_sand_coffin"]
+[ext_resource type="Resource" path="res://abilities/data/ice_mirrors.tres" id="own_ice_mirrors"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/golem.glb" id="2"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
@@ -65,7 +67,7 @@ radius = 1.1
 health = 380.0
 speed = 2.6
 attacks = Array[ExtResource("7")]([SubResource("r1"), SubResource("r3"), SubResource("r4")])
-abilities = Array[ExtResource("13")]([ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12")])
+abilities = Array[ExtResource("13")]([ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("own_ice_mirrors"), ExtResource("own_sand_coffin")])
 unlock_kills = 18
 spawn_weight = 1.0
 blood = 14.0

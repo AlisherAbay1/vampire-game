@@ -27,6 +27,7 @@ id = &"petals"
 title = "Тысяча лепестков"
 description = "Лепестки-лезвия сами летят к врагам. По мотивам «Блича»."
 school = 1
+element = 7
 color = Color(1, 0.55, 0.8, 1)
 damage = 16.0
 cooldown = 8.0

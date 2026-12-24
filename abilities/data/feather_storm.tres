@@ -27,6 +27,7 @@ id = &"feather_storm"
 title = "Буря перьев"
 description = "Сорок острых перьев одним веером. По мотивам «Моей геройской академии»."
 school = 1
+element = 4
 color = Color(0.45, 0.1, 0.2, 1)
 damage = 19.0
 cooldown = 6.0

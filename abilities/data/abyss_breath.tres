@@ -24,6 +24,7 @@ id = &"abyss_breath"
 title = "Дыхание бездны"
 description = "Струя пламени из самой преисподней. По мотивам «Хвоста феи»."
 school = 0
+element = 0
 color = Color(1, 0.3, 0.05, 1)
 damage = 36.0
 cooldown = 9.0

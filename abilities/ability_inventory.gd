@@ -5,6 +5,8 @@ extends Node
 signal changed
 signal gained(ability: AbilityInstance)
 signal fused
+## Способность доросла до слияния.
+signal matured(ability: AbilityInstance)
 
 const SLOTS := 7
 const LIBRARY := "res://abilities/data/"
@@ -31,11 +33,13 @@ func _physics_process(delta: float) -> void:
 func learn(data: AbilityData) -> AbilityInstance:
 	var ability: AbilityInstance = owned.get(data.id)
 	if ability:
+		var grew := not ability.is_mature()
 		ability.level_up()
+		if grew and ability.is_mature():
+			matured.emit(ability)
 	else:
 		ability = AbilityInstance.new(data)
-		owned[data.id] = ability
-		_equip(data.id)
+		_own(ability)
 	gained.emit(ability)
 	changed.emit()
 	return ability
@@ -63,15 +67,35 @@ func assign(id: StringName, slot: int) -> void:
 	changed.emit()
 
 
-## Сливаются любые две разные способности, в том числе уже слитые.
+## Каждая способность в ячейке получает немного опыта, даже если ею не били.
+func train_equipped(amount: float) -> void:
+	for id in loadout:
+		if knows(id):
+			owned[id].train(amount)
+
+
+## Сливаются любые две разные способности, доросшие до предела, в том числе уже слитые.
+## Часть, которая уже входит в слияние, может кормить его на любом уровне.
 func can_fuse(first: StringName, second: StringName) -> bool:
-	return first != second and knows(first) and knows(second)
+	if first == second or not (knows(first) and knows(second)):
+		return false
+	var a := owned[first]
+	var b := owned[second]
+	if feeds(first, second):
+		return not (a if a.data.is_fusion else b).is_mature()
+	return a.is_mature() and b.is_mature()
 
 
-## Что получится из этой пары. Если обычная способность уже входит в слияние,
-## она не меняет его, а кормит: уровни складываются.
-func preview_fusion(first: StringName, second: StringName) -> AbilityInstance:
-	if not can_fuse(first, second):
+## Одна из них уже входит в другую: новой способности не выйдет, только уровни.
+func feeds(first: StringName, second: StringName) -> bool:
+	return _is_part(owned[first], owned[second]) or _is_part(owned[second], owned[first])
+
+
+## Что получится из этой пары на этом пути, даже если сливать её ещё рано.
+func preview_fusion(
+	first: StringName, second: StringName, path := FusionPath.default()
+) -> AbilityInstance:
+	if first == second or not (knows(first) and knows(second)):
 		return null
 	var a := owned[first]
 	var b := owned[second]
@@ -79,24 +103,23 @@ func preview_fusion(first: StringName, second: StringName) -> AbilityInstance:
 		return AbilityInstance.new(a.data, a.level + b.level)
 	if _is_part(a, b):
 		return AbilityInstance.new(b.data, a.level + b.level)
-	return AbilityInstance.new(AbilityFusion.combine(a.data, b.data), maxi(a.level, b.level))
+	return AbilityInstance.new(AbilityFusion.combine(a.data, b.data, path), maxi(a.level, b.level))
 
 
 ## Сливает две способности в одну. Исходные исчезают.
-func fuse(first: StringName, second: StringName) -> AbilityInstance:
-	var result := preview_fusion(first, second)
-	if result == null:
+func fuse(first: StringName, second: StringName, path := FusionPath.default()) -> AbilityInstance:
+	if not can_fuse(first, second):
 		return null
+	var result := preview_fusion(first, second, path)
 	var twin: AbilityInstance = owned.get(result.data.id)
 	if twin and twin != owned[first] and twin != owned[second]:
-		result.level = mini(result.level + twin.level, AbilityData.MAX_LEVEL)
+		result.level = mini(result.level + twin.level, result.data.level_cap())
 	for id: StringName in [first, second]:
 		owned.erase(id)
 		var slot := loadout.find(id)
 		if slot >= 0:
 			loadout[slot] = &""
-	owned[result.data.id] = result
-	_equip(result.data.id)
+	_own(result)
 	select_id(result.data.id)
 	gained.emit(result)
 	fused.emit()
@@ -141,6 +164,18 @@ func cycle(step: int) -> void:
 
 func _is_part(ability: AbilityInstance, whole: AbilityInstance) -> bool:
 	return not ability.data.is_fusion and ability.data.id in whole.data.parts
+
+
+func _own(ability: AbilityInstance) -> void:
+	owned[ability.data.id] = ability
+	ability.leveled.connect(_on_leveled)
+	_equip(ability.data.id)
+
+
+func _on_leveled(ability: AbilityInstance) -> void:
+	if ability.is_mature():
+		matured.emit(ability)
+	changed.emit()
 
 
 func _equip(id: StringName) -> void:

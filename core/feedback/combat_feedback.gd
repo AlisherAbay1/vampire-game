@@ -26,6 +26,8 @@ func _ready() -> void:
 	player.absorber.started.connect(Sound.play.bind(&"absorb"))
 	player.abilities.gained.connect(Sound.play.bind(&"new_power").unbind(1))
 	player.abilities.fused.connect(Sound.play.bind(&"fuse"))
+	player.abilities.matured.connect(Sound.play.bind(&"level_up").unbind(1))
+	player.necromancer.raised.connect(_on_raised)
 	player.stats.leveled.connect(Sound.play.bind(&"level_up").unbind(2))
 
 
@@ -55,6 +57,10 @@ func _on_enemy_struck(enemy: Enemy, attack: EnemyAttack) -> void:
 func _on_impact(point: Vector3, strength: float) -> void:
 	Sound.play(&"explosion", point, 1.3 - minf(strength, 1.0) * 0.5, linear_to_db(strength + 0.3))
 	_shake_from(point, strength)
+
+
+func _on_raised(thrall: Enemy) -> void:
+	Sound.play(&"monster_growl", thrall.center(), voice_pitch(thrall.data) * 0.8)
 
 
 func _on_boss_roar(boss: Boss) -> void:

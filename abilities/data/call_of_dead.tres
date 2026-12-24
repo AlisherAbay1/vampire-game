@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/raise_dead_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+window = 5.0
+limit = 3
+service = 40.0
+
+[resource]
+script = ExtResource("1")
+id = &"call_of_dead"
+title = "Зов мёртвых"
+description = "Пять секунд жми R у места гибели, и монстр встанет на твою сторону. По мотивам «Поднятия уровня в одиночку»."
+school = 0
+color = Color(0.2, 1, 0.45, 1)
+damage = 30.0
+cooldown = 10.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Зов"
+essence = "мёртвых"
+accent = Color(0.6, 1, 0.8, 1)
+sound = &"blood_magic"
+element = 9

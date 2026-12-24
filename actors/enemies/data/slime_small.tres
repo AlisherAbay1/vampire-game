@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=11 format=3]
 
+[ext_resource type="Resource" path="res://abilities/data/swamp.tres" id="own_swamp"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/slime.glb" id="2"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
@@ -34,7 +35,7 @@ radius = 0.35
 health = 28.0
 speed = 5.0
 attacks = Array[ExtResource("5")]([SubResource("r2")])
-abilities = Array[ExtResource("7")]([ExtResource("6")])
+abilities = Array[ExtResource("7")]([ExtResource("6"), ExtResource("own_swamp")])
 unlock_kills = 0
 spawn_weight = 0.0
 gait = 3

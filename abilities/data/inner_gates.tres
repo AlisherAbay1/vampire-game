@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/buff_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+duration = 8.0
+speed = 1.8
+damage = 2.2
+burst_radius = 7.0
+guardian = 2
+
+[resource]
+script = ExtResource("1")
+id = &"inner_gates"
+title = "Врата предела"
+description = "Восемь секунд запредельной скорости и силы. По мотивам «Наруто»."
+school = 2
+color = Color(0.35, 1, 0.35, 1)
+damage = 90.0
+cooldown = 24.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Врата"
+essence = "последних врат"
+gesture = 1
+accent = Color(1, 0.9, 0.3, 1)
+sound = &"fire"
+element = 5

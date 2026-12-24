@@ -1,5 +1,8 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
 
+[ext_resource type="Resource" path="res://abilities/data/bone_prison.tres" id="own_bone_prison"]
+[ext_resource type="Resource" path="res://abilities/data/call_of_dead.tres" id="own_call_of_dead"]
+[ext_resource type="Resource" path="res://abilities/data/bone_spears.tres" id="own_bone_spears"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/archer.glb" id="2"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="3"]
@@ -31,7 +34,7 @@ radius = 0.4
 health = 45.0
 speed = 4.0
 attacks = Array[ExtResource("4")]([SubResource("r1")])
-abilities = Array[ExtResource("8")]([ExtResource("5"), ExtResource("6"), ExtResource("7")])
+abilities = Array[ExtResource("8")]([ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("own_bone_spears"), ExtResource("own_call_of_dead"), ExtResource("own_bone_prison")])
 unlock_kills = 4
 spawn_weight = 1.8
 blood = 3.0

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/terrain_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+shape = 2
+look = 1
+size = Vector3(2.2, 4.5, 0.6)
+count = 12
+distance = 10.0
+duration = 8.0
+strike_radius = 2.4
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+count = 36
+spread_degrees = 360.0
+speed = 22.0
+size = 0.15
+homing = 6.0
+shape = 2
+interval = 0.04
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+kind = 5
+duration = 2
+strength = 0.5
+
+[resource]
+script = ExtResource("1")
+id = &"ice_mirrors"
+title = "Ледяные зеркала"
+description = "Кольцо зеркал запирает врагов, и из него летят иглы. По мотивам «Наруто»."
+school = 0
+color = Color(0.7, 0.95, 1, 1)
+damage = 26.0
+cooldown = 14.0
+deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+noun = "Зеркала"
+essence = "ледяных зеркал"
+gesture = 2
+accent = Color(1, 1, 1, 1)
+sound = &"ice"
+element = 1
+statuses = Array[ExtResource("5")]([SubResource("r3")])

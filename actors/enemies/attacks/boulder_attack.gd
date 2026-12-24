@@ -27,6 +27,7 @@ func strike(enemy: Enemy) -> void:
 	warning.delay = flight_time
 	warning.color = enemy.data.color
 	warning.hit = hit(enemy)
+	warning.against_monsters = enemy.allegiance.fights_monsters()
 	warning.place(enemy.get_parent(), to)
 	var rock := Projectile.new()
 	rock.shape = Projectile.Shape.ROCK

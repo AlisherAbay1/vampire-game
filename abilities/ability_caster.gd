@@ -4,6 +4,9 @@ extends Node
 
 signal casted(ability: AbilityInstance)
 
+## Даже промах немного учит.
+const CAST_EXPERIENCE := 0.1
+
 @export var inventory: AbilityInventory
 
 @onready var _player: Player = owner
@@ -14,8 +17,9 @@ func cast_selected() -> bool:
 	if ability == null or not ability.is_ready():
 		return false
 	ability.start()
+	ability.train(CAST_EXPERIENCE)
 	for delivery in ability.data.deliveries:
-		var context := CastContext.new(_player, ability.data, ability.level, delivery.power)
+		var context := CastContext.new(_player, ability, delivery.power)
 		delivery.cast(context)
 	_player.stats.train(PlayerStats.Kind.SORCERY, 1.5)
 	inventory.recharge = _player.stats.recharge_scale()

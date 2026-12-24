@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/sky_strike_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+count = 45
+scatter = 13.0
+radius = 3.0
+delay = 0.5
+interval = 0.05
+look = 1
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+count = 9
+spread_degrees = 50.0
+speed = 36.0
+size = 0.7
+pierce = true
+shape = 2
+lifetime = 1.6
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+kind = 2
+duration = 4
+strength = 0.3
+
+[resource]
+script = ExtResource("1")
+id = &"bone_rain"
+title = "Костяной ливень"
+description = "Небо сыплет костями древних чудовищ."
+school = 0
+color = Color(0.95, 0.9, 0.7, 1)
+damage = 105.0
+cooldown = 14.0
+deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+is_fusion = true
+rank = 1
+gesture = 1
+accent = Color(0.3, 1, 0.5, 1)
+sound = &"earth"
+element = 9
+statuses = Array[ExtResource("5")]([SubResource("r3")])

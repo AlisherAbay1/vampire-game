@@ -25,6 +25,7 @@ id = &"blade_kingdom"
 title = "Царство клинков"
 description = "Твоя территория: всё внутри будет разрезано."
 school = 1
+element = 7
 color = Color(1, 0.1, 0.15, 1)
 damage = 72.0
 cooldown = 22.0

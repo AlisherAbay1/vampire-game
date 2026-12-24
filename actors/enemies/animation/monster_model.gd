@@ -6,8 +6,11 @@ extends Node3D
 
 const HUMAN_HEIGHT := 1.85
 const RECOVER := 0.45
-## Дальше этого расстояния от камеры кости двигаются через кадр.
+## Дальше этих расстояний от камеры кости двигаются через кадр и раз в четыре кадра.
+## За спиной игрока видна разве что тень, там хватает четверти.
 const FAR := 30.0
+const VERY_FAR := 55.0
+const BEHIND_MARGIN := 5.0
 ## Полная высота падения при гибели и время, за которое тело сгорает в пепел.
 const ASH_TIME := 0.9
 
@@ -25,13 +28,18 @@ var _motion := MonsterMotion.new()
 var _skeleton: Skeleton3D
 var _mesh: MeshInstance3D
 var _bones := {}
+## Кости каждого щупальца: основание и кончик.
+var _tentacles: Array[Vector2i] = []
 var _hips_rest := Vector3.ZERO
 var _overlay: StandardMaterial3D
 var _kneel := 0.0
 var _flash := 0.0
 var _frozen := false
+var _aura: ShaderMaterial
 var _hold := 0.0
 var _skipped := 0.0
+## Соседи считают кости в разные кадры.
+var _turn := randi() % 4
 
 var _attack: Array = []
 var _attack_kind: StringName
@@ -60,6 +68,10 @@ func setup(data: EnemyData) -> void:
 	_bones.clear()
 	for i in _skeleton.get_bone_count():
 		_bones[_skeleton.get_bone_name(i)] = i
+	_tentacles.clear()
+	while _bones.has("tent%d" % _tentacles.size()):
+		var tentacle := "tent%d" % _tentacles.size()
+		_tentacles.append(Vector2i(_bones[tentacle], _bones[tentacle + "b"]))
 	_hips_rest = _skeleton.get_bone_rest(_bones["hips"]).origin
 	_overlay = StandardMaterial3D.new()
 	_overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -96,6 +108,12 @@ func set_frozen(frozen: bool) -> void:
 	_update_overlay()
 
 
+## Светящаяся кромка слуг и околдованных. Прозрачный цвет убирает её.
+func set_aura(color: Color) -> void:
+	_aura = null if color.a == 0.0 else FxMaterials.aura(color)
+	_update_overlay()
+
+
 ## Превращает модель в тёмную тень с горящей кромкой.
 func make_shadow(color: Color) -> void:
 	_mesh.material_override = FxMaterials.energy(color, 3.0, 0.25)
@@ -129,7 +147,7 @@ func animate(speed: float, delta: float) -> void:
 	if _frozen or _skeleton == null:
 		return
 	_skipped += delta
-	if _is_far() and (Engine.get_physics_frames() + get_index()) % 2 == 0:
+	if (Engine.get_physics_frames() + _turn) % _frame_step() != 0:
 		return
 	delta = _skipped
 	_skipped = 0.0
@@ -151,9 +169,16 @@ func animate(speed: float, delta: float) -> void:
 	_place_hips()
 
 
-func _is_far() -> bool:
+## Раз во сколько кадров двигать кости.
+func _frame_step() -> int:
 	var camera := get_viewport().get_camera_3d()
-	return camera != null and camera.global_position.distance_to(global_position) > FAR
+	if camera == null:
+		return 1
+	var to := global_position - camera.global_position
+	if to.dot(-camera.global_basis.z) < -BEHIND_MARGIN:
+		return 4
+	var distance := to.length()
+	return 4 if distance > VERY_FAR else 2 if distance > FAR else 1
 
 
 func _advance(speed: float, delta: float) -> void:
@@ -211,13 +236,12 @@ func _lunge() -> float:
 
 
 func _wave_tentacles() -> void:
-	var i := 0
-	while _bones.has("tent%d" % i):
-		var time := _motion.time
+	var time := _motion.time
+	for i in _tentacles.size():
 		var sway := Vector3(sin(time * 2.0 + i * 1.7), 0, cos(time * 1.7 + i * 1.1))
-		for part: String in ["tent%d" % i, "tent%db" % i]:
-			_skeleton.set_bone_pose_rotation(_bones[part], Quaternion.from_euler(sway * 0.24))
-		i += 1
+		var turn := Quaternion.from_euler(sway * 0.24)
+		_skeleton.set_bone_pose_rotation(_tentacles[i].x, turn)
+		_skeleton.set_bone_pose_rotation(_tentacles[i].y, turn)
 
 
 func _raise_share() -> float:
@@ -266,4 +290,4 @@ func _update_overlay() -> void:
 		_overlay.albedo_color = Color(0.55, 0.85, 1.0, 0.55)
 	else:
 		_overlay.albedo_color = Color.TRANSPARENT
-	_mesh.material_overlay = _overlay if _overlay.albedo_color.a > 0.0 else null
+	_mesh.material_overlay = _overlay if _overlay.albedo_color.a > 0.0 else _aura

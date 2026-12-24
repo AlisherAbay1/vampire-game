@@ -2,6 +2,8 @@
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
 
+#include "near_fade.gdshaderinc"
+
 uniform vec3 tint : source_color = vec3(1.0);
 uniform vec3 accent : source_color = vec3(1.0);
 uniform float fade = 1.0;
@@ -31,5 +33,5 @@ void fragment() {
 	float rays = noise(vec2(angle * 14.0, fade * 3.0)) * smoothstep(0.2, 0.9, away);
 	float edge = smoothstep(front - 0.12, front - 0.01, away) * smoothstep(front + 0.02, front, away);
 	ALBEDO = mix(tint, accent, edge) * energy;
-	ALPHA = clamp(body * body * (0.35 + rays * 0.7) + edge, 0.0, 1.0) * fade;
+	ALPHA = clamp(body * body * (0.35 + rays * 0.7) + edge, 0.0, 1.0) * fade * near_fade(VERTEX);
 }

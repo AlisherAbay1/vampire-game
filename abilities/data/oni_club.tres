@@ -23,6 +23,7 @@ id = &"oni_club"
 title = "Палица они"
 description = "Удары медленные, зато сбивают с ног всех вокруг. По мотивам «Ван-Пис»."
 school = 1
+element = 3
 color = Color(0.45, 0.55, 1, 1)
 damage = 120.0
 cooldown = 13.0

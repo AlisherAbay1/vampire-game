@@ -1,13 +1,15 @@
 class_name CityKit
 extends RefCounted
 ## Набор «кирпичиков» для строителей кварталов.
-## Одинаковые детали одного квартала собираются в MultiMesh, чтобы не плодить узлы.
+## Детали одного квартала собираются в MultiMesh: все одноцветные вместе, остальные по материалам.
+## Вдалеке круглые детали сменяются такими же, но с меньшим числом граней.
 
 enum Facade { FLATS, GLASS, GOTHIC, BRICK }
 enum Ground { ASPHALT, TILES, COBBLES, GRASS, SNOW, ICE, BASALT, LAVA }
 
 const FACADE_SHADER := preload("res://world/facade.gdshader")
 const FOLIAGE_SHADER := preload("res://world/foliage.gdshader")
+const PAINT_SHADER := preload("res://world/paint.gdshader")
 const GROUND_SHADER := preload("res://world/ground.gdshader")
 ## Стены по стилям: в каждом несколько цветов, чтобы дома не повторялись.
 const WALLS: Dictionary[Facade, Array] = {
@@ -29,17 +31,30 @@ const WINDOW_LIGHT: Dictionary[Facade, Color] = {
 	Facade.GOTHIC: Color(1.0, 0.5, 0.2),
 	Facade.BRICK: Color(1.0, 0.6, 0.15),
 }
+const ROUND_MESHES: Array[String] = ["sphere", "cylinder", "cone"]
 const LIT_SHARE: Dictionary[Facade, float] = {
 	Facade.FLATS: 0.3, Facade.GLASS: 0.24, Facade.GOTHIC: 0.4, Facade.BRICK: 0.35
 }
+
+## Дальше этого от середины квартала круглые детали рисуются проще.
+const DETAIL_DISTANCE := 52.0
+const DETAIL_MARGIN := 4.0
+const PAINT := "paint"
+## Столько цветов вмещает paint.gdshader.
+const PALETTE_SIZE := 128
 
 var rng: RandomNumberGenerator
 
 var _parent: Node3D
 var _materials: Dictionary[String, Material] = {}
+## Имя одноцветного материала -> отделка и номер цвета, как их ждёт шейдер.
+var _paints: Dictionary[String, Color] = {}
+var _palette := PackedColorArray()
 var _meshes: Dictionary[String, Mesh] = {}
 ## "сетка|материал" -> Array[Transform3D]
 var _batches := {}
+## "сетка|материал" -> имена материалов деталей, по порядку.
+var _names := {}
 var _body: StaticBody3D
 
 
@@ -51,24 +66,44 @@ func _init(parent: Node3D, random: RandomNumberGenerator) -> void:
 ## Начинает новый кусок города. Всё до finish() попадёт в него.
 func begin() -> void:
 	_batches.clear()
+	_names.clear()
 	_body = StaticBody3D.new()
 
 
 func finish() -> void:
 	_parent.add_child(_body)
+	if _materials.has(PAINT):
+		var colors := _palette.duplicate()
+		colors.resize(PALETTE_SIZE)
+		_materials[PAINT].set_shader_parameter(&"palette", colors)
 	for key: String in _batches:
-		var names := key.split("|")
-		var transforms: Array = _batches[key]
-		var multi := MultiMesh.new()
-		multi.transform_format = MultiMesh.TRANSFORM_3D
-		multi.mesh = _meshes[names[0]]
-		multi.instance_count = transforms.size()
-		for i in transforms.size():
-			multi.set_instance_transform(i, transforms[i])
-		var node := MultiMeshInstance3D.new()
-		node.multimesh = multi
-		node.material_override = _materials[names[1]]
-		_parent.add_child(node)
+		var mesh := key.get_slice("|", 0)
+		var material := key.get_slice("|", 1)
+		var near := _build_batch(key, mesh, material)
+		if mesh in ROUND_MESHES:
+			var far := _build_batch(key, mesh + "_far", material)
+			near.visibility_range_end = DETAIL_DISTANCE
+			near.visibility_range_end_margin = DETAIL_MARGIN
+			far.visibility_range_begin = DETAIL_DISTANCE
+			far.visibility_range_begin_margin = DETAIL_MARGIN
+
+
+func _build_batch(key: String, mesh: String, material: String) -> MultiMeshInstance3D:
+	var transforms: Array = _batches[key]
+	var multi := MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.use_custom_data = material == PAINT
+	multi.mesh = _mesh(mesh)
+	multi.instance_count = transforms.size()
+	for i in transforms.size():
+		multi.set_instance_transform(i, transforms[i])
+		if material == PAINT:
+			multi.set_instance_custom_data(i, _paints[_names[key][i]])
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = multi
+	node.material_override = _materials[material]
+	_parent.add_child(node)
+	return node
 
 
 # --- Формы ---
@@ -158,21 +193,11 @@ func light(at: Vector3, color: Color, energy: float, reach: float) -> void:
 
 
 func flat(name: String, color: Color, roughness := 0.8, metallic := 0.0) -> String:
-	if not _materials.has(name):
-		var material := StandardMaterial3D.new()
-		material.albedo_color = color
-		material.roughness = roughness
-		material.metallic = metallic
-		_materials[name] = material
-	return name
+	return _paint(name, color, Color(roughness, metallic, 0.0))
 
 
 func glow(name: String, color: Color, energy := 4.0) -> String:
-	if not _materials.has(name):
-		var material := FxMaterials.glow(color, energy)
-		material.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
-		_materials[name] = material
-	return name
+	return _paint(name, color, Color(1.0, 0.0, energy))
 
 
 func facade(style: Facade, index: int) -> String:
@@ -211,12 +236,24 @@ func ground(name: String, style: Ground, color: Color) -> String:
 	return name
 
 
+func _paint(name: String, color: Color, finish: Color) -> String:
+	if not _paints.has(name):
+		assert(_palette.size() < PALETTE_SIZE, "Палитра в paint.gdshader кончилась")
+		_paints[name] = Color(finish.r, finish.g, finish.b, _palette.size())
+		_palette.append(color)
+	if not _materials.has(PAINT):
+		var material := ShaderMaterial.new()
+		material.shader = PAINT_SHADER
+		_materials[PAINT] = material
+	return name
+
+
 func _put(mesh: String, at: Vector3, size: Vector3, material: String, angles: Vector3) -> void:
-	if not _meshes.has(mesh):
-		_meshes[mesh] = _unit_mesh(mesh)
-	var key := mesh + "|" + material
+	var key := mesh + "|" + (PAINT if _paints.has(material) else material)
 	if not _batches.has(key):
 		_batches[key] = []
+		_names[key] = []
+	_names[key].append(material)
 	var turned := Basis.from_euler(angles) * Basis.from_scale(size)
 	_batches[key].append(Transform3D(turned, at))
 
@@ -242,21 +279,27 @@ func _collide(shape: Shape3D, at: Vector3, angles: Vector3) -> void:
 	_body.add_child(collision)
 
 
+func _mesh(name: String) -> Mesh:
+	if not _meshes.has(name):
+		_meshes[name] = _unit_mesh(name.trim_suffix("_far"), name.ends_with("_far"))
+	return _meshes[name]
+
+
 ## Сетки единичного размера, нужный размер задаёт масштаб.
-func _unit_mesh(name: String) -> Mesh:
+func _unit_mesh(name: String, far: bool) -> Mesh:
 	match name:
 		"cylinder", "cone", "pyramid":
 			var round_mesh := CylinderMesh.new()
 			round_mesh.top_radius = 0.5 if name == "cylinder" else 0.0
 			round_mesh.bottom_radius = 0.5
 			round_mesh.height = 1.0
-			round_mesh.radial_segments = 4 if name == "pyramid" else 12
+			round_mesh.radial_segments = 4 if name == "pyramid" else (7 if far else 12)
 			round_mesh.rings = 1
 			return round_mesh
 		"sphere":
 			var ball := SphereMesh.new()
-			ball.radial_segments = 20
-			ball.rings = 10
+			ball.radial_segments = 10 if far else 20
+			ball.rings = 5 if far else 10
 			return ball
 		"prism":
 			var prism := PrismMesh.new()

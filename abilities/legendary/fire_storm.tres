@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/zone_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+radius = 10.0
+duration = 8.0
+tick = 0.25
+pull = 9.0
+look = 5
+drift = 6.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+count = 5
+spread_degrees = 60.0
+speed = 17.0
+size = 1.0
+blast_radius = 5.0
+lifetime = 2.5
+power = 1.5
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+kind = 0
+duration = 5
+strength = 0.3
+
+[resource]
+script = ExtResource("1")
+id = &"fire_storm"
+title = "Огненный шторм"
+description = "Ветер раздувает пламя в смерч до облаков."
+school = 0
+color = Color(1, 0.4, 0.05, 1)
+damage = 75.0
+cooldown = 14.0
+deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+is_fusion = true
+rank = 1
+gesture = 4
+accent = Color(1, 0.85, 0.2, 1)
+sound = &"fire"
+element = 0
+statuses = Array[ExtResource("5")]([SubResource("r3")])

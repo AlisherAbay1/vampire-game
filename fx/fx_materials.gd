@@ -4,9 +4,15 @@ class_name FxMaterials
 const ENERGY := preload("res://fx/shaders/energy.gdshader")
 const RUNES := preload("res://fx/shaders/rune_circle.gdshader")
 const WAVE := preload("res://fx/shaders/wave_ring.gdshader")
+const AURA := preload("res://fx/shaders/aura.gdshader")
 const BEAM := preload("res://fx/shaders/beam.gdshader")
+const MAX_MESHES := 200
 
+static var _auras: Dictionary[Color, ShaderMaterial] = {}
 static var _soft_texture: GradientTexture2D
+static var _ball: SphereMesh
+## Сетки частиц по виду и цвету: одинаковые вспышки не создают их заново.
+static var _meshes: Dictionary[Array, Mesh] = {}
 
 
 static func glow(color: Color, energy := 2.5) -> StandardMaterial3D:
@@ -42,6 +48,9 @@ static func energy(color: Color, energy := 3.0, core := 0.3) -> ShaderMaterial:
 
 ## Мягкое пятно, которое всегда смотрит на камеру: для дыма, искр и следов.
 static func puff_mesh(size: float, color: Color, energy := 1.5) -> QuadMesh:
+	var key := [&"puff", size, color, energy]
+	if _meshes.has(key):
+		return _meshes[key]
 	if _soft_texture == null:
 		var gradient := Gradient.new()
 		gradient.colors = [Color.WHITE, Color(1, 1, 1, 0)]
@@ -58,10 +67,14 @@ static func puff_mesh(size: float, color: Color, energy := 1.5) -> QuadMesh:
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mat.billboard_keep_scale = true
 	mat.vertex_color_use_as_albedo = true
+	# Клуб дыма вплотную к глазам не закрывает обзор.
+	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	mat.distance_fade_min_distance = 0.4
+	mat.distance_fade_max_distance = 3.5
 	var mesh := QuadMesh.new()
 	mesh.size = Vector2.ONE * size
 	mesh.material = mat
-	return mesh
+	return _remember(key, mesh)
 
 
 ## Материал для плоских и трубчатых эффектов с двумя цветами.
@@ -72,6 +85,74 @@ static func two_color(shader: Shader, color: Color, accent: Color, energy: float
 	mat.set_shader_parameter(&"accent", Color(accent, 1.0))
 	mat.set_shader_parameter(&"energy", energy)
 	return mat
+
+
+## Общий шар единичного диаметра. Граней в меру: эффекты живут доли секунды.
+static func ball() -> SphereMesh:
+	if _ball == null:
+		_ball = SphereMesh.new()
+		_ball.radial_segments = 24
+		_ball.rings = 12
+	return _ball
+
+
+## Летящая искра.
+static func spark_mesh(color: Color) -> BoxMesh:
+	var key := [&"spark", color]
+	if not _meshes.has(key):
+		var needle := BoxMesh.new()
+		needle.size = Vector3(0.035, 0.3, 0.035)
+		needle.material = glow(color.lightened(0.35), 5.0)
+		_remember(key, needle)
+	return _meshes[key]
+
+
+## Капля крови.
+static func drop_mesh(color: Color) -> SphereMesh:
+	var key := [&"drop", color]
+	if not _meshes.has(key):
+		var drop := SphereMesh.new()
+		drop.radius = 0.05
+		drop.height = 0.18
+		drop.radial_segments = 6
+		drop.rings = 3
+		drop.material = wet(color)
+		_remember(key, drop)
+	return _meshes[key]
+
+
+## Пустые глазницы.
+static func dark() -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.02, 0.02, 0.03)
+	return mat
+
+
+static func bone(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.5, 0.45, 0.36)
+	mat.roughness = 0.7
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = 0.15
+	return mat
+
+
+static func _remember(key: Array, mesh: Mesh) -> Mesh:
+	if _meshes.size() >= MAX_MESHES:
+		_meshes.clear()
+	_meshes[key] = mesh
+	return mesh
+
+
+## Кромка поверх модели. Одна на всех существ одного цвета.
+static func aura(color: Color) -> ShaderMaterial:
+	if not _auras.has(color):
+		var mat := ShaderMaterial.new()
+		mat.shader = AURA
+		mat.set_shader_parameter(&"tint", color)
+		_auras[color] = mat
+	return _auras[color]
 
 
 static func wet(color: Color) -> StandardMaterial3D:

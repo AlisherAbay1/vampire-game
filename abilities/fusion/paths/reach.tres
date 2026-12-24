@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FusionPath" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_path.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"reach"
+title = "Размах"
+description = "Шире, дальше и больше снарядов."
+order = 2
+damage = 1.2
+size = 1.75
+cooldown = 0.85
+life_steal = 0.0

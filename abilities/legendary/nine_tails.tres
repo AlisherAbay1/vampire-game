@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+count = 9
+spread_degrees = 100.0
+speed = 22.0
+size = 1.0
+blast_radius = 9.0
+push = 20.0
+lifetime = 3.5
+interval = 0.12
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+kind = 0
+duration = 3
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"nine_tails"
+title = "Девять хвостов"
+description = "Девять бомб хвостатого зверя одним выдохом."
+school = 0
+color = Color(1, 0.3, 0.05, 1)
+damage = 310.0
+cooldown = 24.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+is_fusion = true
+rank = 1
+accent = Color(1, 0.5, 0.1, 1)
+sound = &"earth"
+element = 6
+statuses = Array[ExtResource("4")]([SubResource("r2")])

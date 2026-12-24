@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/summon_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://actors/enemies/servants/double.tres" id="3"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+form = ExtResource("3")
+count = 10
+duration = 14.0
+ghostly = false
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+count = 12
+spread_degrees = 300.0
+speed = 17.0
+size = 0.55
+homing = 5.0
+blast_radius = 4.5
+interval = 0.1
+
+[resource]
+script = ExtResource("1")
+id = &"thousand_spheres"
+title = "Сфера тысячи двойников"
+description = "Двойники нападают, а сферы летят отовсюду."
+school = 2
+color = Color(0.35, 0.7, 1, 1)
+damage = 90.0
+cooldown = 16.0
+deliveries = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
+is_fusion = true
+rank = 1
+gesture = 1
+accent = Color(1, 1, 1, 1)
+sound = &"cast_body"
+element = 4

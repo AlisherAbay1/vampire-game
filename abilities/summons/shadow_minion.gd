@@ -6,10 +6,11 @@ const SPEED := 9.0
 const REACH := 1.6
 const SEARCH := 40.0
 const ATTACK_TIME := 0.8
-const TINT := Color(0.3, 0.1, 0.75)
 
 var form: EnemyData
 var lifetime := 12.0
+var ghostly := true
+var color := Color(0.3, 0.1, 0.75)
 ## strike(enemy: Enemy)
 var strike: Callable
 
@@ -21,15 +22,16 @@ func _ready() -> void:
 	_model = MonsterModel.new()
 	add_child(_model)
 	_model.setup(form)
-	_model.make_shadow(TINT)
-	Fx.burst(get_parent(), position + Vector3.UP, TINT, 1.5)
+	if ghostly:
+		_model.make_shadow(color.darkened(0.2))
+	Fx.burst(get_parent(), position + Vector3.UP, color, 1.5)
 
 
 func _physics_process(delta: float) -> void:
 	lifetime -= delta
 	_cooldown -= delta
 	if lifetime <= 0.0:
-		Fx.burst(get_parent(), global_position + Vector3.UP, TINT, 1.5)
+		Fx.burst(get_parent(), global_position + Vector3.UP, color, 1.5)
 		queue_free()
 		return
 	var enemy := Targeting.nearest(get_tree(), global_position, SEARCH)

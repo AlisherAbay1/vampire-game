@@ -1,17 +1,47 @@
 class_name Targeting
 ## Поиск врагов вокруг точки. Общий для когтей, способностей и снарядов.
 
+static var _enemies: Array[Enemy] = []
+static var _moment := Vector2i(-1, -1)
 
+
+## Список общий на весь шаг игры: его запрашивает каждый враг и каждый снаряд. Менять нельзя.
+## Между шагом физики и отрисовкой удалённые враги исчезают из памяти, поэтому у них разные списки.
 static func all(tree: SceneTree) -> Array[Enemy]:
+	var step := int(Engine.is_in_physics_frame())
+	var moment := Vector2i(Engine.get_physics_frames(), Engine.get_process_frames() * 2 + step)
+	if moment != _moment or _enemies.size() != tree.get_node_count_in_group(&"enemies"):
+		_moment = moment
+		_enemies = []
+		_enemies.assign(tree.get_nodes_in_group(&"enemies"))
+	return _enemies
+
+
+## Воскрешённые слуги вампира.
+static func thralls(tree: SceneTree) -> Array[Enemy]:
 	var list: Array[Enemy] = []
-	for node in tree.get_nodes_in_group(&"enemies"):
-		list.append(node as Enemy)
+	list.assign(tree.get_nodes_in_group(Allegiance.THRALLS))
+	return list
+
+
+## Кого задевает удар: монстров либо вампира вместе со слугами.
+static func victims(tree: SceneTree, monsters: bool) -> Array[Actor]:
+	var list: Array[Actor] = []
+	if monsters:
+		list.assign(all(tree))
+	else:
+		list.assign(thralls(tree))
+		list.append(tree.get_first_node_in_group(&"player") as Player)
 	return list
 
 
 ## Враги, чей край не дальше reach от точки.
 static func in_radius(tree: SceneTree, point: Vector3, reach: float) -> Array[Enemy]:
-	return all(tree).filter(func(enemy: Enemy) -> bool: return enemy.gap_to(point) <= reach)
+	var found: Array[Enemy] = []
+	for enemy in all(tree):
+		if enemy.gap_to(point) <= reach:
+			found.append(enemy)
+	return found
 
 
 ## Враги в секторе перед точкой. half_angle в радианах.

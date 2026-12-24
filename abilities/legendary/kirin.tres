@@ -34,6 +34,7 @@ id = &"kirin"
 title = "Кирин"
 description = "Зверь-молния, сотканный из самой грозы."
 school = 0
+element = 2
 color = Color(0.6, 0.8, 1, 1)
 damage = 380.0
 cooldown = 14.0

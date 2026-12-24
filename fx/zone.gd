@@ -1,9 +1,12 @@
 class_name Zone
 extends Node3D
 ## Длительная область на земле: туман, воронка, храм клинков, тяжесть,
-## лава, смерч или вьюга.
+## лава, смерч, вьюга, трясина или руки мертвецов.
 
-enum Look { MIST, VORTEX, BLADES, WEIGHT, LAVA, TORNADO, BLIZZARD }
+enum Look { MIST, VORTEX, BLADES, WEIGHT, LAVA, TORNADO, BLIZZARD, SWAMP, HANDS }
+
+const SWAMP := preload("res://fx/shaders/swamp.gdshader")
+const HANDS := 18
 
 var radius := 5.0
 var duration := 4.0
@@ -22,6 +25,7 @@ var _time := 0.0
 var _tick_left := 0.0
 var _disk: MeshInstance3D
 var _core: MeshInstance3D
+var _hands: Array[MeshInstance3D] = []
 
 
 func place(parent: Node, at: Vector3) -> void:
@@ -35,6 +39,8 @@ func _ready() -> void:
 	add_child(_build_particles())
 	Fx.runes(self, global_position, color, accent, radius, duration)
 	match look:
+		Look.HANDS:
+			_plant_hands()
 		Look.VORTEX:
 			_core = MeshInstance3D.new()
 			_core.mesh = SphereMesh.new()
@@ -62,6 +68,8 @@ func _physics_process(delta: float) -> void:
 		_core.rotation.y -= delta * 9.0
 	elif _core:
 		_core.scale = Vector3.ONE * fade * (1.5 + sin(_time * 20.0) * 0.15)
+	for i in _hands.size():
+		_hands[i].position.y = (sin(_time * 3.0 + i * 1.9) * 0.35 - 0.35) - (1.0 - fade) * 1.6
 	_tick_left -= delta
 	if _tick_left <= 0.0:
 		_tick_left = tick
@@ -94,9 +102,29 @@ func _build_ground() -> MeshInstance3D:
 		lava.set_shader_parameter(&"style", CityKit.Ground.LAVA)
 		lava.set_shader_parameter(&"color", color)
 		disk.material_override = lava
+	elif look == Look.SWAMP:
+		var mud := FxMaterials.two_color(SWAMP, color, accent, 1.0)
+		mud.set_shader_parameter(&"radius", radius)
+		disk.material_override = mud
 	else:
 		disk.material_override = FxMaterials.glow(Color(color, 0.16), 0.8)
 	return disk
+
+
+## Костяные руки тянутся из земли по всей площади.
+func _plant_hands() -> void:
+	var mesh := SpellFx.hand_mesh()
+	var bone := FxMaterials.bone(color)
+	for i in HANDS:
+		var hand := MeshInstance3D.new()
+		var away := sqrt((i + 0.5) / HANDS) * radius * 0.92
+		hand.mesh = mesh
+		hand.material_override = bone
+		hand.position = Vector3(cos(i * 2.4) * away, -1.6, sin(i * 2.4) * away)
+		hand.rotation = Vector3(randf_range(-0.4, 0.4), randf() * TAU, randf_range(-0.4, 0.4))
+		hand.scale = Vector3.ONE * randf_range(0.9, 1.5)
+		_hands.append(hand)
+		add_child(hand)
 
 
 ## Воронка смерча: конус со всполохами, расширяющийся кверху.
@@ -148,6 +176,8 @@ func _build_particles() -> CPUParticles3D:
 		Look.LAVA:
 			particles.gravity = Vector3.UP * 3.0
 			particles.mesh = FxMaterials.puff_mesh(0.2, Color(accent, 0.95), 3.0)
+		Look.SWAMP:
+			particles.mesh = FxMaterials.puff_mesh(1.4, Color(accent, 0.22), 1.0)
 		Look.BLIZZARD:
 			particles.amount = 260
 			particles.emission_ring_height = 7.0

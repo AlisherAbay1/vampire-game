@@ -27,6 +27,7 @@ id = &"dismantle"
 title = "Рассечение"
 description = "Три невидимых разреза. По мотивам «Магической битвы»."
 school = 1
+element = 7
 color = Color(1, 0.95, 0.95, 1)
 damage = 46.0
 cooldown = 2.8

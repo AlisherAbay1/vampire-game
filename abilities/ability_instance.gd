@@ -1,16 +1,24 @@
 class_name AbilityInstance
 extends RefCounted
-## Способность в руках игрока: уровень и перезарядка.
+## Способность в руках игрока: уровень, опыт и перезарядка.
+
+## Уровень вырос от применения, а не от поглощения.
+signal leveled(ability: AbilityInstance)
+
+## Опыт на следующий уровень. Одна жертва, побеждённая этой способностью, даёт около единицы.
+const FIRST_STEP := 1.0
+const STEP_GROWTH := 0.05
 
 var data: AbilityData
 var level := 1
+var experience := 0.0
 var cooldown_left := 0.0
 var active_left := 0.0
 
 
 func _init(ability: AbilityData, start_level := 1) -> void:
 	data = ability
-	level = mini(start_level, AbilityData.MAX_LEVEL)
+	level = clampi(start_level, 1, data.level_cap())
 
 
 ## recharge: во сколько раз быстрее идёт перезарядка.
@@ -38,4 +46,24 @@ func start() -> void:
 
 
 func level_up() -> void:
-	level = mini(level + 1, AbilityData.MAX_LEVEL)
+	level = mini(level + 1, data.level_cap())
+
+
+## Способность растёт от применения.
+func train(amount: float) -> void:
+	if is_mature():
+		return
+	experience += amount
+	while experience >= next_step() and not is_mature():
+		experience -= next_step()
+		level_up()
+		leveled.emit(self)
+
+
+func next_step() -> float:
+	return FIRST_STEP + STEP_GROWTH * level
+
+
+## Достигла предела и готова к слиянию.
+func is_mature() -> bool:
+	return level >= data.level_cap()

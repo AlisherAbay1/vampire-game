@@ -23,6 +23,7 @@ id = &"poison_mist"
 title = "Ядовитый туман"
 description = "Облако, которое разъедает плоть. По мотивам «Наруто»."
 school = 0
+element = 9
 color = Color(0.5, 1, 0.15, 1)
 damage = 18.0
 cooldown = 9.0

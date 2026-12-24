@@ -22,6 +22,7 @@ id = &"ice_age"
 title = "Ледниковый период"
 description = "Всё вокруг замерзает. По мотивам «Ван-Пис»."
 school = 0
+element = 1
 color = Color(0.6, 0.9, 1, 1)
 damage = 55.0
 cooldown = 18.0

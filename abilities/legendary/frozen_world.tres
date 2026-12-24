@@ -32,6 +32,7 @@ id = &"frozen_world"
 title = "Мир без времени"
 description = "Время встаёт, и ты успеваешь нанести тридцать ударов."
 school = 1
+element = 8
 color = Color(1, 0.9, 0.5, 1)
 damage = 60.0
 cooldown = 24.0

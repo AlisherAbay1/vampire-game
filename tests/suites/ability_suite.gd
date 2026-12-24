@@ -11,7 +11,7 @@ func run() -> void:
 
 
 func _works(data: AbilityData) -> void:
-	await _reset_stage()
+	await reset_stage(Vector3(0, 0.1, 6))
 	player.abilities.loadout.fill(&"")
 	player.abilities.owned.clear()
 	player.abilities.learn(data)
@@ -44,16 +44,13 @@ func _works(data: AbilityData) -> void:
 
 
 func _levels_up() -> void:
-	for i in AbilityData.MAX_LEVEL + 10:
+	var fire := player.abilities.learn(ability_data("fire"))
+	var before := fire.level
+	fire.train(fire.next_step())
+	check("способность растёт от применения", fire.level == before + 1)
+	var calls := []
+	player.abilities.matured.connect(func(ability: AbilityInstance) -> void: calls.append(ability))
+	for i in AbilityData.LEVELS_PER_RANK + 10:
 		player.abilities.learn(ability_data("fire"))
-	check("уровень растёт до предела", player.abilities.level_of(&"fire") == AbilityData.MAX_LEVEL)
-
-
-## Способности строят стены и уносят героя: каждая начинает с чистого места.
-func _reset_stage() -> void:
-	for child in player.get_parent().get_children():
-		if child is Structure:
-			child.queue_free()
-	player.global_position = Vector3(0, 0.1, 6)
-	player.velocity = Vector3.ZERO
-	await wait(0.1)
+	check("уровень растёт до предела", fire.is_mature() and fire.level == fire.data.level_cap())
+	check("о готовности к слиянию сообщают один раз", calls == [fire])

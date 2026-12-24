@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="FusionReaction" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_reaction.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+count = 9
+spread_degrees = 140.0
+speed = 17.0
+homing = 6.0
+interval = 0.05
+size = 0.18
+shape = 2
+power = 0.16
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+kind = 2
+duration = 3
+strength = 0.2
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("3")
+kind = 5
+duration = 2
+strength = 0.35
+
+[resource]
+script = ExtResource("1")
+first = 1
+second = 5
+title = "Багровый лёд"
+description = "сосульки из крови летят к сердцам."
+delivery = SubResource("r1")
+statuses = Array[ExtResource("3")]([SubResource("r2"), SubResource("r3")])

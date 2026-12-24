@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/blink_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+jumps = 12
+interval = 0.1
+jump_reach = 20.0
+reach = 45.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+kind = 4
+duration = 1.2
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"thunder_ghost"
+title = "Призрак грома"
+description = "Двенадцать врагов падают раньше, чем услышат гром."
+school = 2
+color = Color(1, 0.9, 0.3, 1)
+damage = 210.0
+cooldown = 9.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+is_fusion = true
+rank = 1
+accent = Color(0.4, 0.6, 1, 1)
+sound = &"lightning"
+element = 2
+statuses = Array[ExtResource("4")]([SubResource("r2")])

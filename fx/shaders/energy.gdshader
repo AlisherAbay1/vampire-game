@@ -2,6 +2,8 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_back, shadows_disabled;
 
+#include "near_fade.gdshaderinc"
+
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float energy = 3.0;
 uniform float fade = 1.0;
@@ -37,5 +39,5 @@ void fragment() {
 	swirl = smoothstep(0.45, 0.8, swirl + noise(p * 2.3 - vec3(TIME * 3.0)) * 0.35);
 	float power = rim + swirl * 0.55 + core * facing;
 	ALBEDO = mix(tint.rgb, vec3(1.0), clamp(core * facing * facing, 0.0, 0.8)) * (0.6 + energy * power * 0.5);
-	ALPHA = clamp(power, 0.0, 1.0) * fade * tint.a;
+	ALPHA = clamp(power, 0.0, 1.0) * fade * tint.a * near_fade(VERTEX);
 }

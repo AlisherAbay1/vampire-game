@@ -1,10 +1,12 @@
 class_name SummonDelivery
 extends AbilityDelivery
-## Призывает теней, которые сами ищут врагов.
+## Призывает теней или двойников, которые сами ищут врагов.
 
 @export var count := 3
 @export var duration := 12.0
 @export var form: EnemyData
+## Призрачная тень или двойник из плоти.
+@export var ghostly := true
 
 
 func cast(context: CastContext) -> void:
@@ -15,6 +17,8 @@ func cast(context: CastContext) -> void:
 		var dir := context.forward().rotated(Vector3.UP, turn)
 		var minion := ShadowMinion.new()
 		minion.form = form
+		minion.ghostly = ghostly
+		minion.color = context.color()
 		minion.lifetime = duration
 		minion.strike = func(enemy: Enemy) -> void: context.strike(enemy)
 		minion.position = context.position() + dir * 4.5

@@ -31,7 +31,9 @@ func _process(_delta: float) -> void:
 		_shade.anchor_bottom = 0.0
 		return
 	_shade.anchor_bottom = ability.cooldown_left / ability.data.cooldown
-	var status := "уровень %d" % ability.level
+	var status := "ур. %d из %d" % [ability.level, ability.data.level_cap()]
+	if ability.is_mature():
+		status = "ур. %d, предел" % ability.level
 	if ability.is_active():
 		status = "действует %.1f с" % ability.active_left
 	_label.text = "%d. %s\n%s" % [index + 1, ability.data.title, status]

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FusionReaction" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_reaction.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/summon_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://actors/enemies/data/knight.tres" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+form = ExtResource("3")
+count = 2
+duration = 10.0
+power = 0.4
+
+[resource]
+script = ExtResource("1")
+first = 6
+second = 9
+title = "Врата теней"
+description = "две тени выходят на охоту."
+delivery = SubResource("r1")

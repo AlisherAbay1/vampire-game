@@ -1,10 +1,11 @@
 class_name StructureLook
-## Внешность преград: груды камней, ледяные кристаллы или терновник.
+## Внешность преград: груды камней, ледяные кристаллы, терновник или кости.
 
 const COLORS := {
 	Structure.Kind.STONE: Color(0.34, 0.29, 0.26),
 	Structure.Kind.ICE: Color(0.55, 0.85, 1.0),
 	Structure.Kind.THORNS: Color(0.16, 0.1, 0.08),
+	Structure.Kind.BONES: Color(0.7, 0.66, 0.55),
 }
 
 
@@ -17,6 +18,8 @@ static func build(structure: Structure) -> void:
 			_spikes(structure, _ice(), 0.36, 0.12)
 		Structure.Kind.THORNS:
 			_spikes(structure, _bark(), 0.2, 0.55)
+		Structure.Kind.BONES:
+			_spikes(structure, FxMaterials.bone(Color(0.3, 1.0, 0.5)), 0.24, 0.3)
 
 
 ## Кладка из глыб чуть разного размера и поворота.

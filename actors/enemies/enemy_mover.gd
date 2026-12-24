@@ -8,6 +8,8 @@ const REPATH_TIME := 0.3
 ## С такой разницы высот цель считается стоящей на крыше.
 const ROOF_HEIGHT := 2.5
 const FLOAT_SPEED := 6.0
+## Раз в столько кадров враг проверяет, не теснят ли его соседи.
+const CROWD_FRAMES := 5
 
 ## Скорость, которую просит текущее состояние. Сбрасывается каждый кадр.
 var wanted := Vector3.ZERO
@@ -17,6 +19,9 @@ var airborne := false
 var _repath := randf() * REPATH_TIME
 var _knockback := Vector3.ZERO
 var _climbing := false
+## Кадр, в который эта тварь пересчитывает давку: у соседей он другой.
+var _crowd_turn := randi() % CROWD_FRAMES
+var _crowd_push := Vector3.ZERO
 
 @onready var _enemy: Enemy = owner
 @onready var _agent: NavigationAgent3D = $"../Agent"
@@ -126,12 +131,17 @@ func _climb_rate() -> float:
 
 ## Чтобы толпа не слипалась в одну точку.
 func _separation() -> Vector3:
-	var result := Vector3.ZERO
+	if Engine.get_physics_frames() % CROWD_FRAMES != _crowd_turn:
+		return _crowd_push
+	_crowd_push = Vector3.ZERO
+	var here := _enemy.global_position
+	var personal := 0.8 + _enemy.data.radius
 	for other in Targeting.all(get_tree()):
-		var away := _enemy.global_position - other.global_position
+		var away := here - other.global_position
 		away.y = 0.0
-		var distance := away.length()
-		var spacing := 0.8 + _enemy.data.radius + other.data.radius
-		if other != _enemy and distance < spacing and distance > 0.01:
-			result += away / distance * (spacing - distance)
-	return result * 0.8
+		var spacing := personal + other.data.radius
+		var distance := away.length_squared()
+		if distance < spacing * spacing and distance > 0.0001:
+			distance = sqrt(distance)
+			_crowd_push += away / distance * (spacing - distance) * 0.8
+	return _crowd_push

@@ -25,6 +25,7 @@ id = &"blade_shrine"
 title = "Храм клинков"
 description = "Территория, внутри которой режет сам воздух. По мотивам «Магической битвы»."
 school = 1
+element = 7
 color = Color(1, 0.2, 0.25, 1)
 damage = 26.0
 cooldown = 24.0

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/corpse_blast_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+radius = 6.0
+
+[resource]
+script = ExtResource("1")
+id = &"corpse_blast"
+title = "Взрыв праха"
+description = "Все, кто пал рядом, взрываются. Чем больше погибших, тем страшнее. По мотивам «Оверлорда»."
+school = 0
+color = Color(0.65, 0.9, 0.25, 1)
+damage = 120.0
+cooldown = 7.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Взрыв"
+essence = "праха"
+accent = Color(1, 0.1, 0.15, 1)
+sound = &"blood_magic"
+element = 9

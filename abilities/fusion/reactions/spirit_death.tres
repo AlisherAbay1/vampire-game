@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FusionReaction" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_reaction.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/corpse_blast_delivery.gd" id="2"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+radius = 5.5
+power = 0.6
+
+[resource]
+script = ExtResource("1")
+first = 8
+second = 9
+title = "Суд душ"
+description = "павшие вокруг взрываются светом."
+delivery = SubResource("r1")

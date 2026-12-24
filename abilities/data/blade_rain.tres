@@ -26,6 +26,7 @@ id = &"blade_rain"
 title = "Бесконечные клинки"
 description = "Небо роняет мечи на выбранное место. По мотивам «Fate»."
 school = 1
+element = 7
 color = Color(1, 0.75, 0.35, 1)
 damage = 42.0
 cooldown = 14.0

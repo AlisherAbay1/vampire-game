@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/coffin_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+[ext_resource type="Script" path="res://abilities/deliveries/zone_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+kind = 4
+duration = 2.0
+strength = 0.2
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2")
+hold_status = SubResource("r1")
+radius = 10.0
+limit = 16
+hold = 1.4
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("4")
+radius = 10.0
+duration = 4.0
+look = 3
+power = 0.12
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("3")
+kind = 4
+duration = 1
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"desert_tomb"
+title = "Гробница пустыни"
+description = "Песок хватает всех на площади и давит весом пирамиды."
+school = 0
+color = Color(0.9, 0.65, 0.3, 1)
+damage = 420.0
+cooldown = 14.0
+deliveries = Array[ExtResource("5")]([SubResource("r2"), SubResource("r3")])
+is_fusion = true
+rank = 1
+accent = Color(0.6, 0.3, 0.9, 1)
+sound = &"earth"
+element = 3
+statuses = Array[ExtResource("3")]([SubResource("r4")])

@@ -4,15 +4,18 @@ extends RefCounted
 
 var caster: Player
 var ability: AbilityData
+## Кто получает опыт за удары.
+var source: AbilityInstance
 var damage := 0.0
 var level := 1
 
 
-func _init(player: Player, data: AbilityData, ability_level: int, power := 1.0) -> void:
+func _init(player: Player, instance: AbilityInstance, power := 1.0) -> void:
 	caster = player
-	ability = data
-	level = ability_level
-	damage = data.damage_at(ability_level) * _strength(player) * power
+	source = instance
+	ability = instance.data
+	level = instance.level
+	damage = ability.damage_at(level) * _strength(player) * power
 
 
 ## Узел, в который добавляются снаряды и эффекты.
@@ -51,7 +54,9 @@ func aim_point(reach := 80.0) -> Vector3:
 ## Наносит врагу долю урона способности вместе со всеми её эффектами.
 func strike(enemy: Enemy, share := 1.0, push := Vector3.ZERO) -> void:
 	var amount := damage * share
+	var before := enemy.health.current
 	enemy.take_hit(Hit.new(amount, push, position()).with_statuses(ability.statuses))
+	source.train(maxf(before - enemy.health.current, 0.0) / enemy.health.maximum)
 	if ability.life_steal > 0.0:
 		caster.health.heal(amount * ability.life_steal)
 

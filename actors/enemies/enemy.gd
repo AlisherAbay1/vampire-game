@@ -1,21 +1,25 @@
 class_name Enemy
-extends CharacterBody3D
+extends Actor
 ## Враг. Решения принимают состояния (States), удары описаны в EnemyData,
 ## здесь только тело: движение, получение урона и то, чем пользуются состояния.
 
 ## При такой доле здоровья враг слабеет и его можно поглотить.
 const WEAK_SHARE := 0.3
+## На какую долю роста затягивает трясина.
+const MIRE_DEPTH := 0.4
 
 @export var data: EnemyData
 
 ## Множитель здоровья: растёт по ходу игры.
 var toughness := 1.0
-var target: Player
+## На кого охотится. Выбирает Allegiance.
+var target: Actor
 var attack_cooldown := 0.0
 
 @onready var health: HealthComponent = $Health
 @onready var status: StatusComponent = $Status
 @onready var states: StateMachine = $States
+@onready var allegiance: Allegiance = $Allegiance
 @onready var mover: EnemyMover = $Mover
 @onready var model: MonsterModel = $Model
 @onready var hint: Label3D = $Hint
@@ -26,15 +30,17 @@ func _ready() -> void:
 	target = get_tree().get_first_node_in_group(&"player")
 	attack_cooldown = randf_range(0.3, 1.0)
 	hint.visible = false
-	status.changed.connect(func() -> void: model.set_frozen(status.is_immobilized()))
+	status.changed.connect(_on_status_changed)
 	status.ticked.connect(_on_status_tick)
 	apply_data(data)
 	states.start()
 
 
 func _physics_process(delta: float) -> void:
+	allegiance.update(delta)
 	mover.begin_frame()
 	attack_cooldown -= delta
+	_sink(delta)
 	if not status.is_immobilized():
 		states.physics_update(delta)
 	mover.finish_frame(delta)
@@ -66,6 +72,10 @@ func center() -> Vector3:
 	return global_position + Vector3.UP * data.height * 0.55
 
 
+func girth() -> float:
+	return maxf(data.radius - 0.4, 0.0)
+
+
 ## Расстояние от точки до края врага.
 func gap_to(point: Vector3) -> float:
 	var foot := global_position
@@ -79,17 +89,17 @@ func to_target() -> Vector3:
 	return to
 
 
-## Расстояние до игрока с учётом высоты: до стоящего на крыше так просто не дотянуться.
+## Расстояние до жертвы с учётом высоты: до стоящего на крыше так просто не дотянуться.
 func target_distance() -> float:
 	var foot := global_position.y
 	var rise := target.global_position.y
 	var gap := rise - clampf(rise, foot - 1.0, foot + data.height * 0.8)
-	return Vector2(to_target().length(), gap).length()
+	return Vector2(maxf(to_target().length() - target.girth(), 0.0), gap).length()
 
 
-## Куда целиться: в грудь игроку.
+## Куда целиться: в грудь жертве.
 func target_point() -> Vector3:
-	return target.global_position + Vector3.UP * 1.2
+	return target.center()
 
 
 func sees_target() -> bool:
@@ -101,11 +111,15 @@ func is_alive() -> bool:
 	return not (states.is_in(&"Dead") or states.is_in(&"Absorbed"))
 
 
+func is_dead() -> bool:
+	return not is_alive()
+
+
 func can_be_absorbed() -> bool:
 	return states.is_in(&"Weakened")
 
 
-## Куда повернуть голову, чтобы смотреть на игрока.
+## Куда повернуть голову, чтобы смотреть на жертву.
 func _gaze() -> Vector2:
 	if not is_alive():
 		return Vector2.ZERO
@@ -145,6 +159,8 @@ func pick_attack(distance: float) -> EnemyAttack:
 
 ## Луч зрения дорогой, поэтому он проверяется последним.
 func _can_use(attack: EnemyAttack, distance: float) -> bool:
+	if allegiance.fights_monsters() and not attack.suits_thralls():
+		return false
 	return attack.fits(distance) and (not attack.needs_sight() or sees_target())
 
 
@@ -187,6 +203,11 @@ func is_vulnerable() -> bool:
 
 func _lose_health(amount: float) -> void:
 	model.flash()
+	if allegiance.is_thrall:
+		health.damage(amount)
+		if health.current <= 0.0:
+			perish()
+		return
 	if can_be_absorbed():
 		health.damage(amount)
 		if health.current <= 0.0:
@@ -203,6 +224,32 @@ func _lose_health(amount: float) -> void:
 
 func _weak_share() -> float:
 	return WEAK_SHARE
+
+
+## Гибель без награды: слуга отслужил своё.
+func perish() -> void:
+	states.transition(&"Dead")
+
+
+## Воскрешённый и призванный встают из земли.
+func rise_from_ground() -> void:
+	model.position.y = -data.height
+	var glow := allegiance.aura()
+	Fx.runes(get_parent(), global_position + Vector3.UP * 0.1, data.color, glow, 2.5, 1.2)
+	Fx.pillar(get_parent(), global_position, glow, data.color, 0.9 + data.radius, 7.0)
+
+
+## Трясина затягивает, а воскрешённый поднимается из-под земли.
+func _sink(delta: float) -> void:
+	var depth := 0.0
+	if status.has(StatusEffect.Kind.MIRE):
+		depth = data.height * MIRE_DEPTH
+	model.position.y = move_toward(model.position.y, -depth, data.height * delta)
+
+
+func _on_status_changed() -> void:
+	model.set_frozen(status.is_immobilized())
+	model.set_aura(allegiance.aura())
 
 
 func _on_exhausted() -> void:

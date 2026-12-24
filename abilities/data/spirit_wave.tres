@@ -15,6 +15,7 @@ id = &"spirit_wave"
 title = "Волна духа"
 description = "Луч из сложенных ладоней. По мотивам «Жемчуга дракона»."
 school = 0
+element = 8
 color = Color(0.35, 0.75, 1, 1)
 damage = 42.0
 cooldown = 9.0

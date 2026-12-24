@@ -49,6 +49,7 @@ id = &"volcano"
 title = "Извержение"
 description = "Стены вулкана поднимаются вокруг тебя, внутри кипит лава."
 school = 0
+element = 3
 color = Color(1, 0.4, 0.05, 1)
 damage = 150.0
 cooldown = 18.0

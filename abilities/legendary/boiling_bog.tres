@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/zone_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+radius = 13.0
+duration = 12.0
+tick = 0.4
+look = 4
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2")
+radius = 14.5
+duration = 12.0
+tick = 0.6
+look = 7
+power = 0.3
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("4")
+kind = 6
+duration = 1.5
+strength = 0.88
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("4")
+kind = 0
+duration = 4
+strength = 0.3
+
+[resource]
+script = ExtResource("1")
+id = &"boiling_bog"
+title = "Кипящая бездна"
+description = "Трясина, под которой кипит лава. Выйти не удавалось никому."
+school = 0
+color = Color(1, 0.3, 0.05, 1)
+damage = 58.0
+cooldown = 16.0
+deliveries = Array[ExtResource("3")]([SubResource("r1"), SubResource("r2")])
+is_fusion = true
+rank = 1
+gesture = 2
+accent = Color(1, 0.8, 0.2, 1)
+sound = &"fire"
+element = 0
+statuses = Array[ExtResource("4")]([SubResource("r3"), SubResource("r4")])

@@ -20,16 +20,29 @@ color = Color(0.03, 0, 0.03, 0.88)
 anchor_right = 1.0
 anchor_bottom = 1.0
 theme_override_constants/margin_left = 40
-theme_override_constants/margin_top = 28
+theme_override_constants/margin_top = 18
 theme_override_constants/margin_right = 40
-theme_override_constants/margin_bottom = 28
+theme_override_constants/margin_bottom = 18
 
 [node name="Rows" type="VBoxContainer" parent="Margin"]
 theme_override_constants/separation = 14
 
-[node name="Header" type="Label" parent="Margin/Rows"]
+[node name="Top" type="HBoxContainer" parent="Margin/Rows"]
+theme_override_constants/separation = 24
+
+[node name="Header" type="Label" parent="Margin/Rows/Top"]
 theme_override_font_sizes/font_size = 30
 text = "Гримуар"
+
+[node name="Filters" type="HBoxContainer" parent="Margin/Rows/Top"]
+size_flags_horizontal = 3
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+
+[node name="Footer" type="Label" parent="Margin/Rows/Top"]
+theme_override_font_sizes/font_size = 15
+text = "Tab или Esc: вернуться в бой"
+modulate = Color(1, 1, 1, 0.6)
 
 [node name="Columns" type="HBoxContainer" parent="Margin/Rows"]
 size_flags_vertical = 3
@@ -49,15 +62,13 @@ theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
 text = "Пока пусто. Ослабь врага и поглоти его (E), чтобы забрать силу."
 
-[node name="Cards" type="GridContainer" parent="Margin/Rows/Columns/Scroll/List"]
+[node name="Cards" type="VBoxContainer" parent="Margin/Rows/Columns/Scroll/List"]
 unique_name_in_owner = true
-columns = 3
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
+theme_override_constants/separation = 8
 
 [node name="Side" type="VBoxContainer" parent="Margin/Rows/Columns"]
 size_flags_horizontal = 3
-theme_override_constants/separation = 10
+theme_override_constants/separation = 7
 
 [node name="Title" type="Label" parent="Margin/Rows/Columns/Side"]
 unique_name_in_owner = true
@@ -83,14 +94,14 @@ custom_minimum_size = Vector2(0, 42)
 
 [node name="Line" type="HSeparator" parent="Margin/Rows/Columns/Side"]
 
-[node name="AltarTitle" type="Label" parent="Margin/Rows/Columns/Side"]
-theme_override_font_sizes/font_size = 22
-text = "Алтарь слияния"
-
 [node name="Formula" type="Label" parent="Margin/Rows/Columns/Side"]
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
+
+[node name="Paths" type="HBoxContainer" parent="Margin/Rows/Columns/Side"]
+unique_name_in_owner = true
+theme_override_constants/separation = 6
 
 [node name="Outcome" type="Label" parent="Margin/Rows/Columns/Side"]
 unique_name_in_owner = true
@@ -103,8 +114,3 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 theme_override_font_sizes/font_size = 20
 text = "Слить"
-
-[node name="Footer" type="Label" parent="Margin/Rows"]
-theme_override_font_sizes/font_size = 15
-text = "Tab или Esc: вернуться в бой"
-modulate = Color(1, 1, 1, 0.6)

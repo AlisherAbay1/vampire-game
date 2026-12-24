@@ -28,6 +28,11 @@ func needs_sight() -> bool:
 	return true
 
 
+## Годится ли тем, кто дерётся с монстрами.
+func suits_thralls() -> bool:
+	return true
+
+
 func sound() -> StringName:
 	return &"heavy_swing"
 
@@ -42,4 +47,5 @@ func strike(_enemy: Enemy) -> void:
 
 
 func hit(enemy: Enemy, share := 1.0) -> Hit:
-	return Hit.new(damage * share, Vector3.ZERO, enemy.global_position).with_statuses(statuses)
+	var amount := damage * share * enemy.allegiance.damage_scale()
+	return Hit.new(amount, Vector3.ZERO, enemy.global_position).with_statuses(statuses)

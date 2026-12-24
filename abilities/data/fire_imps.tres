@@ -27,6 +27,7 @@ id = &"fire_imps"
 title = "Огненные бесы"
 description = "Восемь живых огней сами находят цель и взрываются. По мотивам «Магической битвы»."
 school = 0
+element = 0
 color = Color(1, 0.5, 0.1, 1)
 damage = 38.0
 cooldown = 7.0

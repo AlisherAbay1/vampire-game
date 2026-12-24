@@ -8,6 +8,8 @@ var color := Color.WHITE
 var lightning := false
 ## Чем бьёт. Без него круг только предупреждает.
 var hit: Hit
+## Бьёт монстров, а не вампира и его слуг.
+var against_monsters := false
 
 var _time := 0.0
 var _fill: MeshInstance3D
@@ -55,8 +57,8 @@ func _strike() -> void:
 		return
 	Fx.burst(get_parent(), global_position + Vector3.UP * 0.5, color, radius)
 	EventBus.impact.emit(global_position, clampf(radius * 0.14, 0.25, 0.8))
-	var player: Player = get_tree().get_first_node_in_group(&"player")
-	var to := player.global_position - global_position
-	if absf(to.y) < 2.5 and Vector2(to.x, to.z).length() <= radius + 0.3:
-		hit.source = global_position
-		player.take_hit(hit)
+	hit.source = global_position
+	for victim in Targeting.victims(get_tree(), against_monsters):
+		var to := victim.global_position - global_position
+		if absf(to.y) < 2.5 and Vector2(to.x, to.z).length() <= radius + 0.3 + victim.girth():
+			victim.take_hit(hit)

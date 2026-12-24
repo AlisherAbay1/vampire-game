@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FusionReaction" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_reaction.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/nova_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+radius = 10.0
+pulses = 5
+interval = 0.35
+push = -4.0
+look = 1
+shake = 0.1
+power = 0.16
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+kind = 2
+duration = 3
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+first = 5
+second = 9
+title = "Пир мертвеца"
+description = "нити крови тянутся к тебе отовсюду."
+delivery = SubResource("r1")
+statuses = Array[ExtResource("3")]([SubResource("r2")])

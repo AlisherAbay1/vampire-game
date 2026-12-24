@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
 
+[ext_resource type="Resource" path="res://abilities/data/palms64.tres" id="own_palms64"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/hunter.glb" id="2"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/hook_attack.gd" id="3"]
@@ -51,7 +52,7 @@ radius = 0.4
 health = 110.0
 speed = 4.4
 attacks = Array[ExtResource("6")]([SubResource("r1"), SubResource("r2"), SubResource("r3")])
-abilities = Array[ExtResource("9")]([ExtResource("7"), ExtResource("8")])
+abilities = Array[ExtResource("9")]([ExtResource("7"), ExtResource("8"), ExtResource("own_palms64")])
 unlock_kills = 10
 spawn_weight = 1.4
 travel = 1

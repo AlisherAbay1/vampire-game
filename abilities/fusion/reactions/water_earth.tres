@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="FusionReaction" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_reaction.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/zone_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+radius = 7.0
+duration = 6.0
+look = 7
+power = 0.08
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+kind = 6
+duration = 1.2
+strength = 0.75
+
+[resource]
+script = ExtResource("1")
+first = 1
+second = 3
+title = "Трясина"
+description = "земля под врагами превращается в болото."
+delivery = SubResource("r1")
+statuses = Array[ExtResource("3")]([SubResource("r2")])

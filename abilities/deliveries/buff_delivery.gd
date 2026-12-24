@@ -6,11 +6,14 @@ extends AbilityDelivery
 @export var speed := 1.4
 @export var damage := 1.4
 @export var burst_radius := 4.0
+## Чем окружён вампир, пока действует сила.
+@export var guardian := Guardian.Kind.NONE
 
 
 func cast(context: CastContext) -> void:
 	context.caster.buffs.apply(context.ability.id, duration, speed, damage)
 	Fx.burst(context.world(), context.position() + Vector3.UP, context.color(), burst_radius)
+	Guardian.surround(context.caster, guardian, duration, context.color(), context.accent())
 	context.strike_area(context.position(), burst_radius)
 
 
@@ -23,6 +26,7 @@ func absorb(other: AbilityDelivery) -> bool:
 		return false
 	speed *= other.speed
 	damage *= other.damage
+	guardian = maxi(guardian, other.guardian) as Guardian.Kind
 	return true
 
 

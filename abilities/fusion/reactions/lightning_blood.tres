@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FusionReaction" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_reaction.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/chain_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+jumps = 6
+jump_reach = 10.0
+power = 0.55
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+kind = 2
+duration = 4
+strength = 0.25
+
+[resource]
+script = ExtResource("1")
+first = 2
+second = 5
+title = "Ток крови"
+description = "разряд пьёт кровь и передаёт дальше."
+delivery = SubResource("r1")
+statuses = Array[ExtResource("3")]([SubResource("r2")])

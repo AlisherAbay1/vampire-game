@@ -89,6 +89,26 @@ func hit(enemy: Enemy, damage: float) -> void:
 	enemy.take_hit(Hit.new(damage))
 
 
+## Способности строят стены, уносят и толкают героя: каждая начинает с чистого места.
+func reset_stage(place: Vector3) -> void:
+	for child in player.get_parent().get_children():
+		if child is Structure:
+			child.queue_free()
+	player.global_position = place
+	player.rotation.y = 0.0
+	player.velocity = Vector3.ZERO
+	await wait(0.1)
+
+
+## Заучивает способности сразу до предела.
+func master(ids: Array) -> void:
+	player.abilities.loadout.fill(&"")
+	player.abilities.owned.clear()
+	for id: String in ids:
+		var ability := player.abilities.learn(ability_data(id))
+		ability.level = ability.data.level_cap()
+
+
 ## Ждёт, пока условие не выполнится. Возвращает, дождались ли.
 func wait_until(condition: Callable, timeout: float) -> bool:
 	var waited := 0.0
@@ -99,6 +119,7 @@ func wait_until(condition: Callable, timeout: float) -> bool:
 
 
 func clear_enemies() -> void:
-	for enemy in tree.get_nodes_in_group(&"enemies"):
-		enemy.remove_from_group(&"enemies")
-		enemy.queue_free()
+	for group: StringName in [&"enemies", Allegiance.THRALLS]:
+		for enemy in tree.get_nodes_in_group(group):
+			enemy.remove_from_group(group)
+			enemy.queue_free()

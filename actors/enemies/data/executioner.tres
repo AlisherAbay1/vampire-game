@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
 
+[ext_resource type="Resource" path="res://abilities/data/soul_harvest.tres" id="own_soul_harvest"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/executioner.glb" id="2"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
@@ -41,7 +42,7 @@ radius = 0.95
 health = 460.0
 speed = 3.6
 attacks = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
-abilities = Array[ExtResource("10")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9")])
+abilities = Array[ExtResource("10")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("own_soul_harvest")])
 unlock_kills = 50
 spawn_weight = 0.9
 bonus_health = 10.0

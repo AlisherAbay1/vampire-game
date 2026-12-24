@@ -34,9 +34,9 @@ func _launch(enemy: Enemy, from: Vector3, dir: Vector3) -> void:
 	projectile.color = enemy.data.color
 	projectile.size = size
 	projectile.shape = shape
-	projectile.target_mask = Layers.PLAYER
+	projectile.target_mask = enemy.allegiance.foe_mask()
 	var blow := hit(enemy)
 	projectile.impact = func(_point: Vector3, collider: Object) -> void:
-		if collider is Player:
+		if collider is Actor:
 			collider.take_hit(blow)
 	projectile.launch(enemy.get_parent(), from)

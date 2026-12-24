@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="FusionReaction" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_reaction.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/coffin_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+kind = 4
+duration = 2.0
+strength = 0.2
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2")
+hold_status = SubResource("r1")
+radius = 4.5
+limit = 5
+power = 0.7
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("3")
+kind = 2
+duration = 3
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+first = 3
+second = 7
+title = "Железный песок"
+description = "песок сжимает врагов стальной хваткой."
+delivery = SubResource("r2")
+statuses = Array[ExtResource("3")]([SubResource("r3")])

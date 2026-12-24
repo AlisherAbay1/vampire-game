@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FusionReaction" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_reaction.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/nova_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+radius = 9.0
+push = 0.0
+look = 3
+shake = 0.2
+power = 0.3
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+kind = 7
+duration = 4
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+first = 5
+second = 8
+title = "Дурман"
+description = "враги забывают, с кем дерутся."
+delivery = SubResource("r1")
+statuses = Array[ExtResource("3")]([SubResource("r2")])

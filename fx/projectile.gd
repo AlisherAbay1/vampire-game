@@ -2,7 +2,7 @@ class_name Projectile
 extends Node3D
 ## Летящий снаряд. Не знает, кто его выпустил: о попадании сообщает через impact.
 
-enum Shape { ORB, BLADE, NEEDLE, ROCK }
+enum Shape { ORB, BLADE, NEEDLE, ROCK, BIRD, SKULL }
 
 const HOMING_REACH := 30.0
 
@@ -130,6 +130,13 @@ func _build_body() -> MeshInstance3D:
 			needle.radial_segments = 6
 			body.mesh = needle
 			body.rotation.x = -PI * 0.5
+		Shape.BIRD:
+			body.mesh = _bird()
+			body.material_override = FxMaterials.bone(color)
+			return body
+		Shape.SKULL:
+			body.mesh = _skull()
+			return body
 		Shape.ROCK:
 			var rock := SphereMesh.new()
 			rock.radius = size
@@ -161,6 +168,42 @@ func _crescent() -> ArrayMesh:
 		surface.add_vertex(outer)
 		surface.add_vertex(outer + Vector3(0, 0, maxf(thickness, 0.0)))
 	return surface.commit()
+
+
+## Глиняная птица: тело и расправленные крылья.
+func _bird() -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_append_ball(surface, Vector3.ZERO, Vector3(0.7, 0.6, 1.5))
+	_append_ball(surface, Vector3(0, 0.25, -0.75), Vector3(0.45, 0.45, 0.55))
+	for side: float in [-1.0, 1.0]:
+		_append_ball(surface, Vector3(0.85 * side, 0.25, 0.1), Vector3(1.5, 0.12, 0.7))
+	return surface.commit()
+
+
+## Череп с глазницами и челюстью.
+func _skull() -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_append_ball(surface, Vector3(0, 0.2, 0.1), Vector3(1.6, 1.6, 1.8))
+	_append_ball(surface, Vector3(0, -0.45, -0.35), Vector3(1.0, 0.7, 1.0))
+	surface.set_material(FxMaterials.bone(color))
+	var mesh := surface.commit()
+	var holes := SurfaceTool.new()
+	holes.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side: float in [-1.0, 1.0]:
+		_append_ball(holes, Vector3(0.36 * side, 0.16, -0.62), Vector3(0.5, 0.46, 0.36))
+	_append_ball(holes, Vector3(0, -0.16, -0.72), Vector3(0.18, 0.26, 0.2))
+	for tooth in 4:
+		_append_ball(holes, Vector3((tooth - 1.5) * 0.2, -0.5, -0.83), Vector3(0.05, 0.3, 0.1))
+	holes.set_material(FxMaterials.dark())
+	return holes.commit(mesh)
+
+
+func _append_ball(surface: SurfaceTool, at: Vector3, extents: Vector3) -> void:
+	surface.append_from(
+		FxMaterials.ball(), 0, Transform3D(Basis.from_scale(extents * size), at * size)
+	)
 
 
 ## Вокруг крупной сферы кружатся лезвия второго цвета.

@@ -22,6 +22,7 @@ id = &"frost"
 title = "Ледяная волна"
 description = "Ледяные иглы замораживают всех впереди."
 school = 0
+element = 1
 color = Color(0.45, 0.85, 1, 1)
 accent = Color(1, 1, 1, 1)
 gesture = 0

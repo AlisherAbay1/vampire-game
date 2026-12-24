@@ -15,6 +15,7 @@ extends CanvasLayer
 @onready var _thirst: ThirstBar = $Thirst
 @onready var _stats: StatsPanel = $Stats
 @onready var _bat: Label = $Bat
+@onready var _rite: Label = $Rite
 
 
 func _ready() -> void:
@@ -22,6 +23,7 @@ func _ready() -> void:
 	_blood.bind(player)
 	_abilities.bind(player.abilities)
 	player.abilities.gained.connect(_on_ability_gained)
+	player.abilities.matured.connect(_on_ability_matured)
 	player.damaged.connect(_on_damaged)
 	_thirst.bind(player.thirst)
 	_stats.bind(player.stats)
@@ -40,6 +42,7 @@ func _process(_delta: float) -> void:
 	if target:
 		_hint.text = "E: поглотить босса" if target is Boss else "E: поглотить"
 	_bat.text = _bat_state()
+	_show_rite()
 
 
 func _refresh_score() -> void:
@@ -54,6 +57,23 @@ func _on_ability_gained(ability: AbilityInstance) -> void:
 	if ability.level > 1:
 		message = "%s: уровень %d" % [ability.data.title, ability.level]
 	EventBus.notice.emit(message, ability.data.color)
+
+
+func _on_ability_matured(ability: AbilityInstance) -> void:
+	EventBus.notice.emit("%s: готова к слиянию (Tab)" % ability.data.title, ability.data.color)
+
+
+## Подсказка обряда: кого поднимет R и сколько осталось времени.
+func _show_rite() -> void:
+	var necromancer := player.necromancer
+	var thralls := Targeting.thralls(get_tree()).size()
+	_rite.visible = necromancer.is_rite_open() or thralls > 0
+	if not necromancer.is_rite_open():
+		_rite.text = "Слуги: %d" % thralls
+		return
+	var soul := necromancer.find_soul()
+	var action := "R: воскресить «%s»" % soul.data.title if soul else "Рядом нет павших"
+	_rite.text = "%s\nОбряд: %.1f с    Слуги: %d" % [action, necromancer.rite_left, thralls]
 
 
 func _announce_boss(boss: Boss, format: String) -> void:

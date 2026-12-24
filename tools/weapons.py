@@ -62,6 +62,11 @@ def eclipse_blade():
     return _blade("eclipse_blade", (1.0, 0.13, 0.05, 5.0), 1.15, 0.09, (0.16, 0.12, 0.15), (0.75, 0.5, 0.2), 0.19)
 
 
+def spirit_blade():
+    """Меч духа-великана: фиолетовое пламя вместо стали."""
+    return _blade("spirit_blade", (0.5, 0.16, 1.0, 4.5), 1.35, 0.1, (0.16, 0.11, 0.26), (0.62, 0.5, 0.85), 0.21)
+
+
 def scythe():
     m = _held("scythe")
     pole = m.group("metal", k=0.004, res=0.0055, keep=0.3)
@@ -110,4 +115,4 @@ def oni_club():
     return m
 
 
-ALL = (fire_sword, black_blade, eclipse_blade, scythe, oni_club)
+ALL = (fire_sword, black_blade, eclipse_blade, spirit_blade, scythe, oni_club)

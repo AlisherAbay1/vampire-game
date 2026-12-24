@@ -26,6 +26,7 @@ id = &"ice_bridge"
 title = "Ледяной мост"
 description = "Лестница изо льда туда, куда смотришь: хоть на крышу. По мотивам «Холодного сердца»."
 school = 0
+element = 1
 color = Color(0.6, 0.9, 1, 1)
 damage = 35.0
 cooldown = 6.0

@@ -23,6 +23,7 @@ id = &"thousand_birds"
 title = "Тысяча птиц"
 description = "Рывок с молнией в руке. По мотивам «Наруто»."
 school = 2
+element = 2
 color = Color(0.45, 0.7, 1, 1)
 damage = 105.0
 cooldown = 6.0

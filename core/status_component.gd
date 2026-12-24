@@ -58,9 +58,11 @@ func is_immobilized() -> bool:
 
 
 func speed_scale() -> float:
-	if not has(StatusEffect.Kind.SLOW):
-		return 1.0
-	return 1.0 - clampf(_active[StatusEffect.Kind.SLOW].power, 0.0, 0.9)
+	var slowest := 0.0
+	for kind: StatusEffect.Kind in [StatusEffect.Kind.SLOW, StatusEffect.Kind.MIRE]:
+		if _active.has(kind):
+			slowest = maxf(slowest, _active[kind].power)
+	return 1.0 - minf(slowest, 0.9)
 
 
 func _tick() -> void:
