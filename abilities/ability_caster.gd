@@ -17,5 +17,7 @@ func cast_selected() -> bool:
 	for delivery in ability.data.deliveries:
 		var context := CastContext.new(_player, ability.data, ability.level, delivery.power)
 		delivery.cast(context)
+	_player.stats.train(PlayerStats.Kind.SORCERY, 1.5)
+	inventory.recharge = _player.stats.recharge_scale()
 	casted.emit(ability)
 	return true

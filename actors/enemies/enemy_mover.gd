@@ -1,0 +1,130 @@
+class_name EnemyMover
+extends Node
+## Передвижение врага по улицам, стенам и воздуху. Куда идти, решают состояния,
+## как именно туда добраться, зависит от EnemyData.travel.
+
+const GRAVITY := 20.0
+const REPATH_TIME := 0.3
+## С такой разницы высот цель считается стоящей на крыше.
+const ROOF_HEIGHT := 2.5
+const FLOAT_SPEED := 6.0
+
+## Скорость, которую просит текущее состояние. Сбрасывается каждый кадр.
+var wanted := Vector3.ZERO
+## Состояния, где летуна тянет к земле, выключают полёт.
+var airborne := false
+
+var _repath := randf() * REPATH_TIME
+var _knockback := Vector3.ZERO
+var _climbing := false
+
+@onready var _enemy: Enemy = owner
+@onready var _agent: NavigationAgent3D = $"../Agent"
+
+
+## Крупные твари ходят по своей карте, чтобы не застревать в щелях.
+func setup(data: EnemyData) -> void:
+	airborne = data.travel == EnemyData.Travel.AIR
+	if data.is_big():
+		var city: City = get_tree().get_first_node_in_group(&"city")
+		_agent.set_navigation_map(city.navigation.big_map)
+		_agent.path_desired_distance = 1.2
+
+
+func begin_frame() -> void:
+	wanted = Vector3.ZERO
+	_climbing = false
+
+
+func finish_frame(delta: float) -> void:
+	var move := wanted * _enemy.status.speed_scale()
+	_enemy.velocity.x = move.x + _knockback.x
+	_enemy.velocity.z = move.z + _knockback.z
+	if _is_flying():
+		_enemy.velocity.y = move_toward(_enemy.velocity.y, move.y, 30.0 * delta)
+	elif _climbing and _enemy.is_on_wall():
+		_enemy.velocity.y = _enemy.data.speed
+	elif _enemy.is_on_floor() and _enemy.velocity.y <= 0.0:
+		_enemy.velocity.y = 0.0
+	else:
+		_enemy.velocity.y -= GRAVITY * delta
+	_knockback = _knockback.move_toward(Vector3.ZERO, 30.0 * delta)
+	_enemy.move_and_slide()
+
+
+## Чем крупнее тварь, тем труднее её сдвинуть.
+func push(force: Vector3) -> void:
+	var weight := maxf(_enemy.data.radius / 0.4, 1.0)
+	_knockback = Vector3(force.x, 0, force.z) / weight
+	_enemy.velocity.y = maxf(_enemy.velocity.y, force.y / weight)
+
+
+func approach(delta: float) -> void:
+	var dir := Vector3.ZERO
+	match _enemy.data.travel:
+		EnemyData.Travel.AIR:
+			dir = _air_direction()
+		EnemyData.Travel.WALLS when _is_target_on_roof() or not _is_near_ground():
+			dir = _enemy.to_target().normalized()
+			_climbing = true
+		_:
+			dir = _path_direction(delta)
+	var flat := Vector3(dir.x, 0, dir.z)
+	flat = (flat + _separation()).limit_length(1.0)
+	_enemy.face(flat, delta * 8.0)
+	wanted = Vector3(flat.x, dir.y, flat.z) * _enemy.data.speed
+
+
+## Летун держит высоту и тогда, когда стоит на месте и целится.
+func hover() -> void:
+	if _is_flying():
+		wanted.y = _climb_rate()
+
+
+func _is_flying() -> bool:
+	return airborne and not _enemy.status.is_immobilized()
+
+
+func _is_target_on_roof() -> bool:
+	return _enemy.target.global_position.y - _enemy.global_position.y > ROOF_HEIGHT
+
+
+func _is_near_ground() -> bool:
+	return _enemy.global_position.y < ROOF_HEIGHT
+
+
+func _path_direction(delta: float) -> Vector3:
+	_repath -= delta
+	if _repath <= 0.0:
+		_repath = REPATH_TIME
+		_agent.target_position = _enemy.target.global_position
+	var dir := _agent.get_next_path_position() - _enemy.global_position
+	dir.y = 0.0
+	return (_enemy.to_target() if dir.length() < 0.05 else dir).normalized()
+
+
+## Напрямик к цели, а если впереди стена, сперва вверх через крышу.
+func _air_direction() -> Vector3:
+	var dir := _enemy.to_target().normalized()
+	var from := _enemy.center()
+	if not Targeting.is_clear(_enemy.get_world_3d(), from, from + dir * (3.0 + _enemy.data.radius)):
+		return dir * 0.1 + Vector3.UP * 1.3
+	return Vector3(dir.x, _climb_rate() / _enemy.data.speed, dir.z)
+
+
+func _climb_rate() -> float:
+	var height := _enemy.target.global_position.y + _enemy.data.flight_height
+	return clampf((height - _enemy.global_position.y) * 3.0, -FLOAT_SPEED, FLOAT_SPEED)
+
+
+## Чтобы толпа не слипалась в одну точку.
+func _separation() -> Vector3:
+	var result := Vector3.ZERO
+	for other in Targeting.all(get_tree()):
+		var away := _enemy.global_position - other.global_position
+		away.y = 0.0
+		var distance := away.length()
+		var spacing := 0.8 + _enemy.data.radius + other.data.radius
+		if other != _enemy and distance < spacing and distance > 0.01:
+			result += away / distance * (spacing - distance)
+	return result * 0.8

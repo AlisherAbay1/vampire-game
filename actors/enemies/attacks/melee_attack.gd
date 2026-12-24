@@ -11,5 +11,5 @@ const TOLERANCE := 0.5
 func strike(enemy: Enemy) -> void:
 	if shockwave:
 		Fx.shockwave(enemy.get_parent(), enemy.global_position, enemy.data.color, max_distance)
-	if enemy.global_position.distance_to(enemy.target.global_position) <= max_distance + TOLERANCE:
+	if enemy.target_distance() <= max_distance + TOLERANCE:
 		enemy.target.take_hit(hit(enemy))

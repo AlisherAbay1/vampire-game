@@ -4,7 +4,7 @@ extends RefCounted
 ## Одинаковые детали одного квартала собираются в MultiMesh, чтобы не плодить узлы.
 
 enum Facade { FLATS, GLASS, GOTHIC, BRICK }
-enum Ground { ASPHALT, TILES, COBBLES, GRASS }
+enum Ground { ASPHALT, TILES, COBBLES, GRASS, SNOW, ICE, BASALT, LAVA }
 
 const FACADE_SHADER := preload("res://world/facade.gdshader")
 const FOLIAGE_SHADER := preload("res://world/foliage.gdshader")
@@ -84,6 +84,11 @@ func box(
 		_collide(shape, at, angles)
 
 
+## Готовый узел со своим поведением, например лава.
+func attach(node: Node3D) -> void:
+	_parent.add_child(node)
+
+
 ## Невидимая преграда для составных предметов.
 func wall(at: Vector3, size: Vector3, angles := Vector3.ZERO) -> void:
 	var shape := BoxShape3D.new()
@@ -107,6 +112,10 @@ func disc(at: Vector3, radius: float, width: float, material: String, turn := 0.
 
 func pyramid(at: Vector3, radius: float, height: float, material: String) -> void:
 	_put("pyramid", at, Vector3(radius * 2, height, radius * 2), material, Vector3(0, PI * 0.25, 0))
+	# Крышечки фонарей и столбов не мешают, а по кровле можно ходить.
+	if radius > 1.0:
+		var foot := radius * sqrt(0.5)
+		_collide_roof(at, Vector3(foot * 2, height, foot * 2), 0.0, Vector3.ZERO)
 
 
 func cylinder(at: Vector3, radius: float, height: float, material: String, solid := true) -> void:
@@ -131,6 +140,7 @@ func sphere(at: Vector3, size: Vector3, material: String) -> void:
 ## Двускатная крыша. size: ширина, высота конька, длина.
 func gable(at: Vector3, size: Vector3, material: String, angles := Vector3.ZERO) -> void:
 	_put("prism", at, size, material, angles)
+	_collide_roof(at, size, size.z, angles)
 
 
 func light(at: Vector3, color: Color, energy: float, reach: float) -> void:
@@ -209,6 +219,19 @@ func _put(mesh: String, at: Vector3, size: Vector3, material: String, angles: Ve
 		_batches[key] = []
 	var turned := Basis.from_euler(angles) * Basis.from_scale(size)
 	_batches[key].append(Transform3D(turned, at))
+
+
+## Скат крыши, по которому можно ходить. ridge: длина конька, 0 даёт пирамиду.
+func _collide_roof(at: Vector3, size: Vector3, ridge: float, angles: Vector3) -> void:
+	var half := size * 0.5
+	var points := PackedVector3Array()
+	for side: float in [-1.0, 1.0]:
+		points.append(Vector3(half.x, -half.y, half.z * side))
+		points.append(Vector3(-half.x, -half.y, half.z * side))
+		points.append(Vector3(0, half.y, ridge * 0.5 * side))
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = points
+	_collide(shape, at, angles)
 
 
 func _collide(shape: Shape3D, at: Vector3, angles: Vector3) -> void:

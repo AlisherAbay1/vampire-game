@@ -14,8 +14,8 @@ var _fill: MeshInstance3D
 
 
 func place(parent: Node, at: Vector3) -> void:
-	position = Vector3(at.x, 0.08, at.z)
 	parent.add_child(self)
+	global_position = Surface.below(get_world_3d(), at) + Vector3.UP * 0.08
 
 
 func _ready() -> void:
@@ -56,6 +56,6 @@ func _strike() -> void:
 	Fx.burst(get_parent(), global_position + Vector3.UP * 0.5, color, radius)
 	var player: Player = get_tree().get_first_node_in_group(&"player")
 	var to := player.global_position - global_position
-	if to.y < 2.5 and Vector2(to.x, to.z).length() <= radius + 0.3:
+	if absf(to.y) < 2.5 and Vector2(to.x, to.z).length() <= radius + 0.3:
 		hit.source = global_position
 		player.take_hit(hit)

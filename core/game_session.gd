@@ -11,9 +11,12 @@ signal boss_due
 ## Победы: и убитые, и поглощённые.
 var kills := 0
 var absorbed := 0
+## Кровь, добытая за забег. В копилку уходит в конце.
+var blood := 0
 var boss: Boss = null
 
 var _next_boss := 0
+var _finished := false
 
 
 func _ready() -> void:
@@ -31,8 +34,17 @@ func toughness() -> float:
 	return 1.0 + kills * 0.008
 
 
+## Кладёт добычу в копилку. Повторный вызов ничего не делает.
+func finish() -> void:
+	if _finished:
+		return
+	_finished = true
+	Profile.finish_run(Router.location.id, blood, kills)
+
+
 func _on_enemy_defeated(enemy: Enemy, was_absorbed: bool) -> void:
 	kills += 1
+	blood += ceili(enemy.data.blood * (0.4 if was_absorbed else 0.2))
 	if was_absorbed:
 		absorbed += 1
 	if enemy == boss:

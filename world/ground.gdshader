@@ -1,10 +1,14 @@
 shader_type spatial;
-// Земля: мокрый асфальт, плитка, брусчатка или трава, по мировым координатам.
+// Земля: асфальт, плитка, брусчатка, трава, снег, лёд, базальт или лава, по мировым координатам.
 
 const int ASPHALT = 0;
 const int TILES = 1;
 const int COBBLES = 2;
 const int GRASS = 3;
+const int SNOW = 4;
+const int ICE = 5;
+const int BASALT = 6;
+const int LAVA = 7;
 
 uniform int style = 0;
 uniform vec3 color : source_color = vec3(0.08, 0.08, 0.1);
@@ -34,6 +38,28 @@ float tile_gap(vec2 p, float gap) {
 	return smoothstep(0.5 - gap, 0.5 - gap * 0.4, max(f.x, f.y));
 }
 
+// Расстояние до границы ячеек: из него выходят трещины.
+float cracks(vec2 p) {
+	vec2 cell = floor(p);
+	vec2 f = fract(p);
+	float first = 8.0;
+	float second = 8.0;
+	for (int x = -1; x <= 1; x++) {
+		for (int y = -1; y <= 1; y++) {
+			vec2 at = vec2(float(x), float(y));
+			vec2 shift = vec2(hash(cell + at), hash(cell + at + 17.3));
+			float d = length(at + shift - f);
+			if (d < first) {
+				second = first;
+				first = d;
+			} else {
+				second = min(second, d);
+			}
+		}
+	}
+	return second - first;
+}
+
 void fragment() {
 	vec2 p = world_pos.xz;
 	float large = noise(p * 0.13) * 0.65 + noise(p * 0.5) * 0.35;
@@ -60,6 +86,33 @@ void fragment() {
 		albedo = color * (0.5 + large * 0.7) * (0.6 + blades * 0.8);
 		puddle = 0.0;
 		rough = 1.0;
+	} else if (style == SNOW) {
+		float sparkle = step(0.985, hash(floor(p * 38.0)));
+		float drift = noise(p * vec2(0.9, 2.2));
+		albedo = color * (0.72 + large * 0.22 + drift * 0.12);
+		albedo += sparkle * 0.35;
+		puddle = 0.0;
+		rough = 0.95;
+	} else if (style == ICE) {
+		float line = 1.0 - smoothstep(0.0, 0.05, cracks(p * 0.45));
+		albedo = mix(color * (0.6 + large * 0.6), vec3(0.75, 0.88, 0.95), line * 0.6);
+		puddle = 0.0;
+		rough = 0.08;
+	} else if (style == BASALT) {
+		float gap = cracks(p * 0.55 + noise(p * 0.8) * 0.5);
+		float open = smoothstep(0.35, 0.65, noise(p * 0.09 + 4.0));
+		float hot = (1.0 - smoothstep(0.0, 0.09, gap)) * open;
+		albedo *= 0.75 + 0.5 * smoothstep(0.0, 0.3, gap);
+		float pulse = 0.75 + 0.25 * sin(TIME * 1.4 + p.x * 0.3 + p.y * 0.2);
+		EMISSION = mix(vec3(0.8, 0.06, 0.0), vec3(1.0, 0.5, 0.1), hot) * hot * 2.6 * pulse;
+		puddle = 0.0;
+	} else if (style == LAVA) {
+		vec2 flow = p * 0.35 + vec2(noise(p * 0.6 + TIME * 0.12), noise(p * 0.6 - TIME * 0.1));
+		float heat = noise(flow * 2.0 + TIME * 0.06) * 0.6 + noise(flow * 5.0) * 0.4;
+		float crust = smoothstep(0.3, 0.62, heat);
+		albedo = vec3(0.05, 0.02, 0.02);
+		EMISSION = mix(color * 0.25, mix(color, vec3(1.0, 0.75, 0.25), crust), crust) * 2.8;
+		puddle = 0.0;
 	}
 	ALBEDO = mix(albedo, albedo * 0.35, puddle);
 	ROUGHNESS = mix(rough, 0.07, puddle);

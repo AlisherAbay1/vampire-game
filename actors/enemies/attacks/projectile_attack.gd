@@ -13,7 +13,7 @@ extends EnemyAttack
 func strike(enemy: Enemy) -> void:
 	var height := 1.1 if ring else enemy.data.height * 0.62
 	var from := enemy.global_position + Vector3.UP * height
-	var aim := (enemy.target.global_position + Vector3.UP * 1.2 - from).normalized()
+	var aim := (enemy.target_point() - from).normalized()
 	for i in count:
 		var dir := aim
 		if ring:
@@ -31,7 +31,7 @@ func _launch(enemy: Enemy, from: Vector3, dir: Vector3) -> void:
 	projectile.size = size
 	projectile.shape = shape
 	projectile.target_mask = Layers.PLAYER
-	var blow := Hit.new(damage, Vector3.ZERO, enemy.global_position).with_statuses(statuses)
+	var blow := hit(enemy)
 	projectile.impact = func(_point: Vector3, collider: Object) -> void:
 		if collider is Player:
 			collider.take_hit(blow)

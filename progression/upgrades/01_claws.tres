@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/upgrade_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"claws"
+title = "Острые когти"
+description = "Удары когтями сильнее на 15%."
+effect = 0
+amount = 0.15
+max_level = 8
+base_cost = 40
+cost_growth = 1.55

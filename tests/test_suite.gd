@@ -26,6 +26,11 @@ func bind_scene() -> void:
 	city = main.get_node("City")
 
 
+## Где проходит проверка.
+func location() -> LocationData:
+	return load("res://world/locations/city.tres")
+
+
 func run() -> void:
 	pass
 

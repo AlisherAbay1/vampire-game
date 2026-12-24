@@ -8,6 +8,10 @@ extends Node
 const SUITES: Array[Script] = [
 	preload("res://tests/suites/movement_suite.gd"),
 	preload("res://tests/suites/world_suite.gd"),
+	preload("res://tests/suites/snow_suite.gd"),
+	preload("res://tests/suites/hell_suite.gd"),
+	preload("res://tests/suites/roof_suite.gd"),
+	preload("res://tests/suites/progression_suite.gd"),
 	preload("res://tests/suites/enemy_suite.gd"),
 	preload("res://tests/suites/absorption_suite.gd"),
 	preload("res://tests/suites/ability_suite.gd"),
@@ -15,6 +19,9 @@ const SUITES: Array[Script] = [
 	preload("res://tests/suites/boss_suite.gd"),
 	preload("res://tests/suites/session_suite.gd"),
 ]
+
+## Проверки не трогают сохранение игрока. Файл не записывается, пока его не попросят.
+const TEST_PROFILE := "user://test_profile.cfg"
 
 var _failed := 0
 var _passed := 0
@@ -34,6 +41,7 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	DirAccess.remove_absolute(TEST_PROFILE)
 	# Перестаём быть текущей сценой, чтобы пережить её смену.
 	get_tree().current_scene = null
 	for script in SUITES:
@@ -41,8 +49,8 @@ func _run() -> void:
 		if _only != "" and _only != suite_name:
 			continue
 		print("== ", suite_name)
-		await _load_game()
 		var suite: TestSuite = script.new()
+		await _load_game(suite.location())
 		suite.setup(self)
 		await suite.run()
 	print("ИТОГ: пройдено %d, провалено %d" % [_passed, _failed])
@@ -72,8 +80,9 @@ func shot(file: String) -> void:
 	get_viewport().get_texture().get_image().save_png(_shots.path_join(file + ".png"))
 
 
-func _load_game() -> void:
+func _load_game(place: LocationData) -> void:
 	seed(1)
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://main.tscn")
+	Profile.load_from(TEST_PROFILE)
+	Router.start_run(place)
 	await wait(0.6)

@@ -2,11 +2,12 @@ class_name Projectile
 extends Node3D
 ## Летящий снаряд. Не знает, кто его выпустил: о попадании сообщает через impact.
 
-enum Shape { ORB, BLADE, NEEDLE }
+enum Shape { ORB, BLADE, NEEDLE, ROCK }
 
 const HOMING_REACH := 30.0
 
 var velocity := Vector3.ZERO
+var gravity := 0.0
 var color := Color.WHITE
 var size := 0.25
 var shape := Shape.ORB
@@ -46,6 +47,7 @@ func _physics_process(delta: float) -> void:
 			_explode(global_position, null)
 		queue_free()
 		return
+	velocity.y -= gravity * delta
 	if homing > 0.0:
 		_steer(delta)
 	var next := global_position + velocity * delta
@@ -121,6 +123,15 @@ func _build_body() -> MeshInstance3D:
 			needle.radial_segments = 6
 			body.mesh = needle
 			body.rotation.x = -PI * 0.5
+		Shape.ROCK:
+			var rock := SphereMesh.new()
+			rock.radius = size
+			rock.height = size * 1.7
+			rock.radial_segments = 7
+			rock.rings = 4
+			body.mesh = rock
+			body.material_override = Fx.rock_material(color)
+			return body
 	var solid := shape != Shape.ORB
 	body.material_override = (
 		Fx.glow_material(color, 3.0) if solid else Fx.energy_material(color, 4.0, 1.0)

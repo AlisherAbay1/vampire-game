@@ -14,6 +14,7 @@ func enter(params: Dictionary) -> void:
 
 
 func physics_update(delta: float) -> void:
+	enemy.mover.hover()
 	enemy.face(enemy.to_target(), delta * 4.0)
 	_time_left -= delta
 	if _time_left > 0.0:

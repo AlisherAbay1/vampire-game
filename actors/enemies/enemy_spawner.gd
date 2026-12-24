@@ -2,10 +2,13 @@ class_name EnemySpawner
 extends Node
 ## Создаёт врагов на улицах вокруг игрока. Счёт и расписание ведёт GameSession.
 
+## Игрок выше этого считается забравшимся на крышу.
+const ROOF_HEIGHT := 4.5
+## Сколько секунд на крыше проходит, прежде чем за ним придут те, кто умеет лазать и летать.
+const ROOF_PATIENCE := 3.0
+
 @export var enemy_scene: PackedScene
 @export var boss_scene: PackedScene
-@export var roster: Array[EnemyData] = []
-@export var bosses: Array[BossData] = []
 
 @export_group("Количество")
 @export var start_count := 6
@@ -26,14 +29,19 @@ extends Node
 @export var player: Player
 
 var active := true
+var roster: Array[EnemyData] = []
+var bosses: Array[BossData] = []
 
 var _elapsed := 0.0
 var _timer := 0.0
+var _roof_time := 0.0
 var _bosses_spawned := 0
 var _boss_order: Array[BossData] = []
 
 
 func _ready() -> void:
+	roster = Router.location.roster
+	bosses = Router.location.bosses
 	session.boss_due.connect(_on_boss_due)
 
 
@@ -42,9 +50,13 @@ func _physics_process(delta: float) -> void:
 		return
 	_elapsed += delta
 	_timer -= delta
+	var on_roof := player.global_position.y > ROOF_HEIGHT
+	_roof_time = _roof_time + delta if on_roof else 0.0
 	if _timer > 0.0:
 		return
 	_timer = spawn_interval
+	if _is_roof_hunt():
+		_recall_stranded()
 	if get_tree().get_nodes_in_group(&"enemies").size() < _limit():
 		spawn(_random_type(), random_point())
 
@@ -83,10 +95,29 @@ func _limit() -> int:
 	return mini(limit, count_with_boss + 1) if session.boss else limit
 
 
+func _is_roof_hunt() -> bool:
+	return _roof_time > ROOF_PATIENCE
+
+
+## Освобождает место для охотников на крышах: уводит одного из тех, кому туда не добраться.
+func _recall_stranded() -> void:
+	for enemy in Targeting.all(get_tree()):
+		var stuck := not enemy.data.reaches_roofs() and enemy is not Boss
+		if stuck and enemy.states.is_in(&"Chase") and not enemy.sees_target():
+			enemy.remove_from_group(&"enemies")
+			enemy.queue_free()
+			return
+
+
 func _random_type() -> EnemyData:
 	var unlocked := roster.filter(
 		func(data: EnemyData) -> bool: return session.kills >= data.unlock_kills
 	)
+	if _is_roof_hunt():
+		var hunters := unlocked.filter(
+			func(data: EnemyData) -> bool: return data.reaches_roofs()
+		)
+		unlocked = unlocked if hunters.is_empty() else hunters
 	var weights := PackedFloat32Array()
 	for data: EnemyData in unlocked:
 		weights.append(data.spawn_weight)

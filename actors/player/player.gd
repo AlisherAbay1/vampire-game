@@ -6,8 +6,12 @@ extends CharacterBody3D
 signal damaged(angle: float)
 signal died
 
+var _revives := 0
+
 @onready var health: HealthComponent = $Health
 @onready var buffs: BuffComponent = $Buffs
+@onready var stats: PlayerStats = $Stats
+@onready var thirst: BloodThirst = $Thirst
 @onready var motor: PlayerMotor = $Motor
 @onready var melee: MeleeAttacker = $Melee
 @onready var absorber: Absorber = $Absorber
@@ -17,10 +21,17 @@ signal died
 
 
 func _ready() -> void:
+	health.setup(health.maximum + Profile.bonus(UpgradeData.Effect.HEALTH))
 	health.depleted.connect(died.emit)
 	melee.swung.connect(head.arms.swing)
 	melee.weapon_changed.connect(head.arms.hold)
 	caster.casted.connect(head.arms.cast.unbind(1))
+	motor.jumped.connect(stats.train.bind(PlayerStats.Kind.AGILITY, 1.0))
+	motor.landed.connect(_on_landed)
+	EventBus.enemy_defeated.connect(_on_enemy_defeated)
+	_revives = int(Profile.bonus(UpgradeData.Effect.REVIVES))
+	motor.start()
+	thirst.start()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -38,22 +49,28 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	motor.fall(delta)
 	if is_dead():
 		motor.stop()
+		motor.fall(delta)
 	elif absorber.is_absorbing():
 		motor.stop()
+		motor.fall(delta)
 		absorber.update(delta)
-	elif motor.is_dashing():
-		motor.process_dash(delta)
 	else:
-		_process_actions(delta)
+		motor.physics_update(delta)
+		if motor.leaves_hands_free():
+			_process_actions()
 	move_and_slide()
 	_update_view(delta)
 
 
 func is_dead() -> bool:
 	return health.current <= 0.0
+
+
+## Во время поглощения и рывка вампира не достать.
+func is_invulnerable() -> bool:
+	return is_dead() or absorber.is_absorbing() or motor.is_dashing()
 
 
 func look_forward() -> Vector3:
@@ -65,9 +82,10 @@ func move_input() -> Vector2:
 
 
 func take_hit(hit: Hit) -> void:
-	# Во время поглощения и рывка вампир неуязвим.
-	if is_dead() or absorber.is_absorbing() or motor.is_dashing():
+	if is_invulnerable():
 		return
+	if hit.push != Vector3.ZERO:
+		velocity = hit.push
 	head.shake(0.3 + hit.amount * 0.012)
 	for status in hit.statuses:
 		if status.kind == StatusEffect.Kind.SLOW:
@@ -77,17 +95,13 @@ func take_hit(hit: Hit) -> void:
 		var to := global_basis.inverse() * (hit.source - global_position)
 		angle = atan2(to.x, -to.z)
 	damaged.emit(angle)
+	stats.train(PlayerStats.Kind.VITALITY, hit.amount * 0.25)
 	health.damage(hit.amount)
+	if health.current <= 0.0 and _revives > 0:
+		_revive()
 
 
-func _process_actions(delta: float) -> void:
-	motor.walk(
-		move_input(),
-		Input.is_action_pressed(&"sprint"),
-		Input.is_action_just_pressed(&"jump"),
-		buffs.speed_scale(),
-		delta
-	)
+func _process_actions() -> void:
 	if Input.is_action_pressed(&"attack"):
 		melee.attack()
 	if Input.is_action_just_pressed(&"use_power"):
@@ -98,8 +112,28 @@ func _process_actions(delta: float) -> void:
 
 func _update_view(delta: float) -> void:
 	var speed := Vector2(velocity.x, velocity.z).length()
-	var steady := not is_on_floor() or motor.is_dashing()
-	head.update(speed, motor.is_dashing(), is_dead(), delta)
-	head.arms.visible = not is_dead()
+	var steady := not (is_on_floor() or motor.is_in(&"WallRun")) or motor.is_dashing()
+	head.update(speed, motor.is_dashing() or motor.is_bat(), is_dead(), delta)
+	head.arms.visible = not (is_dead() or motor.is_bat())
 	head.arms.reaching = absorber.is_absorbing()
 	head.arms.animate(0.0 if steady else speed, delta)
+
+
+func _on_landed(fall_speed: float) -> void:
+	head.dip(fall_speed)
+
+
+func _on_enemy_defeated(enemy: Enemy, absorbed: bool) -> void:
+	thirst.feed(enemy.data.blood * (2.0 if absorbed else 0.6))
+
+
+## Купленное воскрешение срабатывает вместо смерти.
+func _revive() -> void:
+	_revives -= 1
+	health.current = 1.0
+	health.heal(health.maximum * 0.5)
+	thirst.feed(BloodThirst.MAXIMUM)
+	EventBus.notice.emit("Кровь возвращает тебя к жизни", Color(1.0, 0.2, 0.3))
+	Fx.burst(get_parent(), global_position + Vector3.UP, Color(1.0, 0.1, 0.2), 6.0, 0.8)
+	for enemy in Targeting.in_radius(get_tree(), global_position, 7.0):
+		enemy.take_hit(Hit.new(30.0, (enemy.global_position - global_position).normalized() * 14.0))

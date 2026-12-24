@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy.gd" id="1"]
 [ext_resource type="Script" path="res://actors/enemies/monster_model.gd" id="2"]
@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://actors/enemies/states/weakened_state.gd" id="9"]
 [ext_resource type="Script" path="res://actors/enemies/states/absorbed_state.gd" id="10"]
 [ext_resource type="Script" path="res://actors/enemies/states/dead_state.gd" id="11"]
+[ext_resource type="Script" path="res://actors/enemies/enemy_mover.gd" id="mover"]
 
 [node name="Enemy" type="CharacterBody3D" groups=["enemies"]]
 collision_layer = 4
@@ -26,6 +27,9 @@ script = ExtResource("2")
 [node name="Agent" type="NavigationAgent3D" parent="."]
 path_desired_distance = 0.8
 target_desired_distance = 1.0
+
+[node name="Mover" type="Node" parent="."]
+script = ExtResource("mover")
 
 [node name="Hint" type="Label3D" parent="."]
 billboard = 1

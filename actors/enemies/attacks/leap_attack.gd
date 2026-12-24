@@ -6,5 +6,9 @@ extends EnemyAttack
 @export var landing_radius := 3.6
 
 
+func reaches_roofs() -> bool:
+	return true
+
+
 func strike(enemy: Enemy) -> void:
 	enemy.states.transition(&"Leap", {"attack": self})

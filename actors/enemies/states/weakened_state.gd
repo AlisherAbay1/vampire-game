@@ -11,11 +11,13 @@ var _time_left := 0.0
 
 func enter(_params: Dictionary) -> void:
 	_time_left = duration
+	enemy.mover.airborne = false
 	enemy.model.kneeling = true
 	enemy.hint.visible = true
 
 
 func exit() -> void:
+	enemy.mover.airborne = enemy.data.travel == EnemyData.Travel.AIR
 	enemy.model.kneeling = false
 	enemy.hint.visible = false
 

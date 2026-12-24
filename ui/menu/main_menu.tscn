@@ -1,0 +1,80 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://ui/menu/main_menu.gd" id="1"]
+[ext_resource type="Theme" path="res://ui/theme.tres" id="2"]
+[ext_resource type="Script" path="res://ui/menu/settings_panel.gd" id="3"]
+
+[sub_resource type="Gradient" id="gradient"]
+colors = PackedColorArray(0.02, 0, 0.03, 1, 0.2, 0.01, 0.05, 1)
+
+[sub_resource type="GradientTexture2D" id="back"]
+gradient = SubResource("gradient")
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+[node name="MainMenu" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2")
+script = ExtResource("1")
+
+[node name="Back" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = SubResource("back")
+expand_mode = 1
+
+[node name="Margin" type="MarginContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 16
+
+[node name="Rows" type="VBoxContainer" parent="Margin"]
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Margin/Rows"]
+
+[node name="Title" type="Label" parent="Margin/Rows/Header"]
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 34
+text = "Жажда силы"
+
+[node name="Blood" type="Label" parent="Margin/Rows/Header"]
+unique_name_in_owner = true
+modulate = Color(1, 0.35, 0.42, 1)
+theme_override_font_sizes/font_size = 24
+
+[node name="PlacesHint" type="Label" parent="Margin/Rows"]
+theme_override_font_sizes/font_size = 16
+text = "Выбери, где охотиться"
+
+[node name="Places" type="HBoxContainer" parent="Margin/Rows"]
+unique_name_in_owner = true
+theme_override_constants/separation = 24
+
+[node name="ShopHint" type="Label" parent="Margin/Rows"]
+theme_override_font_sizes/font_size = 16
+text = "Улучшения за кровь остаются навсегда"
+
+[node name="Shop" type="GridContainer" parent="Margin/Rows"]
+unique_name_in_owner = true
+columns = 4
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 6
+
+[node name="Footer" type="HBoxContainer" parent="Margin/Rows"]
+
+[node name="Settings" type="HBoxContainer" parent="Margin/Rows/Footer"]
+size_flags_horizontal = 3
+
+[node name="Panel" type="VBoxContainer" parent="Margin/Rows/Footer/Settings"]
+script = ExtResource("3")
+
+[node name="Quit" type="Button" parent="Margin/Rows/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 44)
+size_flags_vertical = 8
+text = "Выйти"

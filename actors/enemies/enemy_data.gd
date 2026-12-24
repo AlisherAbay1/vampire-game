@@ -5,6 +5,9 @@ extends Resource
 ## Как существо передвигается, от этого зависит анимация.
 enum Gait { WALK, HOVER, CRAWL, HOP }
 
+## Где существо может пройти: по улицам, ещё и по стенам или по воздуху.
+enum Travel { GROUND, WALLS, AIR }
+
 ## С этого радиуса тварь считается крупной и ходит только по широким проходам.
 const BIG_RADIUS := 0.6
 
@@ -21,6 +24,9 @@ const BIG_RADIUS := 0.6
 @export var radius := 0.4
 @export var health := 50.0
 @export var speed := 4.0
+@export var travel := Travel.GROUND
+## На сколько метров выше игрока держится летун.
+@export var flight_height := 0.6
 
 @export_group("Бой")
 @export var attacks: Array[EnemyAttack] = []
@@ -34,6 +40,8 @@ const BIG_RADIUS := 0.6
 ## Способности, одну из которых получает поглотивший.
 @export var abilities: Array[AbilityData] = []
 @export var bonus_health := 0.0
+## Сколько крови в жертве: утоляет жажду и идёт в копилку между забегами.
+@export var blood := 6.0
 
 @export_group("Появление")
 ## После скольких побед тип начинает появляться.
@@ -43,6 +51,13 @@ const BIG_RADIUS := 0.6
 
 func is_big() -> bool:
 	return radius >= BIG_RADIUS
+
+
+## Достанет ли существо того, кто стоит на крыше.
+func reaches_roofs() -> bool:
+	if travel != Travel.GROUND:
+		return true
+	return attacks.any(func(attack: EnemyAttack) -> bool: return attack.reaches_roofs())
 
 
 ## Сначала отдаёт то, чего у игрока ещё нет.

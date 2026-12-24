@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="LocationData" load_steps=25 format=3]
+
+[ext_resource type="Script" path="res://world/blocks/snow/pond_block.gd" id="1"]
+[ext_resource type="Script" path="res://world/blocks/snow/village_block.gd" id="2"]
+[ext_resource type="Script" path="res://world/blocks/snow/pagoda_block.gd" id="3"]
+[ext_resource type="Script" path="res://world/blocks/snow/tenshu_block.gd" id="4"]
+[ext_resource type="Script" path="res://world/blocks/snow/bamboo_block.gd" id="5"]
+[ext_resource type="Script" path="res://world/blocks/snow/market_block.gd" id="6"]
+[ext_resource type="Script" path="res://world/locations/location_data.gd" id="7"]
+[ext_resource type="Script" path="res://world/borders/mountain_border.gd" id="8"]
+[ext_resource type="Environment" path="res://world/locations/snow_environment.tres" id="9"]
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="10"]
+[ext_resource type="Resource" path="res://actors/enemies/data/thug.tres" id="11"]
+[ext_resource type="Resource" path="res://actors/enemies/data/runner.tres" id="12"]
+[ext_resource type="Resource" path="res://actors/enemies/data/archer.tres" id="13"]
+[ext_resource type="Resource" path="res://actors/enemies/data/ronin.tres" id="14"]
+[ext_resource type="Resource" path="res://actors/enemies/data/golem.tres" id="15"]
+[ext_resource type="Resource" path="res://actors/enemies/data/spider.tres" id="16"]
+[ext_resource type="Resource" path="res://actors/enemies/data/storm.tres" id="17"]
+[ext_resource type="Resource" path="res://actors/enemies/data/slime.tres" id="18"]
+[ext_resource type="Resource" path="res://actors/enemies/data/executioner.tres" id="19"]
+[ext_resource type="Resource" path="res://actors/enemies/data/eye.tres" id="20"]
+[ext_resource type="Script" path="res://actors/enemies/boss/boss_data.gd" id="21"]
+[ext_resource type="Resource" path="res://actors/enemies/boss/data/queen/queen.tres" id="22"]
+[ext_resource type="Resource" path="res://actors/enemies/boss/data/shogun/shogun.tres" id="23"]
+[ext_resource type="Resource" path="res://actors/enemies/boss/data/count/count.tres" id="24"]
+
+[resource]
+script = ExtResource("7")
+id = &"snow"
+title = "Деревня Белой Луны"
+description = "Снег, пагоды и бамбук в горной долине. Ярусы крыш ведут на самый верх."
+color = Color(0.5, 0.8, 1.0, 1)
+music = &"snow"
+map_seed = 11
+layout = Array[String](["BBVTVBB", "BPVMVPB", "VVMVMVV", "BMV*VMB", "VVMVMVV", "BPVMVPB", "BBVVVBB"])
+blocks = Dictionary[String, Script]({"*": ExtResource("1"), "V": ExtResource("2"), "P": ExtResource("3"), "T": ExtResource("4"), "B": ExtResource("5"), "M": ExtResource("6")})
+border = ExtResource("8")
+street_style = 4
+street_color = Color(0.6, 0.67, 0.78, 1)
+has_traffic = false
+environment = ExtResource("9")
+light_color = Color(0.66, 0.78, 1.0, 1)
+light_energy = 0.9
+weather = 1
+roster = Array[ExtResource("10")]([ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20")])
+bosses = Array[ExtResource("21")]([ExtResource("22"), ExtResource("23"), ExtResource("24")])

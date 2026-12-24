@@ -18,8 +18,8 @@ var _body: MeshInstance3D
 
 
 func place(parent: Node, at: Vector3) -> void:
-	position = Vector3(at.x, 0.08, at.z)
 	parent.add_child(self)
+	global_position = Surface.below(get_world_3d(), at) + Vector3.UP * 0.08
 
 
 func _ready() -> void:

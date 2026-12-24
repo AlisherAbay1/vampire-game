@@ -12,8 +12,9 @@ extends CanvasLayer
 @onready var _controls: Label = $Controls
 @onready var _flash: ColorRect = $Flash
 @onready var _hits: HitIndicator = $Hits
-@onready var _overlay: ColorRect = $Overlay
-@onready var _overlay_text: Label = $Overlay/Text
+@onready var _thirst: ThirstBar = $Thirst
+@onready var _stats: StatsPanel = $Stats
+@onready var _bat: Label = $Bat
 
 
 func _ready() -> void:
@@ -21,7 +22,10 @@ func _ready() -> void:
 	_abilities.bind(player.abilities)
 	player.abilities.gained.connect(_on_ability_gained)
 	player.damaged.connect(_on_damaged)
-	player.died.connect(_on_died)
+	_thirst.bind(player.thirst)
+	_stats.bind(player.stats)
+	player.stats.leveled.connect(_on_stat_leveled)
+	player.thirst.mood_changed.connect(_on_mood_changed)
 	session.score_changed.connect(_refresh_score)
 	EventBus.boss_appeared.connect(_announce_boss.bind("На охоту выходит %s"))
 	EventBus.boss_stage_changed.connect(_announce_boss.bind("%s!"))
@@ -34,17 +38,13 @@ func _process(_delta: float) -> void:
 	_hint.visible = target != null
 	if target:
 		_hint.text = "E: поглотить босса" if target is Boss else "E: поглотить"
-
-
-func show_pause(paused: bool) -> void:
-	_overlay.visible = paused
-	_overlay_text.text = "Пауза\n\nЩёлкни мышью, чтобы продолжить"
+	_bat.text = _bat_state()
 
 
 func _refresh_score() -> void:
 	_score.text = (
-		"Побеждено: %d    Поглощено: %d    До босса: %d"
-		% [session.kills, session.absorbed, session.kills_to_boss()]
+		"Кровь: %d    Побеждено: %d    Поглощено: %d    До босса: %d"
+		% [session.blood, session.kills, session.absorbed, session.kills_to_boss()]
 	)
 
 
@@ -65,9 +65,20 @@ func _on_damaged(angle: float) -> void:
 	create_tween().tween_property(_flash, "color:a", 0.0, 0.4)
 
 
-func _on_died() -> void:
-	_overlay_text.text = (
-		"Вампир повержен\n\nПобеждено: %d    Поглощено: %d\n\nR: начать заново"
-		% [session.kills, session.absorbed]
+func _on_stat_leveled(kind: PlayerStats.Kind, level: int) -> void:
+	EventBus.notice.emit(
+		"%s: уровень %d" % [PlayerStats.TITLES[kind], level], PlayerStats.COLORS[kind]
 	)
-	_overlay.show()
+
+
+func _on_mood_changed(mood: BloodThirst.Mood) -> void:
+	if mood == BloodThirst.Mood.FRENZY:
+		EventBus.notice.emit("Ярость! Напейся крови", BloodThirst.COLORS[mood])
+
+
+func _bat_state() -> String:
+	if player.motor.is_bat():
+		return "F: снова стать собой"
+	if player.motor.bat_cooldown_left > 0.0:
+		return "Летучая мышь через %d с" % ceili(player.motor.bat_cooldown_left)
+	return "F: летучая мышь"

@@ -13,13 +13,14 @@ func _init(ability: AbilityData, start_level := 1) -> void:
 	level = mini(start_level, AbilityData.MAX_LEVEL)
 
 
-func tick(delta: float) -> void:
+## recharge: во сколько раз быстрее идёт перезарядка.
+func tick(delta: float, recharge := 1.0) -> void:
 	if active_left > 0.0:
 		active_left = maxf(active_left - delta, 0.0)
 		if active_left <= 0.0:
 			cooldown_left = data.cooldown
 		return
-	cooldown_left = maxf(cooldown_left - delta, 0.0)
+	cooldown_left = maxf(cooldown_left - delta * recharge, 0.0)
 
 
 func is_ready() -> bool:

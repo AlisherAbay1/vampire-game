@@ -18,6 +18,11 @@ func fits(distance: float) -> bool:
 	return distance >= min_distance and distance <= max_distance
 
 
+## Достаёт ли того, кто забрался на крышу.
+func reaches_roofs() -> bool:
+	return false
+
+
 ## Начало замаха: здесь можно предупредить игрока.
 func prepare(_enemy: Enemy) -> void:
 	pass

@@ -16,6 +16,17 @@ static func glow_material(color: Color, energy := 2.5) -> StandardMaterial3D:
 	return mat
 
 
+## Камень с раскалённым отливом.
+static func rock_material(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.16, 0.14, 0.15).lerp(color, 0.12)
+	mat.roughness = 0.95
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = 0.25
+	return mat
+
+
 ## Шар энергии с яркой кромкой. core задаёт плотность середины.
 static func energy_material(color: Color, energy := 3.0, core := 0.3) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()

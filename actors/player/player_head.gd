@@ -9,20 +9,32 @@ const DASH_FOV := 100.0
 
 @export var sensitivity := 0.0025
 
+## Крен при беге по стене и в полёте.
+var lean := 0.0
+
 var _shake := 0.0
+var _dip := 0.0
 
 @onready var arms: FirstPersonArms = $Arms
 @onready var _body: Node3D = get_parent()
 
 
 func look(relative: Vector2) -> void:
-	_body.rotation.y -= relative.x * sensitivity
-	rotation.x = clampf(rotation.x - relative.y * sensitivity, -1.5, 1.5)
+	var turn: float = sensitivity * Profile.settings.sensitivity
+	_body.rotation.y -= relative.x * turn
+	rotation.x = clampf(rotation.x - relative.y * turn, -1.5, 1.5)
 	arms.look(relative)
 
 
 func shake(amount: float) -> void:
 	_shake = minf(_shake + amount, 1.0)
+
+
+## Приседание при приземлении: чем выше упал, тем глубже.
+func dip(fall_speed: float) -> void:
+	_dip = clampf(fall_speed * 0.018, 0.0, 0.5)
+	if fall_speed > 14.0:
+		shake(0.35)
 
 
 func update(speed: float, dashing: bool, fallen: bool, delta: float) -> void:
@@ -32,8 +44,9 @@ func update(speed: float, dashing: bool, fallen: bool, delta: float) -> void:
 	var wanted := DASH_FOV if dashing else BASE_FOV + clampf((speed - 6.0) * 1.5, 0.0, 6.0)
 	fov = lerpf(fov, wanted, minf(delta * 12.0, 1.0))
 	# Поверженный вампир падает на землю.
-	position.y = move_toward(position.y, FALLEN if fallen else EYES, delta * 2.5)
-	rotation.z = move_toward(rotation.z, 0.7 if fallen else 0.0, delta * 1.5)
+	_dip = move_toward(_dip, 0.0, delta * 1.6)
+	position.y = move_toward(position.y, FALLEN if fallen else EYES - _dip, delta * 4.0)
+	rotation.z = lerp_angle(rotation.z, 0.7 if fallen else lean, minf(delta * 7.0, 1.0))
 
 
 func eyes() -> Vector3:

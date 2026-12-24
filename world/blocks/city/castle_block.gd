@@ -9,7 +9,7 @@ func build(kit: CityKit, center: Vector3) -> void:
 	var tiles := kit.flat("tiles1", Color(0.13, 0.07, 0.09), 0.85)
 	kit.box(center + Vector3(0, 15, -2), Vector3(12, 30, 11), wall)
 	_battlements(kit, center + Vector3(0, 30.4, -2), Vector2(12.6, 11.6), stone)
-	kit.box(center + Vector3(0, 36, -2), Vector3(6, 13, 6), wall, false)
+	kit.box(center + Vector3(0, 36, -2), Vector3(6, 13, 6), wall)
 	kit.pyramid(center + Vector3(0, 50, -2), 5.0, 16, tiles)
 	for x: float in [-1.0, 1.0]:
 		_round_tower(kit, center + Vector3(8 * x, 0, 6), 2.6, 24.0, stone, tiles)
@@ -40,7 +40,7 @@ func _round_tower(
 	kit: CityKit, at: Vector3, radius: float, height: float, stone: String, tiles: String
 ) -> void:
 	kit.cylinder(at + Vector3.UP * height * 0.5, radius, height, stone)
-	kit.cylinder(at + Vector3.UP * height, radius * 1.2, 1.6, stone, false)
+	kit.cylinder(at + Vector3.UP * height, radius * 1.2, 1.6, stone)
 	kit.cone(at + Vector3.UP * (height + 5.5), radius * 1.35, 10.0, tiles)
 	var window := kit.glow("castle_window", Color(1.0, 0.3, 0.12), 2.5)
 	for i in 9:

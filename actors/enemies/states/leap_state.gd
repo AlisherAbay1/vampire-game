@@ -13,7 +13,13 @@ func enter(params: Dictionary) -> void:
 	_attack = params.attack
 	_time_left = _attack.flight_time
 	_velocity = enemy.to_target() / _attack.flight_time
-	enemy.velocity.y = Enemy.GRAVITY * _attack.flight_time * 0.5
+	var rise := enemy.target.global_position.y - enemy.global_position.y
+	# Запас высоты, чтобы перемахнуть через край крыши.
+	rise += 1.0 if rise > 1.0 else 0.0
+	enemy.velocity.y = (
+		rise / _attack.flight_time + EnemyMover.GRAVITY * _attack.flight_time * 0.5
+	)
+	enemy.mover.airborne = false
 	var warning := Hazard.new()
 	warning.radius = _attack.landing_radius
 	warning.delay = _attack.flight_time
@@ -21,12 +27,16 @@ func enter(params: Dictionary) -> void:
 	warning.place(enemy.get_parent(), enemy.target.global_position)
 
 
+func exit() -> void:
+	enemy.mover.airborne = enemy.data.travel == EnemyData.Travel.AIR
+
+
 func physics_update(delta: float) -> void:
-	enemy.move_velocity = _velocity
+	enemy.mover.wanted = _velocity
 	_time_left -= delta
 	if _time_left > 0.0:
 		return
 	Fx.shockwave(enemy.get_parent(), enemy.global_position, WARNING, _attack.landing_radius)
-	if enemy.to_target().length() <= _attack.landing_radius + 0.4:
+	if enemy.target_distance() <= _attack.landing_radius + 0.4:
 		enemy.target.take_hit(_attack.hit(enemy))
 	machine.transition(&"Chase")

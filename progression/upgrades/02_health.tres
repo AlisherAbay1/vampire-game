@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/upgrade_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"health"
+title = "Древняя плоть"
+description = "+20 к запасу здоровья."
+effect = 1
+amount = 20.0
+max_level = 8
+base_cost = 40
+cost_growth = 1.55

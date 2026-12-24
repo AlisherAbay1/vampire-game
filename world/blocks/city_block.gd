@@ -17,6 +17,10 @@ func lamp_color() -> Color:
 	return Color(1.0, 0.68, 0.36)
 
 
+func lamp(kit: CityKit, at: Vector3) -> void:
+	CityProps.lamp(kit, at, lamp_color())
+
+
 func _pave(kit: CityKit, center: Vector3, material: String) -> void:
 	kit.box(center + Vector3(0, 0.02, 0), Vector3(SIZE, 0.04, SIZE), material, false)
 	var curb := kit.flat("curb", Color(0.27, 0.26, 0.3), 0.9)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://core/pause_controller.gd" id="1"]
 [ext_resource type="Script" path="res://world/city.gd" id="2"]
@@ -9,83 +9,32 @@
 [ext_resource type="PackedScene" path="res://actors/enemies/boss/boss.tscn" id="7"]
 [ext_resource type="Script" path="res://core/game_session.gd" id="8"]
 [ext_resource type="Script" path="res://world/city_navigation.gd" id="9"]
-[ext_resource type="Resource" path="res://actors/enemies/boss/data/count/count.tres" id="10"]
-[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="11"]
-[ext_resource type="Script" path="res://actors/enemies/boss/boss_data.gd" id="12"]
-[ext_resource type="Resource" path="res://actors/enemies/data/thug.tres" id="13"]
-[ext_resource type="Resource" path="res://actors/enemies/data/pyro.tres" id="14"]
-[ext_resource type="Resource" path="res://actors/enemies/data/runner.tres" id="15"]
-[ext_resource type="Resource" path="res://actors/enemies/data/brute.tres" id="16"]
-[ext_resource type="Resource" path="res://actors/enemies/data/knight.tres" id="17"]
-[ext_resource type="Resource" path="res://actors/enemies/data/storm.tres" id="18"]
-[ext_resource type="Resource" path="res://actors/enemies/data/golem.tres" id="19"]
-[ext_resource type="Resource" path="res://actors/enemies/data/beast.tres" id="20"]
-[ext_resource type="PackedScene" path="res://ui/grimoire/grimoire.tscn" id="21"]
-[ext_resource type="Resource" path="res://actors/enemies/data/archer.tres" id="e_archer"]
-[ext_resource type="Resource" path="res://actors/enemies/data/slime.tres" id="e_slime"]
-[ext_resource type="Resource" path="res://actors/enemies/data/ronin.tres" id="e_ronin"]
-[ext_resource type="Resource" path="res://actors/enemies/data/gargoyle.tres" id="e_gargoyle"]
-[ext_resource type="Resource" path="res://actors/enemies/data/necromancer.tres" id="e_necromancer"]
-[ext_resource type="Resource" path="res://actors/enemies/data/eye.tres" id="e_eye"]
-[ext_resource type="Resource" path="res://actors/enemies/data/spider.tres" id="e_spider"]
-[ext_resource type="Resource" path="res://actors/enemies/data/executioner.tres" id="e_executioner"]
-[ext_resource type="Resource" path="res://actors/enemies/boss/data/queen/queen.tres" id="b_queen"]
-[ext_resource type="Resource" path="res://actors/enemies/boss/data/shogun/shogun.tres" id="b_shogun"]
-[ext_resource type="Shader" path="res://world/night_sky.gdshader" id="sky_shader"]
-[ext_resource type="Script" path="res://world/ash.gd" id="ash"]
-
-[sub_resource type="ShaderMaterial" id="sky_material"]
-shader = ExtResource("sky_shader")
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_material")
-radiance_size = 2
-
-[sub_resource type="Environment" id="environment"]
-background_mode = 2
-sky = SubResource("sky")
-ambient_light_source = 2
-ambient_light_color = Color(0.46, 0.42, 0.66, 1)
-ambient_light_energy = 1.1
-reflected_light_source = 2
-tonemap_mode = 2
-tonemap_exposure = 1.1
-ssao_enabled = true
-ssao_intensity = 1.6
-glow_enabled = true
-glow_intensity = 0.8
-glow_bloom = 0.04
-fog_enabled = true
-fog_light_color = Color(0.2, 0.08, 0.17, 1)
-fog_density = 0.0065
-fog_sky_affect = 0.0
-fog_height = 3.0
-fog_height_density = 0.035
-adjustment_enabled = true
-adjustment_contrast = 1.06
-adjustment_saturation = 1.12
+[ext_resource type="PackedScene" path="res://ui/grimoire/grimoire.tscn" id="10"]
+[ext_resource type="Script" path="res://world/atmosphere.gd" id="11"]
+[ext_resource type="Script" path="res://world/weather.gd" id="12"]
+[ext_resource type="PackedScene" path="res://ui/menu/pause_menu.tscn" id="13"]
 
 [node name="Main" type="Node3D"]
 
-[node name="Environment" type="WorldEnvironment" parent="."]
-environment = SubResource("environment")
+[node name="Atmosphere" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("11")
+player = NodePath("../Player")
 
-[node name="Moon" type="DirectionalLight3D" parent="."]
+[node name="Environment" type="WorldEnvironment" parent="Atmosphere"]
+
+[node name="Light" type="DirectionalLight3D" parent="Atmosphere"]
 transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 40, 0)
-light_color = Color(0.78, 0.66, 0.95, 1)
-light_energy = 0.75
 shadow_enabled = true
 directional_shadow_max_distance = 80.0
+
+[node name="Weather" type="CPUParticles3D" parent="Atmosphere"]
+script = ExtResource("12")
 
 [node name="City" type="NavigationRegion3D" parent="." groups=["city"]]
 script = ExtResource("2")
 
 [node name="Navigation" type="Node" parent="City"]
 script = ExtResource("9")
-
-[node name="Ash" type="CPUParticles3D" parent="." node_paths=PackedStringArray("target")]
-script = ExtResource("ash")
-target = NodePath("../Player")
 
 [node name="Session" type="Node" parent="."]
 script = ExtResource("8")
@@ -97,8 +46,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 6)
 script = ExtResource("3")
 enemy_scene = ExtResource("6")
 boss_scene = ExtResource("7")
-roster = Array[ExtResource("11")]([ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("e_archer"), ExtResource("e_slime"), ExtResource("e_ronin"), ExtResource("e_gargoyle"), ExtResource("e_necromancer"), ExtResource("e_eye"), ExtResource("e_spider"), ExtResource("e_executioner")])
-bosses = Array[ExtResource("12")]([ExtResource("10"), ExtResource("b_queen"), ExtResource("b_shogun")])
 session = NodePath("../Session")
 city = NodePath("../City")
 player = NodePath("../Player")
@@ -110,11 +57,14 @@ session = NodePath("../Session")
 [node name="Menu" type="CanvasLayer" parent="."]
 layer = 2
 
-[node name="Grimoire" parent="Menu" instance=ExtResource("21")]
+[node name="Grimoire" parent="Menu" instance=ExtResource("10")]
 
-[node name="Pause" type="Node" parent="." node_paths=PackedStringArray("hud", "grimoire", "player")]
+[node name="PauseMenu" parent="Menu" instance=ExtResource("13")]
+
+[node name="Pause" type="Node" parent="." node_paths=PackedStringArray("menu", "grimoire", "player", "session")]
 process_mode = 3
 script = ExtResource("1")
-hud = NodePath("../Hud")
+menu = NodePath("../Menu/PauseMenu")
 grimoire = NodePath("../Menu/Grimoire")
 player = NodePath("../Player")
+session = NodePath("../Session")

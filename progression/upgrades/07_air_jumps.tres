@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/upgrade_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"air_jumps"
+title = "Прыжок тени"
+description = "Ещё один прыжок в воздухе."
+effect = 6
+amount = 1.0
+max_level = 2
+base_cost = 200
+cost_growth = 2.5

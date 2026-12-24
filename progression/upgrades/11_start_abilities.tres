@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/upgrade_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"start_abilities"
+title = "Память крови"
+description = "Забег начинается со случайной способностью."
+effect = 10
+amount = 1.0
+max_level = 3
+base_cost = 150
+cost_growth = 2.0

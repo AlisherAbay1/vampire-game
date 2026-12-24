@@ -59,7 +59,7 @@ func _pagoda(kit: CityKit, at: Vector3) -> void:
 	for i in 4:
 		var wide := 7.4 - i * 1.3
 		var tall := 3.4 - i * 0.25
-		kit.box(at + Vector3.UP * (base + tall * 0.5), Vector3(wide, tall, wide), paper, i == 0)
+		kit.box(at + Vector3.UP * (base + tall * 0.5), Vector3(wide, tall, wide), paper)
 		for turn in 4:
 			var spin := Basis.from_euler(Vector3(0, turn * PI * 0.5, 0))
 			for k in 5:

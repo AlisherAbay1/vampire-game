@@ -22,7 +22,7 @@ func _tower(kit: CityKit, at: Vector3, out: Vector3, height: float) -> void:
 	var top := Vector3(6.6, height * 0.45, 6.6)
 	var glass := kit.random_facade(CityKit.Facade.GLASS)
 	kit.box(at + Vector3.UP * base.y * 0.5, base, glass)
-	kit.box(at + Vector3.UP * (base.y + top.y * 0.5), top, glass, false)
+	kit.box(at + Vector3.UP * (base.y + top.y * 0.5), top, glass)
 	var index := rng.randi() % NEON.size()
 	var color := NEON[index]
 	var tube := kit.glow("neon%d" % index, color, 4.5)

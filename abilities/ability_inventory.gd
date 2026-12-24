@@ -11,6 +11,8 @@ var owned: Dictionary[StringName, AbilityInstance] = {}
 ## Идентификаторы в ячейках, пустая строка означает пустую ячейку.
 var loadout: Array[StringName] = []
 var selected := 0
+## Скорость перезарядки, её задаёт владелец.
+var recharge := 1.0
 
 
 func _init() -> void:
@@ -20,7 +22,7 @@ func _init() -> void:
 
 func _physics_process(delta: float) -> void:
 	for ability: AbilityInstance in owned.values():
-		ability.tick(delta)
+		ability.tick(delta, recharge)
 
 
 ## Новая способность занимает свободную ячейку, уже известная растёт в уровне.

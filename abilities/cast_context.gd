@@ -12,7 +12,7 @@ func _init(player: Player, data: AbilityData, ability_level: int, power := 1.0) 
 	caster = player
 	ability = data
 	level = ability_level
-	damage = data.damage_at(ability_level) * player.buffs.damage_scale() * power
+	damage = data.damage_at(ability_level) * _strength(player) * power
 
 
 ## Узел, в который добавляются снаряды и эффекты.
@@ -64,3 +64,7 @@ func repeat(count: int, interval: float, action: Callable) -> void:
 	for i in count:
 		tween.tween_callback(action.bind(i))
 		tween.tween_interval(interval)
+
+
+static func _strength(player: Player) -> float:
+	return player.buffs.damage_scale() * player.stats.spell_scale()
