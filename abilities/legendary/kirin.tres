@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/sky_strike_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+radius = 7.0
+delay = 0.5
+look = 2
+push = 18.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2")
+count = 14
+scatter = 13.0
+radius = 3.0
+delay = 0.7
+interval = 0.07
+look = 2
+power = 0.3
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("4")
+kind = 4
+duration = 2.5
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"kirin"
+title = "Кирин"
+description = "Зверь-молния, сотканный из самой грозы."
+school = 0
+color = Color(0.6, 0.8, 1, 1)
+damage = 380.0
+cooldown = 14.0
+deliveries = Array[ExtResource("3")]([SubResource("r1"), SubResource("r2")])
+is_fusion = true
+statuses = Array[ExtResource("4")]([SubResource("r3")])

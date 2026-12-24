@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/flurry_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+hits = 3
+interval = 0.22
+reach = 6.0
+push = 5.0
+finisher = 2.5
+
+[resource]
+script = ExtResource("1")
+id = &"three_worlds"
+title = "Три тысячи миров"
+description = "Три удара, последний сокрушает. По мотивам «Ван-Пис»."
+school = 1
+color = Color(0.3, 0.95, 0.5, 1)
+damage = 65.0
+cooldown = 6.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Разруб"
+essence = "трёх миров"

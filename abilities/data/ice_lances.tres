@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+count = 7
+spread_degrees = 50.0
+speed = 24.0
+size = 0.2
+homing = 3.0
+shape = 2
+interval = 0.06
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+kind = 5
+duration = 2
+strength = 0.4
+
+[resource]
+script = ExtResource("1")
+id = &"ice_lances"
+title = "Ледяные копья"
+description = "Залп самонаводящихся сосулек. По мотивам «Re:Zero»."
+school = 0
+color = Color(0.5, 0.85, 1, 1)
+damage = 30.0
+cooldown = 5.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Копья"
+essence = "мороза"
+statuses = Array[ExtResource("4")]([SubResource("r2")])

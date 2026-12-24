@@ -2,7 +2,7 @@ class_name NovaDelivery
 extends AbilityDelivery
 ## Волна вокруг вампира, одна или несколько подряд.
 
-enum Look { SHOCKWAVE, LINKS, SLASHES }
+enum Look { SHOCKWAVE, LINKS, SLASHES, TIME }
 
 @export var radius := 7.0
 @export var pulses := 1
@@ -24,6 +24,8 @@ func _pulse(_index: int, context: CastContext) -> void:
 	context.caster.head.shake(shake)
 	if look == Look.SLASHES:
 		Fx.slashes(context.world(), center + Vector3.UP, context.color(), radius)
+	elif look == Look.TIME:
+		Fx.burst(context.world(), center, context.color(), 26.0, 0.8)
 	else:
 		Fx.shockwave(context.world(), center, context.color(), radius)
 	for enemy in Targeting.in_radius(context.tree(), center, radius):
@@ -33,3 +35,7 @@ func _pulse(_index: int, context: CastContext) -> void:
 				context.world(), enemy.center(), center + Vector3.UP, context.color(), 0.04, 0.4
 			)
 		context.strike(enemy, damage_share, dir.normalized() * push + Vector3.UP * lift)
+
+
+func _grow(factor: float) -> void:
+	radius *= factor

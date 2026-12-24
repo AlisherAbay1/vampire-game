@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/sky_strike_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+radius = 13.0
+delay = 1.8
+look = 3
+push = 22.0
+
+[resource]
+script = ExtResource("1")
+id = &"explosion"
+title = "Взрыв"
+description = "Одно заклинание, зато какое. Долго перезаряжается. По мотивам «Коносубы»."
+school = 0
+color = Color(1, 0.35, 0.1, 1)
+damage = 620.0
+cooldown = 40.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Взрыв"
+essence = "разрушения"

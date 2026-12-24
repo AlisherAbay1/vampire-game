@@ -23,3 +23,8 @@ func cast(context: CastContext) -> void:
 		context.caster.head.shake(0.4)
 	for enemy in Targeting.in_cone(context.tree(), from, forward, reach, half_angle):
 		context.strike(enemy, 1.0, forward * push)
+
+
+func _grow(factor: float) -> void:
+	reach *= factor
+	half_angle_degrees = minf(half_angle_degrees * factor, 80.0)

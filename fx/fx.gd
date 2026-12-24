@@ -1,6 +1,10 @@
 class_name Fx
 ## Простые визуальные эффекты без внешних файлов.
 
+const ENERGY := preload("res://fx/energy.gdshader")
+
+static var _soft_texture: GradientTexture2D
+
 
 static func glow_material(color: Color, energy := 2.5) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -12,11 +16,45 @@ static func glow_material(color: Color, energy := 2.5) -> StandardMaterial3D:
 	return mat
 
 
+## Шар энергии с яркой кромкой. core задаёт плотность середины.
+static func energy_material(color: Color, energy := 3.0, core := 0.3) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = ENERGY
+	mat.set_shader_parameter(&"tint", color)
+	mat.set_shader_parameter(&"energy", energy)
+	mat.set_shader_parameter(&"core", core)
+	return mat
+
+
+## Мягкое пятно, которое всегда смотрит на камеру: для дыма, искр и следов.
+static func puff_mesh(size: float, color: Color, energy := 1.5) -> QuadMesh:
+	if _soft_texture == null:
+		var gradient := Gradient.new()
+		gradient.colors = [Color.WHITE, Color(1, 1, 1, 0)]
+		_soft_texture = GradientTexture2D.new()
+		_soft_texture.gradient = gradient
+		_soft_texture.fill = GradientTexture2D.FILL_RADIAL
+		_soft_texture.fill_from = Vector2(0.5, 0.5)
+		_soft_texture.fill_to = Vector2(0.5, 0.0)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(color.r * energy, color.g * energy, color.b * energy, color.a)
+	mat.albedo_texture = _soft_texture
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.billboard_keep_scale = true
+	mat.vertex_color_use_as_albedo = true
+	var mesh := QuadMesh.new()
+	mesh.size = Vector2.ONE * size
+	mesh.material = mat
+	return mesh
+
+
 ## Вспышка-сфера, которая раздувается до radius и гаснет.
 static func burst(parent: Node, pos: Vector3, color: Color, radius: float, time := 0.35) -> void:
 	var sphere := MeshInstance3D.new()
 	sphere.mesh = SphereMesh.new()
-	var mat := glow_material(Color(color, 0.55))
+	var mat := energy_material(color, 3.5, 0.15)
 	sphere.material_override = mat
 	sphere.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(sphere)
@@ -24,8 +62,8 @@ static func burst(parent: Node, pos: Vector3, color: Color, radius: float, time 
 	sphere.scale = Vector3.ONE * 0.2
 	var tween := sphere.create_tween().set_parallel()
 	tween.tween_property(sphere, "scale", Vector3.ONE * radius * 2.0, time).set_ease(Tween.EASE_OUT)
-	tween.tween_property(mat, "albedo_color:a", 0.0, time)
-	tween.tween_property(mat, "emission_energy_multiplier", 0.0, time)
+	var set_fade := func(value: float) -> void: mat.set_shader_parameter(&"fade", value)
+	tween.tween_method(set_fade, 1.0, 0.0, time)
 	tween.chain().tween_callback(sphere.queue_free)
 
 
@@ -50,13 +88,7 @@ static func shockwave(parent: Node, pos: Vector3, color: Color, radius: float) -
 ## Разлетающиеся капли.
 static func splash(parent: Node, pos: Vector3, color: Color, amount := 14) -> void:
 	var p := CPUParticles3D.new()
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.06
-	mesh.height = 0.12
-	mesh.radial_segments = 6
-	mesh.rings = 3
-	mesh.material = glow_material(color, 1.2)
-	p.mesh = mesh
+	p.mesh = puff_mesh(0.22, color, 1.3)
 	p.amount = amount
 	p.one_shot = true
 	p.explosiveness = 1.0

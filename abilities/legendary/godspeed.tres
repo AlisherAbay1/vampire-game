@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/dash_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/deliveries/buff_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+speed = 64.0
+time = 0.11
+width = 2.8
+count = 12
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+duration = 6.0
+speed = 1.6
+damage = 1.3
+burst_radius = 5.0
+power = 0.6
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+kind = 4
+duration = 0.8
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"godspeed"
+title = "Божественная скорость"
+description = "Двенадцать рывков быстрее звука и разгон после них."
+school = 2
+color = Color(1, 0.95, 0.6, 1)
+damage = 110.0
+cooldown = 9.0
+deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+is_fusion = true
+statuses = Array[ExtResource("5")]([SubResource("r3")])

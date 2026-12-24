@@ -180,6 +180,11 @@ func set_frozen(frozen: bool) -> void:
 	_update_overlay()
 
 
+## Превращает модель в тёмную тень с горящей кромкой.
+func make_shadow(color: Color) -> void:
+	_mesh.material_override = Fx.energy_material(color, 3.0, 0.25)
+
+
 func fall(time: float) -> Tween:
 	var tween := create_tween()
 	tween.tween_property(self, "rotation:x", 1.5, time).set_ease(Tween.EASE_IN).set_trans(
@@ -276,4 +281,6 @@ func _update_overlay() -> void:
 		_overlay.albedo_color = Color(1.0, 0.35, 0.3, _flash * 0.6)
 	elif _frozen:
 		_overlay.albedo_color = Color(0.55, 0.85, 1.0, 0.55)
-	_mesh.material_overlay = _overlay if _flash > 0.0 or _frozen else null
+	else:
+		_overlay.albedo_color = Color.TRANSPARENT
+	_mesh.material_overlay = _overlay if _overlay.albedo_color.a > 0.0 else null

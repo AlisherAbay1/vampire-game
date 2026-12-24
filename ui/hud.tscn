@@ -178,7 +178,7 @@ offset_bottom = -134
 mouse_filter = 2
 theme = ExtResource("8")
 text = "WASD: ходьба    Shift: бег    Пробел: прыжок    ЛКМ: когти или меч
-E: поглотить ослабленного врага    ПКМ или Q: сила    1-7 или колесо: выбор силы    Esc: пауза"
+E: поглотить ослабленного врага    ПКМ или Q: сила    1-7 или колесо: выбор силы    Tab: гримуар и слияние    Esc: пауза"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_font_sizes/font_size = 16

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+speed = 9.0
+size = 1.7
+blast_radius = 10.0
+push = 16.0
+lifetime = 5.0
+
+[resource]
+script = ExtResource("1")
+id = &"life_sphere"
+title = "Сфера жизни"
+description = "Огромный медленный шар из энергии всего живого. По мотивам «Жемчуга дракона»."
+school = 0
+color = Color(0.6, 0.9, 1, 1)
+damage = 340.0
+cooldown = 26.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Сфера"
+essence = "жизни"

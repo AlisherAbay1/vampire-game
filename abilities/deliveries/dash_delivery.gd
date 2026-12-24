@@ -20,3 +20,17 @@ func _dash(_index: int, context: CastContext) -> void:
 		width,
 		func(enemy: Enemy, dir: Vector3) -> void: context.strike(enemy, 1.0, dir * 5.0)
 	)
+
+
+func absorb(other: AbilityDelivery) -> bool:
+	if other is not DashDelivery:
+		return false
+	count += other.count
+	power = maxf(power, other.power)
+	speed = maxf(speed, other.speed)
+	return true
+
+
+func _grow(factor: float) -> void:
+	width *= factor
+	speed *= factor

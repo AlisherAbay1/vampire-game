@@ -44,7 +44,7 @@ func _launch(index: int, context: CastContext) -> void:
 	projectile.blast_radius = blast_radius
 	projectile.target_mask = Layers.ENEMIES
 	projectile.impact = _on_impact.bind(context)
-	projectile.launch(context.world(), from)
+	projectile.launch(context.world(), from + dir * size * 1.5)
 
 
 func _on_impact(point: Vector3, collider: Object, context: CastContext) -> void:
@@ -57,3 +57,10 @@ func _on_impact(point: Vector3, collider: Object, context: CastContext) -> void:
 
 func _hit(enemy: Enemy, point: Vector3, context: CastContext) -> void:
 	context.strike(enemy, damage_share, (enemy.center() - point).normalized() * push)
+
+
+func _grow(factor: float) -> void:
+	count = ceili(count * factor)
+	size *= factor
+	blast_radius *= factor
+	spread_degrees = maxf(spread_degrees, 10.0) * factor

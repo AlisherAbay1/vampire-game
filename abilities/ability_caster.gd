@@ -14,8 +14,8 @@ func cast_selected() -> bool:
 	if ability == null or not ability.is_ready():
 		return false
 	ability.start()
-	var context := CastContext.new(_player, ability.data, ability.level)
 	for delivery in ability.data.deliveries:
+		var context := CastContext.new(_player, ability.data, ability.level, delivery.power)
 		delivery.cast(context)
 	casted.emit(ability)
 	return true

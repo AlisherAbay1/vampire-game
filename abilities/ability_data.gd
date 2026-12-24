@@ -18,6 +18,10 @@ const DAMAGE_PER_LEVEL := 0.25
 @export var cooldown := 3.0
 ## Какая доля урона возвращается здоровьем.
 @export_range(0.0, 1.0) var life_steal := 0.0
+## Из чего складывается имя слияния: «Клык» + «чёрного пламени».
+@export var noun := ""
+@export var essence := ""
+@export var is_fusion := false
 @export var deliveries: Array[AbilityDelivery] = []
 @export var statuses: Array[StatusEffect] = []
 

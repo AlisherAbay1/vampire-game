@@ -8,11 +8,11 @@ var damage := 0.0
 var level := 1
 
 
-func _init(player: Player, data: AbilityData, ability_level: int) -> void:
+func _init(player: Player, data: AbilityData, ability_level: int, power := 1.0) -> void:
 	caster = player
 	ability = data
 	level = ability_level
-	damage = data.damage_at(ability_level) * player.buffs.damage_scale()
+	damage = data.damage_at(ability_level) * player.buffs.damage_scale() * power
 
 
 ## Узел, в который добавляются снаряды и эффекты.
@@ -50,6 +50,12 @@ func strike(enemy: Enemy, share := 1.0, push := Vector3.ZERO) -> void:
 	enemy.take_hit(Hit.new(amount, push, position()).with_statuses(ability.statuses))
 	if ability.life_steal > 0.0:
 		caster.health.heal(amount * ability.life_steal)
+
+
+## Удар по точке: задевает всех в радиусе и отталкивает от центра.
+func strike_area(point: Vector3, radius: float, share := 1.0, push := 6.0) -> void:
+	for enemy in Targeting.in_radius(tree(), point, radius):
+		strike(enemy, share, (enemy.center() - point).normalized() * push)
 
 
 ## Повторяет действие count раз с промежутком. Прекращается вместе с игроком.

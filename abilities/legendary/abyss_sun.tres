@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/sky_strike_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/deliveries/zone_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+radius = 10.0
+delay = 1.0
+look = 3
+push = 10.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+radius = 9.0
+duration = 8.0
+look = 0
+power = 0.12
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+kind = 0
+duration = 8
+strength = 0.3
+
+[resource]
+script = ExtResource("1")
+id = &"abyss_sun"
+title = "Солнце бездны"
+description = "Чёрное солнце оставляет после себя выжженную землю."
+school = 0
+color = Color(1, 0.2, 0.3, 1)
+damage = 320.0
+cooldown = 14.0
+deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+is_fusion = true
+statuses = Array[ExtResource("5")]([SubResource("r3")])

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/summon_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://actors/enemies/data/knight.tres" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+count = 3
+form = ExtResource("3")
+
+[resource]
+script = ExtResource("1")
+id = &"shadow_army"
+title = "Армия теней"
+description = "Три тёмных рыцаря сражаются за тебя. По мотивам «Поднятия уровня в одиночку»."
+school = 0
+color = Color(0.4, 0.15, 0.9, 1)
+damage = 48.0
+cooldown = 22.0
+deliveries = Array[ExtResource("4")]([SubResource("r1")])
+noun = "Легион"
+essence = "теней"

@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/deliveries/nova_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+count = 30
+spread_degrees = 300.0
+speed = 17.0
+size = 0.2
+homing = 8.0
+interval = 0.04
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+radius = 14.0
+pulses = 8
+interval = 0.4
+push = -6.0
+look = 1
+shake = 0.1
+
+[resource]
+script = ExtResource("1")
+id = &"dracula_feast"
+title = "Пир Дракулы"
+description = "Стая и кровавая буря кормят тебя одновременно."
+school = 0
+color = Color(0.9, 0.02, 0.2, 1)
+damage = 58.0
+cooldown = 13.0
+deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+life_steal = 0.25
+is_fusion = true

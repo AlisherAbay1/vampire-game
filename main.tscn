@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://core/pause_controller.gd" id="1"]
 [ext_resource type="Script" path="res://world/city.gd" id="2"]
@@ -20,6 +20,7 @@
 [ext_resource type="Resource" path="res://actors/enemies/data/storm.tres" id="18"]
 [ext_resource type="Resource" path="res://actors/enemies/data/golem.tres" id="19"]
 [ext_resource type="Resource" path="res://actors/enemies/data/beast.tres" id="20"]
+[ext_resource type="PackedScene" path="res://ui/grimoire/grimoire.tscn" id="21"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.02, 0.015, 0.06, 1)
@@ -84,8 +85,14 @@ player = NodePath("../Player")
 player = NodePath("../Player")
 session = NodePath("../Session")
 
-[node name="Pause" type="Node" parent="." node_paths=PackedStringArray("hud", "player")]
+[node name="Menu" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Grimoire" parent="Menu" instance=ExtResource("21")]
+
+[node name="Pause" type="Node" parent="." node_paths=PackedStringArray("hud", "grimoire", "player")]
 process_mode = 3
 script = ExtResource("1")
 hud = NodePath("../Hud")
+grimoire = NodePath("../Menu/Grimoire")
 player = NodePath("../Player")

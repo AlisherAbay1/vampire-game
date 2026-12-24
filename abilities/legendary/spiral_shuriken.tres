@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/deliveries/zone_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+speed = 24.0
+size = 1.0
+blast_radius = 8.0
+push = -4.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+radius = 7.0
+duration = 2.5
+tick = 0.2
+pull = 6.0
+look = 2
+power = 0.15
+
+[resource]
+script = ExtResource("1")
+id = &"spiral_shuriken"
+title = "Вихревой сюрикен"
+description = "Сфера с лезвиями разрывает цель на тысячу кусков."
+school = 0
+color = Color(0.6, 0.9, 1, 1)
+damage = 200.0
+cooldown = 8.0
+deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+is_fusion = true

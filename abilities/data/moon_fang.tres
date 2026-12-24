@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+speed = 30.0
+size = 1.4
+pierce = true
+shape = 1
+lifetime = 1.6
+
+[resource]
+script = ExtResource("1")
+id = &"moon_fang"
+title = "Лунный клык"
+description = "Полумесяц, который рассекает всех на линии. По мотивам «Блича»."
+school = 1
+color = Color(0.35, 0.55, 1, 1)
+damage = 75.0
+cooldown = 3.2
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Клык"
+essence = "луны"

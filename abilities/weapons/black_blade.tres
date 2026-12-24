@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://abilities/weapon_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/black_blade.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+trail_color = Color(0.8, 0.05, 0.15, 0.9)
+model = ExtResource("2")
+light_color = Color(0.9, 0.1, 0.2, 1)
+reach = 4.6
+half_angle_degrees = 80.0
+cooldown = 0.55
+push = 10.0

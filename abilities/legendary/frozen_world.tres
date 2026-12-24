@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/nova_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/deliveries/flurry_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+radius = 60.0
+push = 0.0
+look = 3
+power = 0.3
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+hits = 30
+interval = 0.09
+reach = 8.0
+finisher = 8.0
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+kind = 3
+duration = 6
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"frozen_world"
+title = "Мир без времени"
+description = "Время встаёт, и ты успеваешь нанести тридцать ударов."
+school = 1
+color = Color(1, 0.9, 0.5, 1)
+damage = 60.0
+cooldown = 24.0
+deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+is_fusion = true
+statuses = Array[ExtResource("5")]([SubResource("r3")])

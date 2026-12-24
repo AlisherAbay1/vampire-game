@@ -9,6 +9,7 @@ const SUITES: Array[Script] = [
 	preload("res://tests/suites/movement_suite.gd"),
 	preload("res://tests/suites/enemy_suite.gd"),
 	preload("res://tests/suites/ability_suite.gd"),
+	preload("res://tests/suites/fusion_suite.gd"),
 	preload("res://tests/suites/boss_suite.gd"),
 	preload("res://tests/suites/session_suite.gd"),
 ]

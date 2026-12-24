@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+count = 12
+spread_degrees = 120.0
+speed = 15.0
+size = 0.16
+homing = 6.0
+interval = 0.05
+
+[resource]
+script = ExtResource("1")
+id = &"bat_swarm"
+title = "Рой летучих мышей"
+description = "Стая сама находит жертв и возвращает кровь. По мотивам «Хеллсинга»."
+school = 0
+color = Color(0.65, 0.05, 0.25, 1)
+damage = 22.0
+cooldown = 7.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+life_steal = 0.2
+noun = "Рой"
+essence = "ночи"

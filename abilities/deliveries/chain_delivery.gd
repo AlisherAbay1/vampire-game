@@ -26,3 +26,9 @@ func cast(context: CastContext) -> void:
 		from = current.center()
 		context.strike(current)
 		current = Targeting.nearest(context.tree(), from, jump_reach, struck)
+
+
+func _grow(factor: float) -> void:
+	reach *= factor
+	jump_reach *= factor
+	jumps = ceili(jumps * factor)

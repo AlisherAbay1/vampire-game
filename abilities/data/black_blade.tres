@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/weapon_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://abilities/weapons/black_blade.tres" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+weapon = ExtResource("3")
+duration = 10.0
+
+[resource]
+script = ExtResource("1")
+id = &"black_blade"
+title = "Чёрный клинок"
+description = "Тяжёлый меч, который пьёт кровь. По мотивам «Чёрного клевера»."
+school = 1
+color = Color(0.6, 0.1, 0.2, 1)
+damage = 72.0
+cooldown = 12.0
+deliveries = Array[ExtResource("4")]([SubResource("r1")])
+life_steal = 0.08
+noun = "Клинок"
+essence = "тьмы"

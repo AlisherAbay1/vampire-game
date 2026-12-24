@@ -15,3 +15,18 @@ func cast(context: CastContext) -> void:
 
 func active_time() -> float:
 	return duration
+
+
+func absorb(other: AbilityDelivery) -> bool:
+	if other is not WeaponDelivery:
+		return false
+	power += other.power
+	duration = maxf(duration, other.duration)
+	weapon.reach = maxf(weapon.reach, other.weapon.reach)
+	return true
+
+
+func _grow(factor: float) -> void:
+	weapon = weapon.duplicate()
+	weapon.reach *= factor
+	duration *= factor

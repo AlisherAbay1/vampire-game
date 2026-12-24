@@ -111,11 +111,8 @@ func _build_body() -> MeshInstance3D:
 			ball.height = size * 2.0
 			body.mesh = ball
 		Shape.BLADE:
-			var crescent := TorusMesh.new()
-			crescent.inner_radius = size * 0.72
-			crescent.outer_radius = size
-			body.mesh = crescent
-			body.scale = Vector3(1.0, 0.5, 0.35)
+			body.mesh = _crescent()
+			body.rotation.z = randf_range(-0.5, 0.5)
 		Shape.NEEDLE:
 			var needle := CylinderMesh.new()
 			needle.top_radius = 0.0
@@ -124,19 +121,33 @@ func _build_body() -> MeshInstance3D:
 			needle.radial_segments = 6
 			body.mesh = needle
 			body.rotation.x = -PI * 0.5
-	body.material_override = Fx.glow_material(color, 5.0)
+	var solid := shape != Shape.ORB
+	body.material_override = (
+		Fx.glow_material(color, 3.0) if solid else Fx.energy_material(color, 4.0, 1.0)
+	)
+	if shape == Shape.BLADE:
+		body.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return body
+
+
+## Плоский полумесяц остриём вперёд.
+func _crescent() -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	surface.set_normal(Vector3.UP)
+	const STEPS := 16
+	for i in STEPS + 1:
+		var angle := lerpf(-1.35, 1.35, float(i) / STEPS)
+		var outer := Vector3(sin(angle), 0, -cos(angle)) * size
+		var thickness := size * 0.38 * cos(angle * 1.16)
+		surface.add_vertex(outer)
+		surface.add_vertex(outer + Vector3(0, 0, maxf(thickness, 0.0)))
+	return surface.commit()
 
 
 func _build_trail() -> CPUParticles3D:
 	var trail := CPUParticles3D.new()
-	var spark := SphereMesh.new()
-	spark.radius = size * 0.45
-	spark.height = size * 0.9
-	spark.radial_segments = 6
-	spark.rings = 3
-	spark.material = Fx.glow_material(color, 3.0)
-	trail.mesh = spark
+	trail.mesh = Fx.puff_mesh(minf(size, 0.6) * 1.6, Color(color, 0.7), 2.0)
 	trail.amount = 14
 	trail.lifetime = 0.35
 	trail.gravity = Vector3.UP * 1.5

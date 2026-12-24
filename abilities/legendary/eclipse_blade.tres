@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/weapon_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://abilities/weapons/eclipse.tres" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+weapon = ExtResource("3")
+duration = 15.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("5")
+kind = 0
+duration = 4
+strength = 0.3
+
+[resource]
+script = ExtResource("1")
+id = &"eclipse_blade"
+title = "Клинок затмения"
+description = "Огонь и тьма в одном лезвии на 15 секунд."
+school = 1
+color = Color(1, 0.15, 0.1, 1)
+damage = 175.0
+cooldown = 12.0
+deliveries = Array[ExtResource("4")]([SubResource("r1")])
+life_steal = 0.08
+is_fusion = true
+statuses = Array[ExtResource("5")]([SubResource("r2")])

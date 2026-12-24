@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://abilities/weapon_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/scythe.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+trail_color = Color(0.5, 1, 0.7, 0.9)
+model = ExtResource("2")
+light_color = Color(0.4, 1, 0.6, 1)
+reach = 5.6
+half_angle_degrees = 120.0
+cooldown = 0.65
+push = 4.0

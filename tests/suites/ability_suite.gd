@@ -29,6 +29,9 @@ func _works(data: AbilityData) -> void:
 	var hurt := func() -> bool: return enemy.health.current < before
 	check("%s: наносит урон" % data.title, await wait_until(hurt, 4.0))
 	var ability := player.abilities.current()
+	for delivery in data.deliveries:
+		if delivery is DashDelivery and delivery.count > 1:
+			await wait(delivery.count * (delivery.time + 0.1))
 	await wait(ability.active_left + 0.1)
 	if data.active_time() > 0.0:
 		var full := absf(ability.cooldown_left - data.cooldown) < 0.3

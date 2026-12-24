@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/zone_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+radius = 7.0
+duration = 3.5
+look = 3
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+kind = 4
+duration = 0.9
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"gravity"
+title = "Гравитационный пресс"
+description = "Прижимает врагов к земле. По мотивам «Ван-Пис»."
+school = 0
+color = Color(0.5, 0.25, 0.85, 1)
+damage = 34.0
+cooldown = 12.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Пресс"
+essence = "тяжести"
+statuses = Array[ExtResource("4")]([SubResource("r2")])

@@ -812,6 +812,20 @@ def arms():
     m.group("blade", k=0.0, res=0.0055, keep=0.4, glow=(1.0, 0.4, 0.06, 4.0))
     sword(m, "hand", V(0, 0, 0), V(0, 1, 0), 0.85, 0.052, (1.0, 0.4, 0.06, 4.0), (0.3, 0.24, 0.26))
     out.append(m)
+    for name, blade, length, width in (("black_blade", (0.7, 0.04, 0.12, 1.2), 0.95, 0.085), ("eclipse_blade", (1.0, 0.13, 0.05, 5.0), 1.1, 0.085)):
+        m = Model(name, {"hips": (None, (0, 0, 0)), "hand": ("hips", (0, 0, 0))})
+        m.group("metal", k=0.004, res=0.004, keep=0.3)
+        m.group("blade", k=0.0, res=0.0055, keep=0.4, glow=blade)
+        sword(m, "hand", V(0, 0, 0), V(0, 1, 0), length, width, blade, (0.16, 0.12, 0.15))
+        out.append(m)
+    m = Model("scythe", {"hips": (None, (0, 0, 0)), "hand": ("hips", (0, 0, 0))})
+    pole = m.group("metal", k=0.004, res=0.0055, keep=0.3)
+    pole.add(cone((0, -0.5, 0), (0, 0.95, 0), 0.016, 0.019), "hand", (0.14, 0.12, 0.13))
+    pole.add(ell((0, 0.95, 0), (0.04, 0.05, 0.04)), "hand", (0.45, 0.42, 0.4))
+    edge = m.group("blade", k=0.006, res=0.006, keep=0.4, glow=(0.45, 1.0, 0.7, 2.0))
+    for f in curve([V(0, 0.95, 0), V(-0.35, 1.12, 0), V(-0.75, 0.85, 0)], 0.055, 0.004, 14):
+        edge.add(f, "hand", (0.45, 1, 0.7))
+    out.append(m)
     return out
 
 

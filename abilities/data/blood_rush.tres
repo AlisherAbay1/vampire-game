@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/buff_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+duration = 8.0
+speed = 1.45
+damage = 1.5
+
+[resource]
+script = ExtResource("1")
+id = &"blood_rush"
+title = "Форсаж крови"
+description = "Восемь секунд ты быстрее и сильнее. По мотивам «Ван-Пис»."
+school = 2
+color = Color(1, 0.3, 0.35, 1)
+damage = 40.0
+cooldown = 12.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Форсаж"
+essence = "кипящей крови"

@@ -8,8 +8,9 @@ var cooldown_left := 0.0
 var active_left := 0.0
 
 
-func _init(ability: AbilityData) -> void:
+func _init(ability: AbilityData, start_level := 1) -> void:
 	data = ability
+	level = mini(start_level, AbilityData.MAX_LEVEL)
 
 
 func tick(delta: float) -> void:

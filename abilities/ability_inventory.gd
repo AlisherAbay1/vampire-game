@@ -31,14 +31,60 @@ func learn(data: AbilityData) -> AbilityInstance:
 	else:
 		ability = AbilityInstance.new(data)
 		owned[data.id] = ability
-		var free := loadout.find(&"")
-		if free >= 0:
-			loadout[free] = data.id
-			if in_slot(selected) == null:
-				selected = free
+		_equip(data.id)
 	gained.emit(ability)
 	changed.emit()
 	return ability
+
+
+## Кладёт способность в ячейку. Если она уже лежит в другой, они меняются местами.
+func assign(id: StringName, slot: int) -> void:
+	var previous := loadout.find(id)
+	if previous >= 0:
+		loadout[previous] = loadout[slot]
+	loadout[slot] = id
+	changed.emit()
+
+
+## Две обычные способности сливаются. Готовое слияние можно накормить обычной.
+## Два слияния друг с другом не соединяются.
+func can_fuse(first: StringName, second: StringName) -> bool:
+	if first == second or not (knows(first) and knows(second)):
+		return false
+	return not (owned[first].data.is_fusion and owned[second].data.is_fusion)
+
+
+## Что получится из этой пары.
+func preview_fusion(first: StringName, second: StringName) -> AbilityInstance:
+	if not can_fuse(first, second):
+		return null
+	var a := owned[first]
+	var b := owned[second]
+	if a.data.is_fusion or b.data.is_fusion:
+		var fed := a if a.data.is_fusion else b
+		return AbilityInstance.new(fed.data, a.level + b.level)
+	return AbilityInstance.new(AbilityFusion.combine(a.data, b.data), maxi(a.level, b.level))
+
+
+## Сливает две способности в одну. Исходные исчезают.
+func fuse(first: StringName, second: StringName) -> AbilityInstance:
+	var result := preview_fusion(first, second)
+	if result == null:
+		return null
+	var twin: AbilityInstance = owned.get(result.data.id)
+	if twin and twin != owned[first] and twin != owned[second]:
+		result.level = mini(result.level + twin.level, AbilityData.MAX_LEVEL)
+	for id: StringName in [first, second]:
+		owned.erase(id)
+		var slot := loadout.find(id)
+		if slot >= 0:
+			loadout[slot] = &""
+	owned[result.data.id] = result
+	_equip(result.data.id)
+	select_id(result.data.id)
+	gained.emit(result)
+	changed.emit()
+	return result
 
 
 func knows(id: StringName) -> bool:
@@ -74,3 +120,12 @@ func cycle(step: int) -> void:
 		if in_slot(slot):
 			select(slot)
 			return
+
+
+func _equip(id: StringName) -> void:
+	var free := loadout.find(&"")
+	if free < 0 or id in loadout:
+		return
+	loadout[free] = id
+	if in_slot(selected) == null:
+		selected = free
