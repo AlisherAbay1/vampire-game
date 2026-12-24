@@ -1,11 +1,13 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/runner.glb" id="2"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="4"]
 [ext_resource type="Resource" path="res://abilities/data/dash.tres" id="5"]
-[ext_resource type="Script" path="res://abilities/ability_data.gd" id="6"]
+[ext_resource type="Resource" path="res://abilities/data/thousand_birds.tres" id="6"]
+[ext_resource type="Resource" path="res://abilities/data/bat_swarm.tres" id="7"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -26,6 +28,6 @@ radius = 0.4
 health = 45.0
 speed = 7.8
 attacks = Array[ExtResource("4")]([SubResource("r1")])
-abilities = Array[ExtResource("6")]([ExtResource("5")])
+abilities = Array[ExtResource("8")]([ExtResource("5"), ExtResource("6"), ExtResource("7")])
 unlock_kills = 0
 spawn_weight = 2.5

@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/ronin.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/charge_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="5"]
+[ext_resource type="Resource" path="res://abilities/data/moon_fang.tres" id="6"]
+[ext_resource type="Resource" path="res://abilities/data/thunder_step.tres" id="7"]
+[ext_resource type="Resource" path="res://abilities/data/three_worlds.tres" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/petals.tres" id="9"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="10"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+max_distance = 2.6
+damage = 14.0
+windup = 0.35
+cooldown = 1.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+min_distance = 4.0
+max_distance = 12.0
+damage = 20.0
+windup = 0.7
+cooldown = 2.6
+pose = &"draw"
+
+[resource]
+script = ExtResource("1")
+id = &"ronin"
+title = "Проклятый ронин"
+model = ExtResource("2")
+color = Color(0.25, 0.95, 0.85, 1)
+height = 2.05
+radius = 0.4
+health = 110.0
+speed = 5.2
+attacks = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
+abilities = Array[ExtResource("10")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9")])
+unlock_kills = 14
+spawn_weight = 1.4

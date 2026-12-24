@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/slime.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="5"]
+[ext_resource type="Resource" path="res://abilities/data/poison_mist.tres" id="6"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="7"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("4")
+kind = 1
+duration = 3.0
+strength = 2.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+max_distance = 1.8
+damage = 6.0
+windup = 0.35
+cooldown = 1.0
+pose = &"roar"
+statuses = Array[ExtResource("4")]([SubResource("r1")])
+
+[resource]
+script = ExtResource("1")
+id = &"slime_small"
+title = "Слизнячок"
+model = ExtResource("2")
+color = Color(0.4, 1, 0.25, 1)
+height = 0.9
+radius = 0.35
+health = 28.0
+speed = 5.0
+attacks = Array[ExtResource("5")]([SubResource("r2")])
+abilities = Array[ExtResource("7")]([ExtResource("6")])
+unlock_kills = 0
+spawn_weight = 0.0
+gait = 3
+model_scale = 0.55

@@ -6,7 +6,7 @@ var duration := 1.5
 var width := 0.8
 var tick := 0.2
 var color := Color.WHITE
-## source() -> [начало, конец]
+## source() -> [начало, конец]. Пустой ответ гасит луч раньше срока.
 var source: Callable
 ## on_tick(from: Vector3, to: Vector3)
 var on_tick: Callable
@@ -28,6 +28,9 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	var ends: PackedVector3Array = source.call()
+	if ends.is_empty():
+		queue_free()
+		return
 	var from := ends[0]
 	var to := _stop_at_wall(from, ends[1])
 	_stretch(from, to)

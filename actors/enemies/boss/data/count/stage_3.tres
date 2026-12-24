@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/boss3.glb" id="2"]
@@ -10,7 +10,8 @@
 [ext_resource type="Script" path="res://actors/enemies/attacks/leap_attack.gd" id="8"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="9"]
 [ext_resource type="Resource" path="res://abilities/data/blood.tres" id="10"]
-[ext_resource type="Script" path="res://abilities/ability_data.gd" id="11"]
+[ext_resource type="Resource" path="res://abilities/data/bat_swarm.tres" id="11"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="12"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -76,6 +77,6 @@ radius = 1.2
 health = 2400.0
 speed = 5.0
 attacks = Array[ExtResource("9")]([SubResource("r1"), SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r5")])
-abilities = Array[ExtResource("11")]([ExtResource("10")])
+abilities = Array[ExtResource("12")]([ExtResource("10"), ExtResource("11")])
 unlock_kills = 0
 spawn_weight = 1.0

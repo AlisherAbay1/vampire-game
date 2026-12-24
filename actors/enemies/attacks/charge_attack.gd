@@ -1,0 +1,18 @@
+class_name ChargeAttack
+extends EnemyAttack
+## Молниеносный бросок насквозь. Направление выбирается в конце замаха.
+
+@export var speed := 26.0
+## На сколько метров бросок уходит за спину игрока.
+@export var overshoot := 4.0
+@export var width := 1.4
+
+
+func prepare(enemy: Enemy) -> void:
+	var from := enemy.global_position + Vector3.UP * 0.2
+	var to := from + enemy.to_target().normalized() * (enemy.to_target().length() + overshoot)
+	Fx.streak(enemy.get_parent(), from, to, enemy.data.color, width * 0.5, windup)
+
+
+func strike(enemy: Enemy) -> void:
+	enemy.states.transition(&"Charge", {"attack": self})

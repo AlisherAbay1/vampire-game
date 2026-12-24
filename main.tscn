@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://core/pause_controller.gd" id="1"]
 [ext_resource type="Script" path="res://world/city.gd" id="2"]
@@ -21,6 +21,16 @@
 [ext_resource type="Resource" path="res://actors/enemies/data/golem.tres" id="19"]
 [ext_resource type="Resource" path="res://actors/enemies/data/beast.tres" id="20"]
 [ext_resource type="PackedScene" path="res://ui/grimoire/grimoire.tscn" id="21"]
+[ext_resource type="Resource" path="res://actors/enemies/data/archer.tres" id="e_archer"]
+[ext_resource type="Resource" path="res://actors/enemies/data/slime.tres" id="e_slime"]
+[ext_resource type="Resource" path="res://actors/enemies/data/ronin.tres" id="e_ronin"]
+[ext_resource type="Resource" path="res://actors/enemies/data/gargoyle.tres" id="e_gargoyle"]
+[ext_resource type="Resource" path="res://actors/enemies/data/necromancer.tres" id="e_necromancer"]
+[ext_resource type="Resource" path="res://actors/enemies/data/eye.tres" id="e_eye"]
+[ext_resource type="Resource" path="res://actors/enemies/data/spider.tres" id="e_spider"]
+[ext_resource type="Resource" path="res://actors/enemies/data/executioner.tres" id="e_executioner"]
+[ext_resource type="Resource" path="res://actors/enemies/boss/data/queen/queen.tres" id="b_queen"]
+[ext_resource type="Resource" path="res://actors/enemies/boss/data/shogun/shogun.tres" id="b_shogun"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.02, 0.015, 0.06, 1)
@@ -75,8 +85,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 6)
 script = ExtResource("3")
 enemy_scene = ExtResource("6")
 boss_scene = ExtResource("7")
-roster = Array[ExtResource("11")]([ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20")])
-bosses = Array[ExtResource("12")]([ExtResource("10")])
+roster = Array[ExtResource("11")]([ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("e_archer"), ExtResource("e_slime"), ExtResource("e_ronin"), ExtResource("e_gargoyle"), ExtResource("e_necromancer"), ExtResource("e_eye"), ExtResource("e_spider"), ExtResource("e_executioner")])
+bosses = Array[ExtResource("12")]([ExtResource("10"), ExtResource("b_queen"), ExtResource("b_shogun")])
 session = NodePath("../Session")
 city = NodePath("../City")
 player = NodePath("../Player")

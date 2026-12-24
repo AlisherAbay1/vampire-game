@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy.gd" id="1"]
 [ext_resource type="Script" path="res://actors/enemies/monster_model.gd" id="2"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://actors/enemies/states/chase_state.gd" id="6"]
 [ext_resource type="Script" path="res://actors/enemies/states/windup_state.gd" id="7"]
 [ext_resource type="Script" path="res://actors/enemies/states/leap_state.gd" id="8"]
+[ext_resource type="Script" path="res://actors/enemies/states/charge_state.gd" id="charge"]
 [ext_resource type="Script" path="res://actors/enemies/states/weakened_state.gd" id="9"]
 [ext_resource type="Script" path="res://actors/enemies/states/absorbed_state.gd" id="10"]
 [ext_resource type="Script" path="res://actors/enemies/states/dead_state.gd" id="11"]
@@ -51,6 +52,9 @@ script = ExtResource("7")
 
 [node name="Leap" type="Node" parent="States"]
 script = ExtResource("8")
+
+[node name="Charge" type="Node" parent="States"]
+script = ExtResource("charge")
 
 [node name="Weakened" type="Node" parent="States"]
 script = ExtResource("9")

@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/shogun2.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/leap_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/area_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="6"]
+[ext_resource type="Resource" path="res://abilities/data/blade_shrine.tres" id="7"]
+[ext_resource type="Resource" path="res://abilities/data/three_worlds.tres" id="8"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="9"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+max_distance = 5.6
+damage = 32.0
+windup = 0.7
+cooldown = 1.1
+weight = 3.0
+shockwave = true
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+min_distance = 6.0
+max_distance = 26.0
+damage = 34.0
+windup = 0.6
+cooldown = 1.2
+pose = &"slam"
+landing_radius = 6.5
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+max_distance = 26.0
+damage = 22.0
+windup = 0.7
+cooldown = 1.2
+pose = &"slam"
+count = 7
+scatter = 7.0
+radius = 2.4
+delay = 0.7
+warn_early = false
+
+[resource]
+script = ExtResource("1")
+id = &"stage_2"
+title = "Óни"
+model = ExtResource("2")
+color = Color(0.65, 0.25, 1, 1)
+height = 5.6
+radius = 1.15
+health = 2100.0
+speed = 5.0
+attacks = Array[ExtResource("6")]([SubResource("r1"), SubResource("r2"), SubResource("r3")])
+abilities = Array[ExtResource("9")]([ExtResource("7"), ExtResource("8")])
+unlock_kills = 0
+spawn_weight = 1.0

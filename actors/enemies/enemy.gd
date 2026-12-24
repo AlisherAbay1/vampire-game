@@ -179,6 +179,15 @@ func take_hit(hit: Hit) -> void:
 	_lose_health(hit.amount)
 
 
+func _split() -> void:
+	if data.split_into == null:
+		return
+	var spawner: EnemySpawner = get_tree().get_first_node_in_group(&"spawner")
+	for i in data.split_count:
+		var side := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / data.split_count)
+		spawner.spawn.call_deferred(data.split_into, global_position + side * data.radius)
+
+
 func is_vulnerable() -> bool:
 	return is_alive()
 
@@ -189,6 +198,7 @@ func _lose_health(amount: float) -> void:
 		health.damage(amount)
 		if health.current <= 0.0:
 			_defeat(false)
+			_split()
 			states.transition(&"Dead")
 	elif health.current - amount <= health.maximum * _weak_share():
 		# Первый раз враг не умирает, а слабеет: всегда есть шанс поглотить.

@@ -3,7 +3,7 @@ extends Resource
 ## Описание типа врага. Поведение складывается из списка атак.
 
 ## Как существо передвигается, от этого зависит анимация.
-enum Gait { WALK, HOVER }
+enum Gait { WALK, HOVER, CRAWL, HOP }
 
 ## С этого радиуса тварь считается крупной и ходит только по широким проходам.
 const BIG_RADIUS := 0.6
@@ -11,6 +11,8 @@ const BIG_RADIUS := 0.6
 @export var id: StringName
 @export var title := ""
 @export var model: PackedScene
+## Одна модель может служить существам разного размера.
+@export var model_scale := 1.0
 @export var gait := Gait.WALK
 @export var color := Color(0.9, 0.08, 0.12)
 
@@ -22,6 +24,11 @@ const BIG_RADIUS := 0.6
 
 @export_group("Бой")
 @export var attacks: Array[EnemyAttack] = []
+
+@export_group("Гибель")
+## На кого распадается, если его убить, а не поглотить.
+@export var split_into: EnemyData
+@export var split_count := 2
 
 @export_group("Награда")
 ## Способности, одну из которых получает поглотивший.

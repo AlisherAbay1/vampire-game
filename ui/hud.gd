@@ -23,7 +23,7 @@ func _ready() -> void:
 	player.damaged.connect(_on_damaged)
 	player.died.connect(_on_died)
 	session.score_changed.connect(_refresh_score)
-	EventBus.boss_appeared.connect(_announce_boss.bind("%s вышел на охоту"))
+	EventBus.boss_appeared.connect(_announce_boss.bind("На охоту выходит %s"))
 	EventBus.boss_stage_changed.connect(_announce_boss.bind("%s!"))
 	_refresh_score()
 	create_tween().tween_property(_controls, "modulate:a", 0.0, 2.0).set_delay(14.0)

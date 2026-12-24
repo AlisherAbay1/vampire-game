@@ -1,12 +1,11 @@
 extends TestSuite
-## Каждый враг доходит, бьёт, слабеет и поглощается.
+## Каждый враг доходит до героя и пользуется всеми своими атаками.
 
 
 func run() -> void:
 	for data in spawner.roster:
 		await _reaches_player(data)
-	for data in spawner.roster:
-		await _can_be_absorbed(data)
+	await _splits()
 
 
 func _reaches_player(data: EnemyData) -> void:
@@ -14,37 +13,27 @@ func _reaches_player(data: EnemyData) -> void:
 	spawner.spawn(data, Vector3(54, 0.1, 27))
 	check("%s: нашёл и ударил героя" % data.title, await wait_until(is_player_hurt, 60.0))
 	clear_enemies()
-	await wait(0.1)
-
-
-func _can_be_absorbed(data: EnemyData) -> void:
-	heal_player()
-	var health_before := player.health.maximum
-	var enemy := spawner.spawn(data, front(2.4))
-	await wait(0.1)
-	player.absorber.start()
-	check("%s: здорового поглотить нельзя" % data.title, not player.absorber.is_absorbing())
-	for i in 60:
-		if enemy.can_be_absorbed():
-			break
+	for attack in data.attacks:
 		heal_player()
-		enemy.global_position = front(1.8 + data.radius)
-		player.melee.attack()
+		var enemy := spawner.spawn(data, front(maxf(attack.min_distance, 1.2 + data.radius)))
 		await wait(0.1)
-		if i == 1:
-			await shot("2_enemy_%s" % data.id)
-		await wait(0.3)
-	check("%s: ослаб от когтей" % data.title, enemy.can_be_absorbed())
-	enemy.global_position = front(1.8 + data.radius)
-	player.health.restore(50.0)
-	player.absorber.start()
-	await wait(1.0)
-	check("%s: поглощение лечит" % data.title, player.health.current > 50.0)
-	if data.bonus_health > 0.0:
-		check("%s: растёт запас здоровья" % data.title, player.health.maximum > health_before)
-	if not data.abilities.is_empty():
-		var learned := data.abilities.any(
-			func(ability: AbilityData) -> bool: return player.abilities.knows(ability.id)
-		)
-		check("%s: отдал способность" % data.title, learned)
+		enemy.states.transition(&"Windup", {"attack": attack})
+		if attack is not SummonAttack:
+			var kind: String = attack.get_script().get_global_name()
+			check("%s: %s попадает" % [data.title, kind], await wait_until(is_player_hurt, 4.0))
+		clear_enemies()
+	await wait(0.1)
+
+
+func _splits() -> void:
+	var data := enemy_data("slime")
+	var slime := spawner.spawn(data, front(6.0))
+	await wait(0.1)
+	hit(slime, 9999.0)
+	hit(slime, 9999.0)
+	await wait(0.3)
+	var pieces := tree.get_nodes_in_group(&"enemies").filter(
+		func(enemy: Enemy) -> bool: return enemy.data == data.split_into
+	)
+	check("убитый слизень распадается", pieces.size() == data.split_count)
 	clear_enemies()

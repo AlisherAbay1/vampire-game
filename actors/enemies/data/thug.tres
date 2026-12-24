@@ -1,9 +1,12 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/thug.glb" id="2"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="4"]
+[ext_resource type="Resource" path="res://abilities/data/palm_burst.tres" id="5"]
+[ext_resource type="Resource" path="res://abilities/data/spiral_sphere.tres" id="6"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="7"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -21,5 +24,6 @@ radius = 0.4
 health = 50.0
 speed = 4.2
 attacks = Array[ExtResource("4")]([SubResource("r1")])
+abilities = Array[ExtResource("7")]([ExtResource("5"), ExtResource("6")])
 unlock_kills = 0
 spawn_weight = 5.0

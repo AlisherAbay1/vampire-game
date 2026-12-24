@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/archer.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="4"]
+[ext_resource type="Resource" path="res://abilities/data/blade_rain.tres" id="5"]
+[ext_resource type="Resource" path="res://abilities/data/ice_lances.tres" id="6"]
+[ext_resource type="Resource" path="res://abilities/data/moon_fang.tres" id="7"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+max_distance = 20.0
+damage = 11.0
+windup = 0.8
+cooldown = 1.9
+pose = &"shoot"
+speed = 26.0
+size = 0.2
+shape = 2
+
+[resource]
+script = ExtResource("1")
+id = &"archer"
+title = "Скелет-лучник"
+model = ExtResource("2")
+color = Color(0.3, 1, 0.45, 1)
+height = 1.9
+radius = 0.4
+health = 45.0
+speed = 4.0
+attacks = Array[ExtResource("4")]([SubResource("r1")])
+abilities = Array[ExtResource("8")]([ExtResource("5"), ExtResource("6"), ExtResource("7")])
+unlock_kills = 4
+spawn_weight = 1.8

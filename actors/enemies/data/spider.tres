@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/spider.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="6"]
+[ext_resource type="Resource" path="res://abilities/data/attraction.tres" id="7"]
+[ext_resource type="Resource" path="res://abilities/data/petals.tres" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/poison_mist.tres" id="9"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="10"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("4")
+kind = 1
+duration = 4.0
+strength = 3.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+max_distance = 3.4
+damage = 20.0
+windup = 0.4
+cooldown = 1.2
+pose = &"claws"
+statuses = Array[ExtResource("4")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("4")
+kind = 5
+duration = 2.5
+strength = 0.5
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("5")
+min_distance = 4.0
+max_distance = 15.0
+damage = 9.0
+windup = 0.6
+cooldown = 2.2
+pose = &"cast"
+count = 5
+spread_degrees = 40.0
+speed = 16.0
+shape = 2
+statuses = Array[ExtResource("4")]([SubResource("r3")])
+
+[resource]
+script = ExtResource("1")
+id = &"spider"
+title = "Паучиха"
+model = ExtResource("2")
+color = Color(0.75, 0.25, 1, 1)
+height = 2.3
+radius = 1.0
+health = 320.0
+speed = 5.6
+attacks = Array[ExtResource("6")]([SubResource("r2"), SubResource("r4")])
+abilities = Array[ExtResource("10")]([ExtResource("7"), ExtResource("8"), ExtResource("9")])
+unlock_kills = 40
+spawn_weight = 1.0
+gait = 2

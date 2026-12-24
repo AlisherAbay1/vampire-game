@@ -137,7 +137,7 @@ def smin(a, b, k):
 MATERIALS = {
     "skin": (0.0, 0.55, None, 0), "cloth": (0.0, 0.9, None, 0), "leather": (0.0, 0.6, None, 0),
     "metal": (0.75, 0.38, None, 0), "bone": (0.0, 0.45, None, 0), "stone": (0.0, 0.85, None, 0),
-    "ice": (0.1, 0.12, None, 0),
+    "ice": (0.1, 0.12, None, 0), "jelly": (0.0, 0.08, None, 0),
 }
 
 

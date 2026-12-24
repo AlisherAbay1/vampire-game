@@ -1,0 +1,44 @@
+class_name BeamAttack
+extends EnemyAttack
+## Луч, который медленно догоняет игрока: от него можно убежать.
+
+@export var duration := 1.6
+@export var width := 0.4
+@export var reach := 30.0
+@export var tick := 0.25
+## Скорость, с которой точка прицела ползёт за игроком.
+@export var tracking := 4.5
+
+
+func prepare(enemy: Enemy) -> void:
+	Fx.burst(enemy.get_parent(), _muzzle(enemy), enemy.data.color, 1.0, windup)
+
+
+func strike(enemy: Enemy) -> void:
+	var aim := _aim_at(enemy)
+	var beam := Beam.new()
+	beam.duration = duration
+	beam.width = width
+	beam.tick = tick
+	beam.color = enemy.data.color
+	beam.source = func() -> PackedVector3Array:
+		if not enemy.is_alive() or enemy.can_be_absorbed():
+			return []
+		aim = aim.move_toward(_aim_at(enemy), tracking * enemy.get_physics_process_delta_time())
+		var from := _muzzle(enemy)
+		return [from, from + (aim - from).normalized() * reach]
+	beam.on_tick = func(from: Vector3, to: Vector3) -> void:
+		var chest := enemy.target.global_position + Vector3.UP * 1.1
+		if Geometry3D.get_closest_point_to_segment(chest, from, to).distance_to(chest) < width + 0.5:
+			enemy.target.take_hit(hit(enemy))
+	# Луч живёт на самом враге и исчезает вместе с ним.
+	enemy.add_child(beam)
+
+
+func _muzzle(enemy: Enemy) -> Vector3:
+	var forward := -enemy.model.global_basis.z
+	return enemy.global_position + Vector3.UP * enemy.data.height * 0.6 + forward * enemy.data.radius
+
+
+func _aim_at(enemy: Enemy) -> Vector3:
+	return enemy.target.global_position + Vector3.UP * 1.0

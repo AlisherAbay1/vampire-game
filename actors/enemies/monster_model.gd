@@ -78,6 +78,46 @@ const ATTACKS := {
 			"chest": Vector3(-0.2, 0, 0)
 		}
 	],
+	&"shoot":
+	[
+		{
+			"arm_l": Vector3(1.55, 0, -0.15),
+			"fore_l": Vector3(0.05, 0, 0),
+			"arm_r": Vector3(1.45, 0, -0.5),
+			"fore_r": Vector3(0.6, 0, 0),
+			"chest": Vector3(0, -0.5, 0),
+			"head": Vector3(0, 0.45, 0)
+		},
+		{
+			"arm_l": Vector3(1.55, 0, -0.15),
+			"fore_l": Vector3(0.05, 0, 0),
+			"arm_r": Vector3(1.3, 0, 0.9),
+			"fore_r": Vector3(1.9, 0, 0),
+			"chest": Vector3(0, -0.6, 0),
+			"head": Vector3(0, 0.55, 0)
+		}
+	],
+	&"draw":
+	[
+		{
+			"arm_r": Vector3(0.7, 0, -0.9),
+			"fore_r": Vector3(1.0, 0, 0),
+			"arm_l": Vector3(0.6, 0, 0.3),
+			"chest": Vector3(-0.35, 0.8, 0),
+			"head": Vector3(0.2, -0.6, 0),
+			"thigh_l": Vector3(0.8, 0, 0),
+			"shin_l": Vector3(-1.0, 0, 0)
+		},
+		{
+			"arm_r": Vector3(1.5, 0, 1.1),
+			"fore_r": Vector3(0.1, 0, 0),
+			"arm_l": Vector3(0.2, 0, -0.5),
+			"chest": Vector3(-0.3, -0.6, 0),
+			"head": Vector3(0.2, 0.4, 0),
+			"thigh_l": Vector3(0.8, 0, 0),
+			"shin_l": Vector3(-1.0, 0, 0)
+		}
+	],
 	&"roar":
 	[
 		{
@@ -145,6 +185,7 @@ func setup(data: EnemyData) -> void:
 	_size = data.height / HUMAN_HEIGHT
 	_gait = data.gait
 	var instance := data.model.instantiate()
+	instance.scale = Vector3.ONE * data.model_scale
 	add_child(instance)
 	_skeleton = instance.find_children("*", "Skeleton3D", true, false)[0]
 	_mesh = instance.find_children("*", "MeshInstance3D", true, false)[0]
@@ -214,15 +255,54 @@ func animate(speed: float, delta: float) -> void:
 		var weight := smoothstep(0.0, 1.0, _kneel)
 		for bone in KNEEL:
 			pose[bone] = pose.get(bone, Vector3.ZERO).lerp(KNEEL[bone], weight)
+	if _gait == EnemyData.Gait.CRAWL:
+		_add_crawl(pose)
 	for bone in pose:
 		if _bones.has(bone):
 			_skeleton.set_bone_pose_rotation(_bones[bone], Quaternion.from_euler(pose[bone]))
+	_wave_tentacles()
 	var bob := absf(cos(_walk)) * 0.05 * _move
+	var kneel_depth := 0.43
 	if _gait == EnemyData.Gait.HOVER:
 		bob = 0.25 + sin(_time * 1.8) * 0.12
+	elif _gait == EnemyData.Gait.CRAWL:
+		kneel_depth = 0.3
+	elif _gait == EnemyData.Gait.HOP:
+		bob = _hop()
+		kneel_depth = 0.0
 	_skeleton.set_bone_pose_position(
-		_bones["hips"], _hips_rest + Vector3.UP * (bob - 0.43 * _kneel) * _size
+		_bones["hips"], _hips_rest + Vector3.UP * (bob - kneel_depth * _kneel) * _size
 	)
+
+
+## Восемь паучьих ног: соседние шагают в противофазе.
+func _add_crawl(pose: Dictionary) -> void:
+	for i in 4:
+		for side: String in ["_l", "_r"]:
+			var mirror := -1.0 if side == "_l" else 1.0
+			var phase := _walk * 1.6 + (PI if (i % 2 == 0) == (side == "_l") else 0.0) + i * 0.3
+			var lift := maxf(sin(phase), 0.0) * 0.35 * _move + sin(_time * 1.5 + i) * 0.02
+			var bend := _kneel * 0.5
+			pose["leg%d%s" % [i, side]] = Vector3(0, cos(phase) * 0.3 * _move, mirror * (lift + bend))
+			pose["knee%d%s" % [i, side]] = Vector3(0, 0, mirror * (lift * 0.4 - bend * 0.6))
+
+
+func _wave_tentacles() -> void:
+	var i := 0
+	while _bones.has("tent%d" % i):
+		var sway := Vector3(sin(_time * 2.0 + i * 1.7), 0, cos(_time * 1.7 + i * 1.1))
+		for part: String in ["tent%d" % i, "tent%db" % i]:
+			_skeleton.set_bone_pose_rotation(_bones[part], Quaternion.from_euler(sway * 0.22))
+		i += 1
+
+
+## Слизень прыгает и сплющивается, приземляясь. Возвращает высоту прыжка.
+func _hop() -> float:
+	var jump := absf(sin(_walk)) * _move
+	var squash := (0.5 - absf(sin(_walk))) * 0.35 * _move + sin(_time * 3.0) * 0.04 + _kneel * 0.4
+	var hips: int = _bones["hips"]
+	_skeleton.set_bone_pose_scale(hips, Vector3(1.0 + squash * 0.5, 1.0 - squash, 1.0 + squash * 0.5))
+	return jump * 0.45
 
 
 func _base_pose() -> Dictionary:

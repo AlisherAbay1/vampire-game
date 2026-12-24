@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/gargoyle.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/leap_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="5"]
+[ext_resource type="Resource" path="res://abilities/data/meteor.tres" id="6"]
+[ext_resource type="Resource" path="res://abilities/data/repulsion.tres" id="7"]
+[ext_resource type="Resource" path="res://abilities/data/gravity.tres" id="8"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="9"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+max_distance = 3.0
+damage = 17.0
+windup = 0.45
+cooldown = 1.3
+pose = &"claws"
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+min_distance = 6.0
+max_distance = 16.0
+damage = 22.0
+windup = 0.5
+cooldown = 2.2
+pose = &"roar"
+flight_time = 1.1
+landing_radius = 4.0
+
+[resource]
+script = ExtResource("1")
+id = &"gargoyle"
+title = "Горгулья"
+model = ExtResource("2")
+color = Color(1, 0.5, 0.1, 1)
+height = 2.6
+radius = 0.7
+health = 200.0
+speed = 5.0
+attacks = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
+abilities = Array[ExtResource("9")]([ExtResource("6"), ExtResource("7"), ExtResource("8")])
+unlock_kills = 20
+spawn_weight = 1.2
+gait = 1

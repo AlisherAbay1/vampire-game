@@ -6,7 +6,7 @@ signal score_changed
 signal boss_due
 
 ## Через сколько побед выходит босс.
-@export var kills_per_boss := 40
+@export var kills_per_boss := 100
 
 ## Победы: и убитые, и поглощённые.
 var kills := 0

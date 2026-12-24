@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/shogun3.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/charge_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/summon_attack.gd" id="6"]
+[ext_resource type="Resource" path="res://actors/enemies/data/ronin.tres" id="7"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/blade_shrine.tres" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/three_worlds.tres" id="10"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="11"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+max_distance = 6.6
+damage = 30.0
+windup = 0.45
+cooldown = 0.8
+weight = 3.5
+pose = &"claws"
+shockwave = true
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+min_distance = 7.0
+max_distance = 28.0
+damage = 36.0
+windup = 0.7
+cooldown = 1.0
+pose = &"roar"
+speed = 36.0
+width = 2.4
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+max_distance = 30.0
+damage = 18.0
+windup = 0.6
+cooldown = 1.0
+pose = &"claws"
+count = 12
+ring = true
+speed = 14.0
+size = 1.1
+shape = 1
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("5")
+max_distance = 30.0
+damage = 16.0
+windup = 0.55
+cooldown = 1.0
+pose = &"claws"
+count = 6
+spread_degrees = 80.0
+speed = 22.0
+size = 0.9
+shape = 1
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("6")
+max_distance = 30.0
+windup = 0.7
+cooldown = 1.0
+weight = 0.5
+pose = &"roar"
+minion = ExtResource("7")
+count = 2
+
+[resource]
+script = ExtResource("1")
+id = &"stage_3"
+title = "Асура"
+model = ExtResource("2")
+color = Color(0.65, 0.25, 1, 1)
+height = 7.2
+radius = 1.2
+health = 2700.0
+speed = 5.4
+attacks = Array[ExtResource("8")]([SubResource("r1"), SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r5")])
+abilities = Array[ExtResource("11")]([ExtResource("9"), ExtResource("10")])
+unlock_kills = 0
+spawn_weight = 1.0

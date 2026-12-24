@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/queen2.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/beam_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/leap_attack.gd" id="7"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/life_sphere.tres" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/ice_age.tres" id="10"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="11"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("4")
+kind = 5
+duration = 2.0
+strength = 0.55
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+max_distance = 5.0
+damage = 26.0
+windup = 0.5
+cooldown = 1.1
+weight = 2.5
+pose = &"claws"
+statuses = Array[ExtResource("4")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("4")
+kind = 5
+duration = 2.0
+strength = 0.55
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("5")
+max_distance = 28.0
+damage = 12.0
+windup = 0.55
+cooldown = 1.1
+pose = &"cast"
+count = 18
+ring = true
+speed = 11.0
+shape = 2
+statuses = Array[ExtResource("4")]([SubResource("r3")])
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("6")
+max_distance = 28.0
+damage = 9.0
+windup = 0.8
+cooldown = 1.4
+pose = &"cast"
+duration = 2.0
+width = 0.6
+reach = 40.0
+tracking = 5.0
+
+[sub_resource type="Resource" id="r6"]
+script = ExtResource("7")
+min_distance = 6.0
+max_distance = 26.0
+damage = 26.0
+windup = 0.5
+cooldown = 1.2
+pose = &"roar"
+landing_radius = 5.5
+
+[resource]
+script = ExtResource("1")
+id = &"stage_2"
+title = "Вестница метели"
+model = ExtResource("2")
+color = Color(0.45, 0.85, 1, 1)
+height = 5.0
+radius = 1.0
+health = 1900.0
+speed = 5.6
+attacks = Array[ExtResource("8")]([SubResource("r2"), SubResource("r4"), SubResource("r5"), SubResource("r6")])
+abilities = Array[ExtResource("11")]([ExtResource("9"), ExtResource("10")])
+unlock_kills = 0
+spawn_weight = 1.0
+gait = 1
