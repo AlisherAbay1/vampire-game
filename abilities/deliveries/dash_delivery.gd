@@ -1,0 +1,22 @@
+class_name DashDelivery
+extends AbilityDelivery
+## Рывок с ударом по всем на пути.
+
+@export var speed := 34.0
+@export var time := 0.24
+@export var width := 1.5
+## Сколько рывков подряд.
+@export var count := 1
+
+
+func cast(context: CastContext) -> void:
+	context.repeat(count, time + 0.1, _dash.bind(context))
+
+
+func _dash(_index: int, context: CastContext) -> void:
+	context.caster.motor.dash(
+		speed,
+		time,
+		width,
+		func(enemy: Enemy, dir: Vector3) -> void: context.strike(enemy, 1.0, dir * 5.0)
+	)

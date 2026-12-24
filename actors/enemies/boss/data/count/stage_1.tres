@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/boss1.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="5"]
+[ext_resource type="Resource" path="res://abilities/data/blood.tres" id="6"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="7"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+max_distance = 4.4
+damage = 22.0
+windup = 0.6
+cooldown = 1.5
+weight = 2.5
+pose = &"claws"
+shockwave = true
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+max_distance = 26.0
+damage = 10.0
+windup = 0.6
+cooldown = 1.2
+weight = 1.0
+pose = &"cast"
+count = 3
+spread_degrees = 27.0
+speed = 15.0
+
+[resource]
+script = ExtResource("1")
+id = &"stage_1"
+title = "Кровавый граф"
+model = ExtResource("2")
+color = Color(1, 0.1, 0.22, 1)
+height = 3.8
+radius = 0.9
+health = 1200.0
+speed = 4.6
+attacks = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
+abilities = Array[ExtResource("7")]([ExtResource("6")])
+unlock_kills = 0
+spawn_weight = 1.0

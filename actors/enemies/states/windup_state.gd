@@ -1,0 +1,26 @@
+class_name WindupState
+extends EnemyState
+## Замах, затем удар. За время замаха игрок может увернуться.
+
+var _attack: EnemyAttack
+var _time_left := 0.0
+
+
+func enter(params: Dictionary) -> void:
+	_attack = params.attack
+	_time_left = _attack.windup
+	enemy.model.attack(_attack.pose, _attack.windup)
+	_attack.prepare(enemy)
+
+
+func physics_update(delta: float) -> void:
+	enemy.face(enemy.to_target(), delta * 4.0)
+	_time_left -= delta
+	if _time_left > 0.0:
+		return
+	enemy.attack_cooldown = _attack.cooldown
+	if not enemy.target.is_dead():
+		_attack.strike(enemy)
+	# Атака могла сама сменить состояние, например прыжком.
+	if machine.current == self:
+		machine.transition(&"Chase")

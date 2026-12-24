@@ -1,0 +1,66 @@
+class_name MeleeAttacker
+extends Node
+## Ближний бой: когти или временно призванное оружие.
+
+signal swung(weapon: WeaponData)
+signal weapon_changed(weapon: WeaponData)
+
+@export var claws: WeaponData
+
+var weapon: WeaponData
+var time_left := 0.0
+
+var _timer := 0.0
+var _context: CastContext
+
+@onready var _player: Player = owner
+
+
+func _ready() -> void:
+	weapon = claws
+
+
+func _physics_process(delta: float) -> void:
+	_timer = maxf(_timer - delta, 0.0)
+	if time_left > 0.0:
+		time_left -= delta
+		if time_left <= 0.0:
+			drop()
+
+
+## Урон и эффекты оружия берутся из применённой способности.
+func equip(new_weapon: WeaponData, duration: float, context: CastContext) -> void:
+	weapon = new_weapon
+	time_left = duration
+	_context = context
+	weapon_changed.emit(weapon)
+
+
+func drop() -> void:
+	time_left = 0.0
+	_context = null
+	weapon = claws
+	weapon_changed.emit(weapon)
+
+
+func attack() -> void:
+	if _timer > 0.0:
+		return
+	_timer = weapon.cooldown / _player.buffs.speed_scale()
+	swung.emit(weapon)
+	var from := _player.global_position
+	var half_angle := deg_to_rad(weapon.half_angle_degrees)
+	for enemy in Targeting.in_cone(
+		get_tree(), from, _player.look_forward(), weapon.reach, half_angle, 0.6
+	):
+		_hit(enemy, (enemy.global_position - from).normalized() * weapon.push)
+
+
+func _hit(enemy: Enemy, push: Vector3) -> void:
+	if _context:
+		_context.strike(enemy, 1.0, push)
+	else:
+		var damage := weapon.damage * _player.buffs.damage_scale()
+		enemy.take_hit(Hit.new(damage, push, _player.global_position))
+	_player.health.heal(weapon.heal_on_hit)
+	_player.head.shake(0.15)

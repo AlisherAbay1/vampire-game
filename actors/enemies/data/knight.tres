@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/knight.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="4"]
+[ext_resource type="Resource" path="res://abilities/data/sword.tres" id="5"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="6"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+max_distance = 3.8
+damage = 24.0
+windup = 0.65
+cooldown = 1.7
+
+[resource]
+script = ExtResource("1")
+id = &"knight"
+title = "Адский рыцарь"
+model = ExtResource("2")
+color = Color(1, 0.3, 0.05, 1)
+height = 2.9
+radius = 0.7
+health = 230.0
+speed = 3.8
+attacks = Array[ExtResource("4")]([SubResource("r1")])
+abilities = Array[ExtResource("6")]([ExtResource("5")])
+unlock_kills = 6
+spawn_weight = 1.4

@@ -1,0 +1,35 @@
+class_name NovaDelivery
+extends AbilityDelivery
+## Волна вокруг вампира, одна или несколько подряд.
+
+enum Look { SHOCKWAVE, LINKS, SLASHES }
+
+@export var radius := 7.0
+@export var pulses := 1
+@export var interval := 0.5
+@export var damage_share := 1.0
+## Отталкивает, а при отрицательном значении притягивает.
+@export var push := 14.0
+@export var lift := 0.0
+@export var look := Look.SHOCKWAVE
+@export var shake := 0.4
+
+
+func cast(context: CastContext) -> void:
+	context.repeat(pulses, interval, _pulse.bind(context))
+
+
+func _pulse(_index: int, context: CastContext) -> void:
+	var center := context.position()
+	context.caster.head.shake(shake)
+	if look == Look.SLASHES:
+		Fx.slashes(context.world(), center + Vector3.UP, context.color(), radius)
+	else:
+		Fx.shockwave(context.world(), center, context.color(), radius)
+	for enemy in Targeting.in_radius(context.tree(), center, radius):
+		var dir := enemy.global_position - center
+		if look == Look.LINKS:
+			Fx.bolt(
+				context.world(), enemy.center(), center + Vector3.UP, context.color(), 0.04, 0.4
+			)
+		context.strike(enemy, damage_share, dir.normalized() * push + Vector3.UP * lift)

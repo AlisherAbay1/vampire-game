@@ -1,0 +1,149 @@
+class_name Projectile
+extends Node3D
+## Летящий снаряд. Не знает, кто его выпустил: о попадании сообщает через impact.
+
+enum Shape { ORB, BLADE, NEEDLE }
+
+const HOMING_REACH := 30.0
+
+var velocity := Vector3.ZERO
+var color := Color.WHITE
+var size := 0.25
+var shape := Shape.ORB
+var pierce := false
+## Насколько быстро доворачивает к ближайшему врагу, радиан в секунду.
+var homing := 0.0
+var lifetime := 4.0
+var blast_radius := 0.0
+## Слой тех, в кого можно попасть, кроме стен.
+var target_mask := 0
+## impact(point: Vector3, collider: Object)
+var impact: Callable
+
+var _struck: Array[Object] = []
+
+
+func launch(parent: Node, from: Vector3) -> void:
+	position = from
+	parent.add_child(self)
+
+
+func _ready() -> void:
+	add_child(_build_body())
+	add_child(_build_trail())
+	var light := OmniLight3D.new()
+	light.light_color = color
+	light.light_energy = 2.0
+	light.omni_range = 6.0
+	add_child(light)
+	_turn_forward()
+
+
+func _physics_process(delta: float) -> void:
+	lifetime -= delta
+	if lifetime <= 0.0:
+		if blast_radius > 0.0:
+			_explode(global_position, null)
+		queue_free()
+		return
+	if homing > 0.0:
+		_steer(delta)
+	var next := global_position + velocity * delta
+	var collision := _trace(next)
+	if collision.is_empty():
+		global_position = next
+		return
+	var point: Vector3 = collision.position
+	if collision.normal == Vector3.ZERO:
+		point = global_position
+	_explode(point, collision.collider)
+	if pierce and collision.collider is Enemy:
+		_struck.append(collision.collider)
+		global_position = next
+	else:
+		queue_free()
+
+
+func _trace(to: Vector3) -> Dictionary:
+	var space := get_world_3d().direct_space_state
+	# Крупный снаряд ловит цели шире, чем тонкий луч.
+	if size > 0.5 and target_mask == Layers.ENEMIES:
+		for enemy in Targeting.in_radius(get_tree(), to, size):
+			if enemy not in _struck:
+				return {"position": to, "normal": Vector3.UP, "collider": enemy}
+	var query := PhysicsRayQueryParameters3D.create(global_position, to, Layers.WORLD | target_mask)
+	query.hit_from_inside = true
+	for struck in _struck:
+		if is_instance_valid(struck):
+			query.exclude += [(struck as CollisionObject3D).get_rid()]
+	return space.intersect_ray(query)
+
+
+func _explode(point: Vector3, collider: Object) -> void:
+	Fx.burst(get_parent(), point, color, maxf(blast_radius, size * 3.0))
+	impact.call(point, collider)
+
+
+func _steer(delta: float) -> void:
+	var enemy := Targeting.nearest(get_tree(), global_position, HOMING_REACH)
+	if enemy == null:
+		return
+	var wanted := (enemy.center() - global_position).normalized()
+	var dir := velocity.normalized()
+	if dir.dot(wanted) < 0.999:
+		var turn := minf(homing * delta / maxf(dir.angle_to(wanted), 0.01), 1.0)
+		velocity = dir.slerp(wanted, turn) * velocity.length()
+		_turn_forward()
+
+
+func _turn_forward() -> void:
+	var dir := velocity.normalized()
+	if dir.length() > 0.5 and absf(dir.y) < 0.99:
+		look_at(global_position + dir)
+
+
+func _build_body() -> MeshInstance3D:
+	var body := MeshInstance3D.new()
+	match shape:
+		Shape.ORB:
+			var ball := SphereMesh.new()
+			ball.radius = size
+			ball.height = size * 2.0
+			body.mesh = ball
+		Shape.BLADE:
+			var crescent := TorusMesh.new()
+			crescent.inner_radius = size * 0.72
+			crescent.outer_radius = size
+			body.mesh = crescent
+			body.scale = Vector3(1.0, 0.5, 0.35)
+		Shape.NEEDLE:
+			var needle := CylinderMesh.new()
+			needle.top_radius = 0.0
+			needle.bottom_radius = size * 0.35
+			needle.height = size * 5.0
+			needle.radial_segments = 6
+			body.mesh = needle
+			body.rotation.x = -PI * 0.5
+	body.material_override = Fx.glow_material(color, 5.0)
+	return body
+
+
+func _build_trail() -> CPUParticles3D:
+	var trail := CPUParticles3D.new()
+	var spark := SphereMesh.new()
+	spark.radius = size * 0.45
+	spark.height = size * 0.9
+	spark.radial_segments = 6
+	spark.rings = 3
+	spark.material = Fx.glow_material(color, 3.0)
+	trail.mesh = spark
+	trail.amount = 14
+	trail.lifetime = 0.35
+	trail.gravity = Vector3.UP * 1.5
+	trail.spread = 180.0
+	trail.initial_velocity_max = 0.8
+	var shrink := Curve.new()
+	shrink.add_point(Vector2(0, 1))
+	shrink.add_point(Vector2(1, 0))
+	trail.scale_amount_curve = shrink
+	return trail

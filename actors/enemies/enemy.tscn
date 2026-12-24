@@ -1,0 +1,62 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy.gd" id="1"]
+[ext_resource type="Script" path="res://actors/enemies/monster_model.gd" id="2"]
+[ext_resource type="Script" path="res://core/health_component.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_component.gd" id="4"]
+[ext_resource type="Script" path="res://core/state_machine.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/states/chase_state.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/states/windup_state.gd" id="7"]
+[ext_resource type="Script" path="res://actors/enemies/states/leap_state.gd" id="8"]
+[ext_resource type="Script" path="res://actors/enemies/states/weakened_state.gd" id="9"]
+[ext_resource type="Script" path="res://actors/enemies/states/absorbed_state.gd" id="10"]
+[ext_resource type="Script" path="res://actors/enemies/states/dead_state.gd" id="11"]
+
+[node name="Enemy" type="CharacterBody3D" groups=["enemies"]]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+
+[node name="Model" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Agent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.8
+target_desired_distance = 1.0
+
+[node name="Hint" type="Label3D" parent="."]
+billboard = 1
+no_depth_test = true
+text = "E"
+font_size = 96
+outline_size = 24
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="Status" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="States" type="Node" parent="." node_paths=PackedStringArray("initial")]
+script = ExtResource("5")
+initial = NodePath("Chase")
+
+[node name="Chase" type="Node" parent="States"]
+script = ExtResource("6")
+
+[node name="Windup" type="Node" parent="States"]
+script = ExtResource("7")
+
+[node name="Leap" type="Node" parent="States"]
+script = ExtResource("8")
+
+[node name="Weakened" type="Node" parent="States"]
+script = ExtResource("9")
+
+[node name="Absorbed" type="Node" parent="States"]
+script = ExtResource("10")
+
+[node name="Dead" type="Node" parent="States"]
+script = ExtResource("11")

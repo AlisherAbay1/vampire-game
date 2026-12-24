@@ -1,0 +1,31 @@
+class_name EnemyAttack
+extends Resource
+## Базовая атака врага: когда годится и что делает после замаха.
+
+@export var min_distance := 0.0
+@export var max_distance := 2.0
+@export var damage := 8.0
+@export var windup := 0.45
+@export var cooldown := 1.2
+## Чем больше, тем чаще враг выбирает эту атаку из подходящих.
+@export var weight := 1.0
+## Поза из MonsterModel.ATTACKS.
+@export var pose: StringName = &"swing"
+@export var statuses: Array[StatusEffect] = []
+
+
+func fits(distance: float) -> bool:
+	return distance >= min_distance and distance <= max_distance
+
+
+## Начало замаха: здесь можно предупредить игрока.
+func prepare(_enemy: Enemy) -> void:
+	pass
+
+
+func strike(_enemy: Enemy) -> void:
+	pass
+
+
+func hit(enemy: Enemy, share := 1.0) -> Hit:
+	return Hit.new(damage * share, Vector3.ZERO, enemy.global_position).with_statuses(statuses)

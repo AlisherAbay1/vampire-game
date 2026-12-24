@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/runner.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="4"]
+[ext_resource type="Resource" path="res://abilities/data/dash.tres" id="5"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="6"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+max_distance = 2.0
+damage = 7.0
+windup = 0.28
+cooldown = 0.9
+pose = &"claws"
+
+[resource]
+script = ExtResource("1")
+id = &"runner"
+title = "Упырь"
+model = ExtResource("2")
+color = Color(0.15, 0.75, 1, 1)
+height = 1.7
+radius = 0.4
+health = 45.0
+speed = 7.8
+attacks = Array[ExtResource("4")]([SubResource("r1")])
+abilities = Array[ExtResource("6")]([ExtResource("5")])
+unlock_kills = 0
+spawn_weight = 2.5

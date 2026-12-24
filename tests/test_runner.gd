@@ -1,0 +1,76 @@
+class_name TestRunner
+extends Node
+## Прогоняет проверки на настоящей игровой сцене:
+##   godot --headless --fixed-fps 60 --path . res://tests/test_runner.tscn
+## Параметры после "--": --suite=ИМЯ запускает один набор, --shots=ПАПКА сохраняет кадры.
+## Код выхода 0, если всё прошло.
+
+const SUITES: Array[Script] = [
+	preload("res://tests/suites/movement_suite.gd"),
+	preload("res://tests/suites/enemy_suite.gd"),
+	preload("res://tests/suites/ability_suite.gd"),
+	preload("res://tests/suites/boss_suite.gd"),
+	preload("res://tests/suites/session_suite.gd"),
+]
+
+var _failed := 0
+var _passed := 0
+var _shots := ""
+var _only := ""
+
+
+func _ready() -> void:
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--shots="):
+			_shots = argument.trim_prefix("--shots=")
+		if argument.begins_with("--suite="):
+			_only = argument.trim_prefix("--suite=")
+	# Рисуем только сами кадры, иначе без видеокарты проверка идёт очень долго.
+	RenderingServer.render_loop_enabled = false
+	_run.call_deferred()
+
+
+func _run() -> void:
+	# Перестаём быть текущей сценой, чтобы пережить её смену.
+	get_tree().current_scene = null
+	for script in SUITES:
+		var suite_name := script.resource_path.get_file().trim_suffix("_suite.gd")
+		if _only != "" and _only != suite_name:
+			continue
+		print("== ", suite_name)
+		await _load_game()
+		var suite: TestSuite = script.new()
+		suite.setup(self)
+		await suite.run()
+	print("ИТОГ: пройдено %d, провалено %d" % [_passed, _failed])
+	get_tree().quit(1 if _failed > 0 or _passed == 0 else 0)
+
+
+func check(what: String, ok: bool) -> void:
+	print("[ok] " if ok else "[ОШИБКА] ", what)
+	if ok:
+		_passed += 1
+	else:
+		_failed += 1
+
+
+func wait(seconds: float) -> void:
+	for i in ceili(seconds * Engine.physics_ticks_per_second):
+		await get_tree().physics_frame
+
+
+func shot(file: String) -> void:
+	if _shots == "":
+		return
+	RenderingServer.render_loop_enabled = true
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	RenderingServer.render_loop_enabled = false
+	get_viewport().get_texture().get_image().save_png(_shots.path_join(file + ".png"))
+
+
+func _load_game() -> void:
+	seed(1)
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://main.tscn")
+	await wait(0.6)

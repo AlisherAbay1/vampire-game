@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/weapon_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://abilities/weapons/fire_sword.tres" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+weapon = ExtResource("3")
+duration = 10.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("5")
+kind = 0
+duration = 3
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"sword"
+title = "Огненный меч"
+description = "Пылающий клинок вместо когтей на 10 секунд."
+school = 1
+color = Color(1, 0.3, 0.05, 1)
+damage = 50.0
+cooldown = 10.0
+deliveries = Array[ExtResource("4")]([SubResource("r1")])
+statuses = Array[ExtResource("5")]([SubResource("r2")])

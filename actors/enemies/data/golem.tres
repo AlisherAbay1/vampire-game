@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/golem.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="6"]
+[ext_resource type="Resource" path="res://abilities/data/frost.tres" id="7"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+max_distance = 4.2
+damage = 28.0
+windup = 0.95
+cooldown = 2.3
+pose = &"slam"
+shockwave = true
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("5")
+kind = 5
+duration = 2.0
+strength = 0.5
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("4")
+min_distance = 4.2
+max_distance = 11.0
+damage = 10.0
+windup = 0.95
+cooldown = 2.3
+pose = &"slam"
+count = 3
+spread_degrees = 30.0
+speed = 15.0
+statuses = Array[ExtResource("5")]([SubResource("r2")])
+
+[resource]
+script = ExtResource("1")
+id = &"golem"
+title = "Ледяной голем"
+model = ExtResource("2")
+color = Color(0.45, 0.85, 1, 1)
+height = 3.6
+radius = 1.1
+health = 380.0
+speed = 2.6
+attacks = Array[ExtResource("6")]([SubResource("r1"), SubResource("r3")])
+abilities = Array[ExtResource("8")]([ExtResource("7")])
+unlock_kills = 18
+spawn_weight = 1.0

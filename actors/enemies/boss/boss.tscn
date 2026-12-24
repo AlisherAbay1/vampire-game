@@ -1,0 +1,14 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://actors/enemies/enemy.tscn" id="1"]
+[ext_resource type="Script" path="res://actors/enemies/boss/boss.gd" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/states/transform_state.gd" id="3"]
+
+[node name="Boss" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="Weakened" parent="States" index="3"]
+duration = 0.0
+
+[node name="Transform" type="Node" parent="States" index="6"]
+script = ExtResource("3")

@@ -17,7 +17,15 @@ env:
   GODOT: 4.4.1-stable
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx run --spec gdtoolkit==4.8.0 gdlint $(git ls-files '*.gd')
+
   build:
+    needs: lint
     runs-on: windows-latest
     timeout-minutes: 25
     defaults:
@@ -45,7 +53,7 @@ jobs:
       - name: Проверить механику
         run: |
           "$GODOT_BIN" --headless --path . --import
-          "$GODOT_BIN" --headless --fixed-fps 60 --path . -s tests/smoke_test.gd
+          "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tests/test_runner.tscn
 
       - name: Собрать exe
         run: |

@@ -1,0 +1,25 @@
+class_name ConeDelivery
+extends AbilityDelivery
+## Удар сектором перед вампиром.
+
+enum Look { ICE, BLAST }
+
+@export var reach := 12.0
+@export var half_angle_degrees := 34.0
+@export var push := 0.0
+@export var look := Look.BLAST
+
+
+func cast(context: CastContext) -> void:
+	var from := context.position()
+	var forward := context.forward()
+	var half_angle := deg_to_rad(half_angle_degrees)
+	if look == Look.ICE:
+		Fx.ice_wave(context.world(), from, forward, reach, half_angle)
+	else:
+		Fx.cone_blast(
+			context.world(), from + Vector3.UP, forward, reach, half_angle, context.color()
+		)
+		context.caster.head.shake(0.4)
+	for enemy in Targeting.in_cone(context.tree(), from, forward, reach, half_angle):
+		context.strike(enemy, 1.0, forward * push)

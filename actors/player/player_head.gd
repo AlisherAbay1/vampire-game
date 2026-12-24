@@ -1,0 +1,58 @@
+class_name PlayerHead
+extends Camera3D
+## Взгляд игрока: поворот мышью, тряска, угол обзора и прицеливание.
+
+const EYES := 1.68
+const FALLEN := 0.35
+const BASE_FOV := 78.0
+const DASH_FOV := 100.0
+
+@export var sensitivity := 0.0025
+
+var _shake := 0.0
+
+@onready var arms: FirstPersonArms = $Arms
+@onready var _body: Node3D = get_parent()
+
+
+func look(relative: Vector2) -> void:
+	_body.rotation.y -= relative.x * sensitivity
+	rotation.x = clampf(rotation.x - relative.y * sensitivity, -1.5, 1.5)
+	arms.look(relative)
+
+
+func shake(amount: float) -> void:
+	_shake = minf(_shake + amount, 1.0)
+
+
+func update(speed: float, dashing: bool, fallen: bool, delta: float) -> void:
+	_shake = move_toward(_shake, 0.0, delta * 1.8)
+	h_offset = randf_range(-0.12, 0.12) * _shake * _shake
+	v_offset = randf_range(-0.12, 0.12) * _shake * _shake
+	var wanted := DASH_FOV if dashing else BASE_FOV + clampf((speed - 6.0) * 1.5, 0.0, 6.0)
+	fov = lerpf(fov, wanted, minf(delta * 12.0, 1.0))
+	# Поверженный вампир падает на землю.
+	position.y = move_toward(position.y, FALLEN if fallen else EYES, delta * 2.5)
+	rotation.z = move_toward(rotation.z, 0.7 if fallen else 0.0, delta * 1.5)
+
+
+func eyes() -> Vector3:
+	return global_position
+
+
+func direction() -> Vector3:
+	return -global_basis.z
+
+
+## Откуда вылетают снаряды: левая ладонь.
+func hand_position() -> Vector3:
+	return global_position + global_basis * Vector3(-0.25, -0.2, -0.7)
+
+
+## Точка в мире под прицелом.
+func aim_point(reach := 80.0) -> Vector3:
+	var to := global_position + direction() * reach
+	var mask := Layers.WORLD | Layers.ENEMIES
+	var query := PhysicsRayQueryParameters3D.create(global_position, to, mask)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return to if hit.is_empty() else hit.position

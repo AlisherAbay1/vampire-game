@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://abilities/weapon_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/sword.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+reach = 4.2
+half_angle_degrees = 84.0
+cooldown = 0.42
+push = 7.0
+trail_color = Color(1, 0.5, 0.1, 0.9)
+model = ExtResource("2")
+light_color = Color(1, 0.45, 0.12, 1)
