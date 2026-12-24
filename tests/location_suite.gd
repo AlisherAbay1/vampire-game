@@ -11,8 +11,9 @@ func views() -> Dictionary[String, Array]:
 func run() -> void:
 	make_player_immortal()
 	for map: RID in [city.get_navigation_map(), city.navigation.big_map]:
-		var ready := func() -> bool: return NavigationServer3D.map_get_iteration_id(map) > 0
-		await wait_until(ready, 5.0)
+		# Карта собирается в отдельном потоке, а время в проверках бежит быстрее настоящего.
+		var ready := func() -> bool: return _reachable(map, city.street_points[0])
+		await wait_until(ready, 60.0)
 		var lost := city.street_points.filter(
 			func(point: Vector3) -> bool: return not _reachable(map, point)
 		)
@@ -24,6 +25,8 @@ func run() -> void:
 
 
 func _reachable(map: RID, point: Vector3) -> bool:
+	if NavigationServer3D.map_get_iteration_id(map) == 0:
+		return false
 	var path := NavigationServer3D.map_get_path(map, player.global_position, point, true)
 	return not path.is_empty() and path[-1].distance_to(point) < 1.0
 
