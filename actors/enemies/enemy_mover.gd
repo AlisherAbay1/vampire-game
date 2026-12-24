@@ -42,7 +42,7 @@ func finish_frame(delta: float) -> void:
 	_enemy.velocity.z = move.z + _knockback.z
 	if _is_flying():
 		_enemy.velocity.y = move_toward(_enemy.velocity.y, move.y, 30.0 * delta)
-	elif _climbing and _enemy.is_on_wall():
+	elif is_climbing():
 		_enemy.velocity.y = _enemy.data.speed
 	elif _enemy.is_on_floor() and _enemy.velocity.y <= 0.0:
 		_enemy.velocity.y = 0.0
@@ -75,10 +75,17 @@ func approach(delta: float) -> void:
 	wanted = Vector3(flat.x, dir.y, flat.z) * _enemy.data.speed
 
 
-## Летун держит высоту и тогда, когда стоит на месте и целится.
+## Целясь, летун держит высоту, а скалолаз не отпускает стену.
 func hover() -> void:
 	if _is_flying():
 		wanted.y = _climb_rate()
+	elif _enemy.data.travel == EnemyData.Travel.WALLS and _enemy.is_on_wall_only():
+		_climbing = true
+		wanted = _enemy.to_target().normalized()
+
+
+func is_climbing() -> bool:
+	return _climbing and _enemy.is_on_wall()
 
 
 func _is_flying() -> bool:

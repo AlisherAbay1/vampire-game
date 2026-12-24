@@ -22,11 +22,11 @@ var _light: OmniLight3D
 
 func _ready() -> void:
 	_core = _cylinder(0.45, Fx.glow_material(color.lightened(0.5), 3.0))
-	_shell = Fx.two_color(Fx.BEAM, color, accent, 3.5)
+	_shell = Fx.two_color(Fx.BEAM, color, accent, 1.6)
 	_glow = _cylinder(1.0, _shell)
 	_light = OmniLight3D.new()
 	_light.light_color = color
-	_light.light_energy = 5.0
+	_light.light_energy = 1.8
 	_light.omni_range = 12.0
 	add_child(_light)
 

@@ -23,6 +23,11 @@ func reaches_roofs() -> bool:
 	return false
 
 
+## Нужно ли видеть игрока, чтобы бить.
+func needs_sight() -> bool:
+	return true
+
+
 ## Начало замаха: здесь можно предупредить игрока.
 func prepare(_enemy: Enemy) -> void:
 	pass

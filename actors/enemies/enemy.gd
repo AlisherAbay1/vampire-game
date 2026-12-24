@@ -38,6 +38,9 @@ func _physics_process(delta: float) -> void:
 	if not status.is_immobilized():
 		states.physics_update(delta)
 	mover.finish_frame(delta)
+	model.grounded = is_on_floor() or mover.airborne
+	model.climbing = mover.is_climbing()
+	model.gaze = _gaze()
 	model.animate(Vector2(mover.wanted.x, mover.wanted.z).length(), delta)
 
 
@@ -102,6 +105,17 @@ func can_be_absorbed() -> bool:
 	return states.is_in(&"Weakened")
 
 
+## Куда повернуть голову, чтобы смотреть на игрока.
+func _gaze() -> Vector2:
+	if not is_alive():
+		return Vector2.ZERO
+	var to := model.global_basis.inverse() * (target_point() - center())
+	if to.z > 0.0:
+		return Vector2.ZERO
+	var pitch := atan2(to.y, Vector2(to.x, to.z).length())
+	return Vector2(clampf(atan2(-to.x, -to.z), -1.1, 1.1), clampf(pitch, -0.7, 0.7))
+
+
 # --- Выбор атаки ---
 
 
@@ -112,13 +126,19 @@ func face(dir: Vector3, weight: float) -> void:
 
 
 func in_attack_range(distance: float) -> bool:
-	return data.attacks.any(func(attack: EnemyAttack) -> bool: return _available(attack, distance))
+	var sees := sees_target()
+	return data.attacks.any(
+		func(attack: EnemyAttack) -> bool: return _available(attack, distance, sees)
+	)
 
 
 ## Случайная из подходящих атак с учётом их веса.
 func pick_attack(distance: float) -> EnemyAttack:
+	var sees := sees_target()
 	var fitting := data.attacks.filter(
-		func(attack: EnemyAttack) -> bool: return attack.fits(distance)
+		func(attack: EnemyAttack) -> bool: return (
+			attack.fits(distance) and (sees or not attack.needs_sight())
+		)
 	)
 	var weights := PackedFloat32Array()
 	for attack: EnemyAttack in fitting:
@@ -127,7 +147,9 @@ func pick_attack(distance: float) -> EnemyAttack:
 
 
 ## Дальние приёмы с минимальной дистанцией не повод стоять и ждать перезарядки.
-func _available(attack: EnemyAttack, distance: float) -> bool:
+func _available(attack: EnemyAttack, distance: float, sees: bool) -> bool:
+	if attack.needs_sight() and not sees:
+		return false
 	return attack.fits(distance) and (attack_cooldown <= 0.0 or attack.min_distance <= 0.0)
 
 
@@ -140,8 +162,19 @@ func take_hit(hit: Hit) -> void:
 	for effect in hit.statuses:
 		status.apply(effect, hit.amount)
 	mover.push(hit.push)
-	Fx.splash(get_parent(), center(), Color(0.7, 0.0, 0.03))
+	model.flinch(hit.push, hit.amount / maxf(health.maximum, 1.0) * 6.0)
+	Fx.blood(get_parent(), _wound(hit), hit.push, data.blood_color, 0.6 + data.radius)
+	EventBus.enemy_hurt.emit(self, hit)
 	_lose_health(hit.amount)
+
+
+## Место раны: на поверхности тела со стороны удара.
+func _wound(hit: Hit) -> Vector3:
+	if hit.source == Vector3.INF:
+		return center()
+	var to := hit.source - global_position
+	to.y = 0.0
+	return center() + to.normalized() * data.radius
 
 
 func _split() -> void:

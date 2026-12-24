@@ -2,7 +2,8 @@ class_name CreatureSkin
 ## Одевает импортированные модели в материал с мелким рельефом.
 ## Вид поверхности определяется именем материала из tools/sculpt.py.
 
-const SHADER := preload("res://actors/creature.gdshader")
+const SHADER := preload("res://actors/shaders/creature.gdshader")
+const ASH_SHADER := preload("res://actors/shaders/creature_ash.gdshader")
 const STYLES: Array[StringName] = [
 	&"skin", &"cloth", &"leather", &"metal", &"bone", &"stone", &"ice", &"jelly"
 ]
@@ -16,6 +17,27 @@ static func apply(instance: MeshInstance3D) -> void:
 		var source := instance.mesh.surface_get_material(i) as BaseMaterial3D
 		if source and source.resource_name != GLOW:
 			instance.set_surface_override_material(i, _material_for(source))
+
+
+## Тело рассыпается пеплом за time секунд.
+static func burn(instance: MeshInstance3D, time: float) -> void:
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var tween := instance.create_tween().set_parallel()
+	for i in instance.mesh.get_surface_count():
+		var skin := instance.get_surface_override_material(i) as ShaderMaterial
+		if skin:
+			var ash: ShaderMaterial = skin.duplicate()
+			ash.shader = ASH_SHADER
+			instance.set_surface_override_material(i, ash)
+			tween.tween_method(
+				func(share: float) -> void: ash.set_shader_parameter(&"burnt", share), 0.0, 1.0, time
+			)
+		else:
+			var glow: BaseMaterial3D = instance.mesh.surface_get_material(i).duplicate()
+			glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			instance.set_surface_override_material(i, glow)
+			tween.tween_property(glow, "albedo_color:a", 0.0, time * 0.7)
+			tween.tween_property(glow, "emission_energy_multiplier", 0.0, time * 0.7)
 
 
 static func _material_for(source: BaseMaterial3D) -> ShaderMaterial:

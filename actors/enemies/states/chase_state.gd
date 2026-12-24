@@ -7,7 +7,7 @@ func physics_update(delta: float) -> void:
 	if enemy.target.is_dead():
 		return
 	var distance := enemy.target_distance()
-	if enemy.in_attack_range(distance) and enemy.sees_target():
+	if enemy.in_attack_range(distance):
 		enemy.face(enemy.to_target(), delta * 10.0)
 		enemy.mover.hover()
 		if enemy.attack_cooldown <= 0.0:

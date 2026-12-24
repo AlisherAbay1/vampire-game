@@ -7,7 +7,7 @@ uniform float head = 0.0;
 uniform float fade = 1.0;
 // Сколько отдельных полос: у когтей четыре, у клинка одна.
 uniform float lines = 1.0;
-uniform float energy = 3.0;
+uniform float energy = 1.5;
 
 float hash(vec2 p) {
 	p = fract(p * vec2(0.1031, 0.1030));

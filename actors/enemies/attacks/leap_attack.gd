@@ -10,5 +10,9 @@ func reaches_roofs() -> bool:
 	return true
 
 
+func needs_sight() -> bool:
+	return false
+
+
 func strike(enemy: Enemy) -> void:
 	enemy.states.transition(&"Leap", {"attack": self})

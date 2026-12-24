@@ -4,6 +4,7 @@ extends Node
 
 @warning_ignore_start("unused_signal")
 
+signal enemy_hurt(enemy: Enemy, hit: Hit)
 signal enemy_defeated(enemy: Enemy, absorbed: bool)
 signal boss_appeared(boss: Boss)
 signal boss_stage_changed(boss: Boss)

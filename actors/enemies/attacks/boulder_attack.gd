@@ -11,6 +11,10 @@ func reaches_roofs() -> bool:
 	return true
 
 
+func needs_sight() -> bool:
+	return false
+
+
 func strike(enemy: Enemy) -> void:
 	var from := enemy.global_position + Vector3.UP * enemy.data.height
 	var to := enemy.target.global_position

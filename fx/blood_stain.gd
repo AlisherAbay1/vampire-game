@@ -1,0 +1,45 @@
+class_name BloodStain
+extends MeshInstance3D
+## Пятно крови на земле или крыше. Самые старые исчезают первыми.
+
+const LIMIT := 70
+const DRY_TIME := 25.0
+
+static var _stains: Array[BloodStain] = []
+
+
+static func spill(parent: Node3D, near: Vector3, color: Color, amount: float) -> void:
+	var stain := BloodStain.new()
+	var mesh := PlaneMesh.new()
+	mesh.size = Vector2.ONE * randf_range(0.7, 1.3) * (0.7 + amount)
+	stain.mesh = mesh
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://fx/shaders/blood_stain.gdshader")
+	mat.set_shader_parameter(&"tint", color)
+	mat.set_shader_parameter(&"seed", randf() * 50.0)
+	stain.material_override = mat
+	stain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(stain)
+	var floor_point := Surface.below(parent.get_world_3d(), near)
+	stain.global_position = floor_point + Vector3.UP * randf_range(0.02, 0.05)
+	stain.rotation.y = randf() * TAU
+	stain._spread(mat)
+	_stains.append(stain)
+	if _stains.size() > LIMIT:
+		_stains[0].queue_free()
+
+
+func _exit_tree() -> void:
+	_stains.erase(self)
+
+
+func _spread(mat: ShaderMaterial) -> void:
+	var set_size := func(share: float) -> void: mat.set_shader_parameter(&"spread", share)
+	var set_dry := func(share: float) -> void: mat.set_shader_parameter(&"dry", share)
+	var tween := create_tween()
+	tween.tween_interval(0.15)
+	tween.tween_method(set_size, 0.0, 1.0, 0.5).set_ease(Tween.EASE_OUT).set_trans(
+		Tween.TRANS_CUBIC
+	)
+	tween.tween_method(set_dry, 0.0, 1.0, DRY_TIME)
+	tween.tween_callback(queue_free)

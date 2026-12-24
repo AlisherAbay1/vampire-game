@@ -86,12 +86,12 @@ func cast(ability: AbilityInstance) -> void:
 	_gesture = data.gesture
 	_gesture_time = 0.0
 	_aura.light_color = data.color
-	_aura.light_energy = 3.0
+	_aura.light_energy = 0.9
 	var palm := to_global(Vector3(-0.1, -0.08, -0.85))
-	Fx.runes(self, palm, data.color, data.second_color(), 0.22, 0.55, global_basis.z)
+	Fx.runes(self, palm, data.color, data.second_color(), 0.15, 0.5, global_basis.z)
 	if CastGesture.is_two_handed(_gesture) and not _is_armed():
 		var other := to_global(Vector3(0.16, -0.08, -0.85))
-		Fx.runes(self, other, data.color, data.second_color(), 0.22, 0.55, global_basis.z)
+		Fx.runes(self, other, data.color, data.second_color(), 0.15, 0.5, global_basis.z)
 
 
 func look(offset: Vector2) -> void:
@@ -223,7 +223,7 @@ func _mirrored(path: ArmSwing) -> ArmSwing:
 func _trail(path: ArmSwing, weapon: WeaponData) -> void:
 	var trail: SlashTrail
 	if weapon.is_claws():
-		trail = SlashTrail.create(path, weapon.trail_color, 4, 0.95, 0.4)
+		trail = SlashTrail.create(path, weapon.trail_color, 4, 0.95, 0.3)
 	else:
 		trail = SlashTrail.create(path, weapon.trail_color, 1, 1.25, 0.75)
 	add_child(trail)

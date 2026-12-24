@@ -82,7 +82,7 @@ static func two_color(shader: Shader, color: Color, accent: Color, energy: float
 static func burst(parent: Node, pos: Vector3, color: Color, radius: float, time := 0.35) -> void:
 	var sphere := MeshInstance3D.new()
 	sphere.mesh = SphereMesh.new()
-	var mat := energy_material(color, 3.5, 0.15)
+	var mat := energy_material(color, 1.7, 0.12)
 	sphere.material_override = mat
 	sphere.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(sphere)
@@ -95,7 +95,7 @@ static func burst(parent: Node, pos: Vector3, color: Color, radius: float, time 
 	tween.tween_method(_fader(mat), 1.0, 0.0, time)
 	tween.chain().tween_callback(sphere.queue_free)
 	var core := MeshInstance3D.new()
-	core.mesh = puff_mesh(1.0, color.lerp(Color.WHITE, 0.6), 2.5)
+	core.mesh = puff_mesh(1.0, Color(color.lerp(Color.WHITE, 0.4), 0.8), 1.2)
 	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sphere.add_child(core)
 	core.create_tween().tween_property(core, "scale", Vector3.ONE * 0.05, time * 0.7)
@@ -129,11 +129,11 @@ static func flash(parent: Node, pos: Vector3, color: Color, reach: float, time :
 	_flashes += 1
 	var light := OmniLight3D.new()
 	light.light_color = color
-	light.light_energy = 5.0
-	light.omni_range = clampf(reach, 4.0, 30.0)
+	light.light_energy = 1.6
+	light.omni_range = clampf(reach, 4.0, 18.0)
 	light.tree_exited.connect(func() -> void: _flashes -= 1)
 	parent.add_child(light)
-	light.global_position = pos
+	light.global_position = pos + Vector3.UP * 1.5
 	var tween := light.create_tween()
 	tween.tween_property(light, "light_energy", 0.0, time)
 	tween.tween_callback(light.queue_free)
@@ -143,7 +143,7 @@ static func flash(parent: Node, pos: Vector3, color: Color, reach: float, time :
 static func shockwave(
 	parent: Node, pos: Vector3, color: Color, radius: float, accent := Color.WHITE
 ) -> void:
-	var mat := two_color(WAVE, color, accent, 3.0)
+	var mat := two_color(WAVE, color, accent, 1.1)
 	var ring := _flat_quad(parent, pos + Vector3.UP * 0.12, mat)
 	ring.scale = Vector3.ONE * 0.3
 	var tween := ring.create_tween().set_parallel()
@@ -166,7 +166,7 @@ static func runes(
 	time := 0.7,
 	normal := Vector3.UP
 ) -> MeshInstance3D:
-	var mat := two_color(RUNES, color, accent, 2.6)
+	var mat := two_color(RUNES, color, accent, 1.5)
 	mat.set_shader_parameter(&"points", float(randi_range(5, 8)))
 	mat.set_shader_parameter(&"seed", randf() * 100.0)
 	mat.set_shader_parameter(&"fade", 0.0)
@@ -209,7 +209,7 @@ static func dust(parent: Node, pos: Vector3, radius: float, color: Color) -> voi
 static func pillar(
 	parent: Node, pos: Vector3, color: Color, accent: Color, radius: float, height: float
 ) -> void:
-	var mat := two_color(BEAM, color, accent, 2.5)
+	var mat := two_color(BEAM, color, accent, 0.9)
 	mat.set_shader_parameter(&"length_scale", height)
 	var column := MeshInstance3D.new()
 	var mesh := CylinderMesh.new()
@@ -260,6 +260,44 @@ static func _play_once(p: CPUParticles3D, parent: Node, pos: Vector3) -> void:
 	p.global_position = pos
 	p.finished.connect(p.queue_free)
 	p.emitting = true
+
+
+## Кровь из раны: струя по ходу удара и лужа на земле.
+static func blood(
+	parent: Node3D, pos: Vector3, push: Vector3, color: Color, amount: float
+) -> void:
+	var drops := CPUParticles3D.new()
+	var drop := SphereMesh.new()
+	drop.radius = 0.05
+	drop.height = 0.18
+	drop.radial_segments = 6
+	drop.rings = 3
+	drop.material = _wet_material(color)
+	drops.mesh = drop
+	drops.particle_flag_align_y = true
+	drops.amount = clampi(int(amount * 20.0), 10, 40)
+	drops.lifetime = 0.7
+	var along := push.normalized() if push.length() > 0.1 else Vector3.UP
+	drops.direction = (along + Vector3.UP * 0.5).normalized()
+	drops.spread = 38.0
+	drops.initial_velocity_min = 2.0
+	drops.initial_velocity_max = 5.0 + push.length() * 0.35
+	drops.gravity = Vector3.DOWN * 18.0
+	drops.scale_amount_min = 0.4
+	drops.scale_amount_max = 1.3
+	_shrinking(drops)
+	_play_once(drops, parent, pos)
+	BloodStain.spill(parent, pos + along * randf_range(0.2, 1.2), color, amount)
+
+
+static func _wet_material(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.15
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = 0.35
+	return mat
 
 
 ## Разлетающиеся капли.

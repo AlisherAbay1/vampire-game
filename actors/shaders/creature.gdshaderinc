@@ -1,7 +1,6 @@
 // Поверхность живых существ и их доспехов. Мелкий рельеф рисуется по координатам
 // модели в покое (UV и UV2), поэтому поры и царапины не плывут при движении.
-shader_type spatial;
-render_mode cull_disabled;
+// Подключается из creature.gdshader и creature_ash.gdshader.
 
 const int SKIN = 0;
 const int CLOTH = 1;
@@ -70,6 +69,12 @@ float relief(vec3 p) {
 
 void fragment() {
 	vec3 p = vec3(UV, UV2.x);
+#ifdef ASH
+	float grain = noise(p * 16.0) * 0.6 + noise(p * 45.0) * 0.4;
+	if (grain < burnt) {
+		discard;
+	}
+#endif
 	float edge = UV2.y;
 	vec3 base = COLOR.rgb;
 	float distance_share = clamp(-VERTEX.z / detail_distance, 0.0, 1.0);
@@ -132,4 +137,9 @@ void fragment() {
 	// Кромка света, чтобы силуэт читался ночью.
 	RIM = 0.65;
 	RIM_TINT = 0.4;
+#ifdef ASH
+	float ember = smoothstep(burnt + 0.09, burnt, grain) * smoothstep(0.0, 0.1, burnt);
+	ALBEDO = mix(ALBEDO, vec3(0.02), smoothstep(0.0, 0.35, burnt));
+	EMISSION = mix(EMISSION, vec3(1.0, 0.22, 0.05) * 5.0, ember);
+#endif
 }
