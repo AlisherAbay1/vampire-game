@@ -31,4 +31,5 @@ noun = "Стена"
 essence = "камня"
 gesture = 2
 accent = Color(1, 0.6, 0.2, 1)
+sound = &"earth"
 statuses = Array[ExtResource("4")]([SubResource("r2")])

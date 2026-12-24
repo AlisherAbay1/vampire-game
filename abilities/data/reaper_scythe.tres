@@ -31,4 +31,5 @@ noun = "Коса"
 essence = "жатвы"
 gesture = 3
 accent = Color(0.2, 0, 0.3, 1)
+sound = &"cast_blade"
 statuses = Array[ExtResource("5")]([SubResource("r2")])

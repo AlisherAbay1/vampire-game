@@ -6,6 +6,10 @@ extends EnemyAttack
 @export var landing_radius := 3.6
 
 
+func sound() -> StringName:
+	return &"dash"
+
+
 func reaches_roofs() -> bool:
 	return true
 

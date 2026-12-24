@@ -32,6 +32,7 @@ func _ready() -> void:
 	motor.landed.connect(_on_landed)
 	EventBus.enemy_defeated.connect(_on_enemy_defeated)
 	_revives = int(Profile.bonus(UpgradeData.Effect.REVIVES))
+	abilities.learn_random(int(Profile.bonus(UpgradeData.Effect.START_ABILITIES)))
 	motor.start()
 	thirst.start()
 

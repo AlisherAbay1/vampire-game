@@ -35,4 +35,5 @@ noun = "Лес"
 essence = "терний"
 gesture = 2
 accent = Color(1, 0.1, 0.25, 1)
+sound = &"earth"
 statuses = Array[ExtResource("4")]([SubResource("r2")])

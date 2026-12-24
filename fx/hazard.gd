@@ -54,6 +54,7 @@ func _strike() -> void:
 	if hit == null:
 		return
 	Fx.burst(get_parent(), global_position + Vector3.UP * 0.5, color, radius)
+	EventBus.impact.emit(global_position, clampf(radius * 0.14, 0.25, 0.8))
 	var player: Player = get_tree().get_first_node_in_group(&"player")
 	var to := player.global_position - global_position
 	if absf(to.y) < 2.5 and Vector2(to.x, to.z).length() <= radius + 0.3:

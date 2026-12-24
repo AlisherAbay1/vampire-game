@@ -26,12 +26,12 @@ func _pulse(_index: int, context: CastContext) -> void:
 		Fx.slashes(context.world(), center + Vector3.UP, context.color(), radius)
 	elif look == Look.TIME:
 		Fx.burst(context.world(), center, context.color(), 26.0, 0.8)
-		Fx.runes(context.world(), center + Vector3.UP * 0.1, context.color(), context.accent(), 14.0, 1.6)
+		Fx.runes(
+			context.world(), center + Vector3.UP * 0.1, context.color(), context.accent(), 14.0, 1.6
+		)
 	else:
 		Fx.shockwave(context.world(), center, context.color(), radius, context.accent())
-		Fx.pillar(
-			context.world(), center, context.color(), context.accent(), radius * 0.3, radius
-		)
+		Fx.pillar(context.world(), center, context.color(), context.accent(), radius * 0.3, radius)
 	for enemy in Targeting.in_radius(context.tree(), center, radius):
 		var dir := enemy.global_position - center
 		if look == Look.LINKS:

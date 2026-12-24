@@ -16,6 +16,7 @@ school = 2
 color = Color(0.15, 0.75, 1, 1)
 accent = Color(1, 1, 1, 1)
 gesture = 0
+sound = &"dash"
 noun = "Рывок"
 essence = "скорости"
 damage = 35.0

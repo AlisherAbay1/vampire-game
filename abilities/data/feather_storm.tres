@@ -35,4 +35,5 @@ noun = "Буря"
 essence = "чёрных перьев"
 gesture = 3
 accent = Color(1, 0.2, 0.3, 1)
+sound = &"wind"
 statuses = Array[ExtResource("4")]([SubResource("r2")])

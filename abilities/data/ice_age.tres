@@ -30,4 +30,5 @@ noun = "Век"
 essence = "вечного льда"
 gesture = 1
 accent = Color(1, 1, 1, 1)
+sound = &"ice"
 statuses = Array[ExtResource("4")]([SubResource("r2")])

@@ -34,8 +34,9 @@ static func _stones(structure: Structure) -> void:
 	for row in rows:
 		for column in columns:
 			var mesh := BoxMesh.new()
-			mesh.size = block * Vector3(
-				randf_range(0.94, 1.1), randf_range(0.94, 1.08), randf_range(0.85, 1.2)
+			mesh.size = (
+				block
+				* Vector3(randf_range(0.94, 1.1), randf_range(0.94, 1.08), randf_range(0.85, 1.2))
 			)
 			var shift := (0.5 if row % 2 else 0.0) * block.x * 0.4
 			var at := Vector3(
@@ -45,9 +46,7 @@ static func _stones(structure: Structure) -> void:
 
 
 ## Частокол из острых шипов вдоль всей длины.
-static func _spikes(
-	structure: Structure, material: Material, width: float, lean: float
-) -> void:
+static func _spikes(structure: Structure, material: Material, width: float, lean: float) -> void:
 	var size := structure.size
 	var count := maxi(int(size.x * size.z * 2.4), 5)
 	for i in count:
@@ -59,9 +58,7 @@ static func _spikes(
 		mesh.rings = 1
 		var across := randf_range(-0.42, 0.42) * size.z
 		var along := (float(i) / maxi(count - 1, 1) - 0.5) * size.x * 0.95
-		_part(
-			structure, mesh, material, Vector3(along, mesh.height * 0.46, across), _jitter(lean)
-		)
+		_part(structure, mesh, material, Vector3(along, mesh.height * 0.46, across), _jitter(lean))
 
 
 static func _part(

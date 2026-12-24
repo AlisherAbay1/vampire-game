@@ -31,4 +31,5 @@ noun = "Пламя"
 essence = "чёрного огня"
 gesture = 2
 accent = Color(1, 0.1, 0.1, 1)
+sound = &"fire"
 statuses = Array[ExtResource("4")]([SubResource("r2")])

@@ -8,6 +8,10 @@ const TOLERANCE := 0.5
 @export var shockwave := false
 
 
+func sound() -> StringName:
+	return &"heavy_swing" if shockwave else &"claw_swing"
+
+
 func strike(enemy: Enemy) -> void:
 	if shockwave:
 		Fx.shockwave(enemy.get_parent(), enemy.global_position, enemy.data.color, max_distance)

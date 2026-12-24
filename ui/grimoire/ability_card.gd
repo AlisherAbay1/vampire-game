@@ -14,7 +14,9 @@ var ability: AbilityInstance
 func display(new_ability: AbilityInstance, chosen: bool, legendary: bool) -> void:
 	ability = new_ability
 	var data := ability.data
-	var kind: String = "слияние %d ранга" % maxi(data.rank, 1) if data.is_fusion else SCHOOLS[data.school]
+	var kind: String = (
+		"слияние %d ранга" % maxi(data.rank, 1) if data.is_fusion else SCHOOLS[data.school]
+	)
 	text = "%s%s\n%s, ур. %d" % ["★ " if legendary else "", data.title, kind, ability.level]
 	for state: StringName in [&"normal", &"hover", &"pressed", &"focus"]:
 		add_theme_stylebox_override(state, _style(data.color, chosen, state == &"hover"))

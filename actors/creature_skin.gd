@@ -30,7 +30,10 @@ static func burn(instance: MeshInstance3D, time: float) -> void:
 			ash.shader = ASH_SHADER
 			instance.set_surface_override_material(i, ash)
 			tween.tween_method(
-				func(share: float) -> void: ash.set_shader_parameter(&"burnt", share), 0.0, 1.0, time
+				func(share: float) -> void: ash.set_shader_parameter(&"burnt", share),
+				0.0,
+				1.0,
+				time
 			)
 		else:
 			var glow: BaseMaterial3D = instance.mesh.surface_get_material(i).duplicate()

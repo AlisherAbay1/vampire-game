@@ -32,4 +32,5 @@ deliveries = Array[ExtResource("3")]([SubResource("r1")])
 noun = "Храм"
 essence = "тысячи порезов"
 gesture = 3
+sound = &"cast_blade"
 statuses = Array[ExtResource("4")]([SubResource("r2")])

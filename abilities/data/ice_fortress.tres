@@ -35,4 +35,5 @@ noun = "Крепость"
 essence = "ледяных стен"
 gesture = 2
 accent = Color(1, 1, 1, 1)
+sound = &"ice"
 statuses = Array[ExtResource("4")]([SubResource("r2")])

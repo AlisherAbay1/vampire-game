@@ -26,3 +26,4 @@ noun = "Столп"
 essence = "гор"
 gesture = 2
 accent = Color(1, 0.7, 0.3, 1)
+sound = &"earth"

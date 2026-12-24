@@ -13,6 +13,10 @@ extends EnemyAttack
 @export var warn_early := true
 
 
+func sound() -> StringName:
+	return &"cast_magic"
+
+
 func prepare(enemy: Enemy) -> void:
 	if warn_early:
 		_place(enemy)

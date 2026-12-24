@@ -18,7 +18,21 @@ static func fire(kit: CityKit) -> String:
 
 
 static func brick(kit: CityKit) -> String:
-	return kit.facade(CityKit.Facade.BRICK, 0)
+	return kit.flat("black_brick", Color(0.12, 0.075, 0.085), 0.75, 0.1)
+
+
+## Ряд узких бойниц, за которыми горит огонь. Стена смотрит по normal.
+static func slits(kit: CityKit, center: Vector3, normal: Vector3, wide: float, tall: float) -> void:
+	var along := normal.cross(Vector3.UP)
+	var count := int(wide / 1.9)
+	for i in count:
+		var at := center + along * (i - (count - 1) * 0.5) * 1.9 + normal * 0.02
+		var size := along.abs() * 0.34 + Vector3.UP * tall + normal.abs() * 0.1
+		kit.box(at, size, fire(kit), false)
+		kit.box(at + Vector3.UP * tall * 0.62, size * Vector3(2.2, 0.16, 2.2), rock(kit), false)
+		kit.box(
+			at + along * 0.95, size * Vector3(1.4, 2.0, 1.4) + normal.abs() * 0.3, rock(kit), false
+		)
 
 
 ## Чаша с огнём на витой ножке.

@@ -8,6 +8,10 @@ extends EnemyAttack
 @export var width := 1.4
 
 
+func sound() -> StringName:
+	return &"sword_swing"
+
+
 func prepare(enemy: Enemy) -> void:
 	var from := enemy.global_position + Vector3.UP * 0.2
 	var to := from + enemy.to_target().normalized() * (enemy.to_target().length() + overshoot)

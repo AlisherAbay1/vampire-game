@@ -4,8 +4,10 @@ extends Node
 
 signal changed
 signal gained(ability: AbilityInstance)
+signal fused
 
 const SLOTS := 7
+const LIBRARY := "res://abilities/data/"
 
 var owned: Dictionary[StringName, AbilityInstance] = {}
 ## Идентификаторы в ячейках, пустая строка означает пустую ячейку.
@@ -37,6 +39,19 @@ func learn(data: AbilityData) -> AbilityInstance:
 	gained.emit(ability)
 	changed.emit()
 	return ability
+
+
+## Вспоминает случайные способности, которых ещё нет.
+func learn_random(count: int) -> void:
+	var files := Array(ResourceLoader.list_directory(LIBRARY))
+	files.shuffle()
+	for file: String in files:
+		if count <= 0:
+			return
+		var ability: AbilityData = load(LIBRARY + file)
+		if not knows(ability.id):
+			learn(ability)
+			count -= 1
 
 
 ## Кладёт способность в ячейку. Если она уже лежит в другой, они меняются местами.
@@ -84,6 +99,7 @@ func fuse(first: StringName, second: StringName) -> AbilityInstance:
 	_equip(result.data.id)
 	select_id(result.data.id)
 	gained.emit(result)
+	fused.emit()
 	changed.emit()
 	return result
 

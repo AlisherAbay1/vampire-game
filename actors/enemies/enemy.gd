@@ -136,9 +136,8 @@ func in_attack_range(distance: float) -> bool:
 func pick_attack(distance: float) -> EnemyAttack:
 	var sees := sees_target()
 	var fitting := data.attacks.filter(
-		func(attack: EnemyAttack) -> bool: return (
-			attack.fits(distance) and (sees or not attack.needs_sight())
-		)
+		func(attack: EnemyAttack) -> bool:
+			return attack.fits(distance) and (sees or not attack.needs_sight())
 	)
 	var weights := PackedFloat32Array()
 	for attack: EnemyAttack in fitting:

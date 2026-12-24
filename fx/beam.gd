@@ -47,7 +47,7 @@ func _physics_process(delta: float) -> void:
 	if _tick_left <= 0.0:
 		_tick_left = tick
 		Fx.burst(get_parent(), to, color, width * 1.6, 0.25)
-		Fx.runes(get_parent(), from, color, accent, width * 1.5, tick * 1.6, (to - from))
+		Fx.runes(get_parent(), from, color, accent, width * 1.5, tick * 1.6, to - from)
 		on_tick.call(from, to)
 
 

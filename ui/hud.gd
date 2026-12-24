@@ -10,7 +10,7 @@ extends CanvasLayer
 @onready var _score: Label = $Score
 @onready var _hint: Label = $Hint
 @onready var _controls: Label = $Controls
-@onready var _flash: ColorRect = $Flash
+@onready var _blood: BloodOverlay = $Blood
 @onready var _hits: HitIndicator = $Hits
 @onready var _thirst: ThirstBar = $Thirst
 @onready var _stats: StatsPanel = $Stats
@@ -19,6 +19,7 @@ extends CanvasLayer
 
 func _ready() -> void:
 	_health.bind(player.health)
+	_blood.bind(player)
 	_abilities.bind(player.abilities)
 	player.abilities.gained.connect(_on_ability_gained)
 	player.damaged.connect(_on_damaged)
@@ -61,8 +62,6 @@ func _announce_boss(boss: Boss, format: String) -> void:
 
 func _on_damaged(angle: float) -> void:
 	_hits.add(angle)
-	_flash.color.a = 0.25
-	create_tween().tween_property(_flash, "color:a", 0.0, 0.4)
 
 
 func _on_stat_leveled(kind: PlayerStats.Kind, level: int) -> void:

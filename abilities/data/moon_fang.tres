@@ -26,3 +26,4 @@ noun = "Клык"
 essence = "луны"
 gesture = 3
 accent = Color(0.05, 0.05, 0.2, 1)
+sound = &"cast_blade"

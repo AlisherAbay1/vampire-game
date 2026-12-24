@@ -24,3 +24,4 @@ noun = "Легион"
 essence = "теней"
 gesture = 1
 accent = Color(0.1, 0.6, 1, 1)
+sound = &"cast_magic"

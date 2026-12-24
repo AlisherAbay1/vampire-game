@@ -114,9 +114,7 @@ func _random_type() -> EnemyData:
 		func(data: EnemyData) -> bool: return session.kills >= data.unlock_kills
 	)
 	if _is_roof_hunt():
-		var hunters := unlocked.filter(
-			func(data: EnemyData) -> bool: return data.reaches_roofs()
-		)
+		var hunters := unlocked.filter(func(data: EnemyData) -> bool: return data.reaches_roofs())
 		unlocked = unlocked if hunters.is_empty() else hunters
 	var weights := PackedFloat32Array()
 	for data: EnemyData in unlocked:

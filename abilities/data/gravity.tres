@@ -31,4 +31,5 @@ noun = "Пресс"
 essence = "тяжести"
 gesture = 2
 accent = Color(1, 0.2, 0.9, 1)
+sound = &"earth"
 statuses = Array[ExtResource("4")]([SubResource("r2")])

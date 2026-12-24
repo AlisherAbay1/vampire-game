@@ -35,4 +35,5 @@ noun = "Гнев"
 essence = "грома"
 gesture = 1
 accent = Color(0.4, 0.7, 1, 1)
+sound = &"lightning"
 statuses = Array[ExtResource("4")]([SubResource("r2")])

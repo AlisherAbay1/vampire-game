@@ -81,7 +81,9 @@ func spell_scale() -> float:
 
 ## Во сколько раз быстрее перезаряжаются способности.
 func recharge_scale() -> float:
-	return 1.0 + minf(_levels[Kind.SORCERY] * 0.012, 0.4) + Profile.bonus(UpgradeData.Effect.RECHARGE)
+	return (
+		1.0 + minf(_levels[Kind.SORCERY] * 0.012, 0.4) + Profile.bonus(UpgradeData.Effect.RECHARGE)
+	)
 
 
 func _step(kind: Kind) -> float:

@@ -8,7 +8,8 @@ const RIGHT := Vector3(0.25, -0.25, -0.5)
 const FIST := Vector3(0.0, -0.028, -0.095)
 const REST_BLADE := Vector3(-0.5, 0, 0.12)
 const CLAW_REACH := 0.52
-const BLADE_REACH := 0.46
+const BLADE_REACH := 0.52
+const BLADE_LENGTH := 1.0
 
 ## Руки тянутся к жертве.
 var reaching := false
@@ -221,11 +222,12 @@ func _mirrored(path: ArmSwing) -> ArmSwing:
 
 
 func _trail(path: ArmSwing, weapon: WeaponData) -> void:
-	var trail: SlashTrail
-	if weapon.is_claws():
-		trail = SlashTrail.create(path, weapon.trail_color, 4, 0.95, 0.3)
-	else:
-		trail = SlashTrail.create(path, weapon.trail_color, 1, 1.25, 0.75)
+	var color := weapon.trail_color
+	var trail := (
+		SlashTrail.claws(path, color, 0.95, 0.3)
+		if weapon.is_claws()
+		else SlashTrail.blade(path, color, BLADE_REACH, BLADE_LENGTH)
+	)
 	add_child(trail)
 	trail.play(path)
 

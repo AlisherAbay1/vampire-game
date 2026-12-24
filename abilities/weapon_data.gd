@@ -16,6 +16,8 @@ extends Resource
 @export var combo: Array[SwingData] = []
 ## Сколько можно ждать, не теряя серию.
 @export var combo_window := 0.9
+@export var swing_sound: StringName = &"claw_swing"
+@export var hit_sound: StringName = &"hit_flesh"
 @export var light_color := Color(1.0, 0.45, 0.12)
 
 

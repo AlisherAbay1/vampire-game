@@ -12,7 +12,9 @@ const COOLDOWN_BONUS := 0.7
 const MIN_COOLDOWN := 1.2
 ## Больше стратегий разом не увидеть и не посчитать, лишние усиливают уже взятые.
 const MAX_DELIVERIES := 6
-const RANKS: Array[String] = ["", "", " II", " III", " IV", " V", " VI", " VII", " VIII", " IX", " X"]
+const RANKS: Array[String] = [
+	"", "", " II", " III", " IV", " V", " VI", " VII", " VIII", " IX", " X"
+]
 
 static var _recipes: Array[FusionRecipe] = []
 
@@ -49,6 +51,7 @@ static func _blend(first: AbilityData, second: AbilityData) -> AbilityData:
 	result.description = "Слияние: «%s» и «%s» вместе." % [first.title, second.title]
 	result.school = first.school
 	result.gesture = first.gesture
+	result.sound = first.sound
 	result.color = first.color
 	result.accent = second.color
 	result.is_fusion = true

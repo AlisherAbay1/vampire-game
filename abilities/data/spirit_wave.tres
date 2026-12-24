@@ -22,3 +22,4 @@ deliveries = Array[ExtResource("3")]([SubResource("r1")])
 noun = "Волна"
 essence = "духа"
 accent = Color(1, 1, 1, 1)
+sound = &"wind"

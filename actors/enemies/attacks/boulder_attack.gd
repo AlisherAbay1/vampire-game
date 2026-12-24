@@ -7,6 +7,10 @@ extends EnemyAttack
 @export var size := 0.6
 
 
+func sound() -> StringName:
+	return &"earth"
+
+
 func reaches_roofs() -> bool:
 	return true
 

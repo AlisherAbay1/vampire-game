@@ -25,7 +25,7 @@ float noise(vec2 p) {
 
 void fragment() {
 	float behind = head - UV.x;
-	float tail = smoothstep(0.0, 0.03, behind) * exp(-behind * 2.6);
+	float tail = smoothstep(0.0, 0.03, behind) * exp(-behind * 2.0);
 	float ends = smoothstep(0.0, 0.18, UV.x) * smoothstep(1.0, 0.86, UV.x);
 	float across;
 	float core;
@@ -36,7 +36,7 @@ void fragment() {
 	} else {
 		// Полумесяц: острая внешняя кромка и рваный шлейф внутрь.
 		float streak = noise(vec2(UV.x * 3.0 - head * 2.0, UV.y * 26.0));
-		across = pow(UV.y, 1.6) * smoothstep(1.0, 0.96, UV.y) * (0.35 + streak * 0.8);
+		across = pow(UV.y, 0.9) * smoothstep(1.0, 0.96, UV.y) * (0.35 + streak * 0.8);
 		core = smoothstep(0.84, 0.95, UV.y) * smoothstep(1.0, 0.97, UV.y);
 	}
 	float hot = exp(-behind * 9.0);

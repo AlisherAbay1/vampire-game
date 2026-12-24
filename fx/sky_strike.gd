@@ -51,6 +51,7 @@ func _land() -> void:
 	if look == Look.LIGHTNING:
 		Fx.bolt(parent, global_position + Vector3.UP * HEIGHT, global_position, color, 0.14, 0.3)
 	Fx.burst(parent, global_position + Vector3.UP * 0.5, color, radius, 0.45)
+	EventBus.impact.emit(global_position, clampf(radius * 0.13, 0.25, 1.0))
 	Fx.shockwave(parent, global_position, color, radius * 1.2, accent)
 	if look != Look.BLADE:
 		Fx.pillar(parent, global_position, color, accent, radius * 0.45, 9.0 + radius)

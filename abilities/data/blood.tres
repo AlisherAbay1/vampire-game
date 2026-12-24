@@ -21,6 +21,7 @@ school = 0
 color = Color(1, 0.08, 0.25, 1)
 accent = Color(0.2, 0, 0.05, 1)
 gesture = 1
+sound = &"blood_magic"
 noun = "Буря"
 essence = "крови"
 damage = 30.0

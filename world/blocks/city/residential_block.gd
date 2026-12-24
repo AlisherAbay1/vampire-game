@@ -31,9 +31,7 @@ func _house(kit: CityKit, at: Vector3, out: Vector3) -> void:
 		false
 	)
 	kit.box(
-		at + Vector3.UP * (size.y + 0.7),
-		size * Vector3(1, 0, 1) + Vector3(0.1, 0.6, 0.1),
-		roof
+		at + Vector3.UP * (size.y + 0.7), size * Vector3(1, 0, 1) + Vector3(0.1, 0.6, 0.1), roof
 	)
 	_balconies(kit, at, size, out)
 	_shop(kit, at, size, out)

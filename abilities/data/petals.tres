@@ -35,4 +35,5 @@ noun = "Лепестки"
 essence = "сакуры"
 gesture = 3
 accent = Color(1, 1, 1, 1)
+sound = &"wind"
 statuses = Array[ExtResource("4")]([SubResource("r2")])

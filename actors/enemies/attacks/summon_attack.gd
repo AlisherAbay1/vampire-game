@@ -7,6 +7,10 @@ extends EnemyAttack
 @export var crowd_limit := 11
 
 
+func sound() -> StringName:
+	return &"monster_growl"
+
+
 func strike(enemy: Enemy) -> void:
 	if enemy.get_tree().get_nodes_in_group(&"enemies").size() > crowd_limit:
 		return

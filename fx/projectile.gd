@@ -88,6 +88,8 @@ func _trace(to: Vector3) -> Dictionary:
 
 func _explode(point: Vector3, collider: Object) -> void:
 	Fx.burst(get_parent(), point, color, maxf(blast_radius, size * 3.0))
+	if blast_radius > 1.5:
+		EventBus.impact.emit(point, clampf(blast_radius * 0.12, 0.25, 1.0))
 	impact.call(point, collider)
 
 
@@ -175,9 +177,13 @@ func _build_orbit() -> Node3D:
 		arc.material_override = Fx.glow_material(Color(accent, 0.8), 3.0)
 		arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		orbit.add_child(arc)
-	orbit.create_tween().set_loops().tween_property(
-		orbit, "rotation", Vector3(TAU, TAU * 2.0, 0), 1.1
-	).as_relative()
+	(
+		orbit
+		. create_tween()
+		. set_loops()
+		. tween_property(orbit, "rotation", Vector3(TAU, TAU * 2.0, 0), 1.1)
+		. as_relative()
+	)
 	return orbit
 
 

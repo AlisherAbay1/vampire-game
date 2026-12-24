@@ -31,4 +31,5 @@ noun = "Туман"
 essence = "яда"
 gesture = 2
 accent = Color(0.9, 1, 0.2, 1)
+sound = &"cast_magic"
 statuses = Array[ExtResource("4")]([SubResource("r2")])

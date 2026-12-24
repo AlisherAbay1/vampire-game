@@ -22,6 +22,7 @@ func physics_update(delta: float) -> void:
 	enemy.attack_cooldown = _attack.cooldown
 	if not enemy.target.is_dead():
 		_attack.strike(enemy)
+		EventBus.enemy_struck.emit(enemy, _attack)
 	# Атака могла сама сменить состояние, например прыжком.
 	if machine.current == self:
 		machine.transition(&"Chase")

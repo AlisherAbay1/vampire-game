@@ -10,6 +10,10 @@ extends EnemyAttack
 @export var shape := Projectile.Shape.ORB
 
 
+func sound() -> StringName:
+	return &"shot"
+
+
 func strike(enemy: Enemy) -> void:
 	var height := 1.1 if ring else enemy.data.height * 0.62
 	var from := enemy.global_position + Vector3.UP * height

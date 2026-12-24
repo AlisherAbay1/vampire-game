@@ -20,7 +20,10 @@ const COLORS := {
 }
 ## Настроение -> [скорость, урон].
 const EFFECTS := {
-	Mood.SATED: [1.1, 1.25], Mood.CALM: [1.0, 1.0], Mood.HUNGRY: [0.92, 0.8], Mood.FRENZY: [1.3, 1.8]
+	Mood.SATED: [1.1, 1.25],
+	Mood.CALM: [1.0, 1.0],
+	Mood.HUNGRY: [0.92, 0.8],
+	Mood.FRENZY: [1.3, 1.8]
 }
 
 @export var drain_per_second := 1.0
@@ -47,7 +50,9 @@ func start() -> void:
 func _physics_process(delta: float) -> void:
 	if not active or _player.is_dead():
 		return
-	_set_value(value - drain_per_second * (1.0 - Profile.bonus(UpgradeData.Effect.SLOW_THIRST)) * delta)
+	_set_value(
+		value - drain_per_second * (1.0 - Profile.bonus(UpgradeData.Effect.SLOW_THIRST)) * delta
+	)
 	if mood == Mood.SATED:
 		_player.health.heal(sated_healing * delta)
 	elif mood == Mood.FRENZY and _player.health.current > 5.0:

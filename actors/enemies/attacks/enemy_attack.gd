@@ -28,6 +28,10 @@ func needs_sight() -> bool:
 	return true
 
 
+func sound() -> StringName:
+	return &"heavy_swing"
+
+
 ## Начало замаха: здесь можно предупредить игрока.
 func prepare(_enemy: Enemy) -> void:
 	pass

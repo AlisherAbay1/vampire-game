@@ -49,4 +49,5 @@ cooldown = 24.0
 deliveries = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2"), SubResource("r3")])
 is_fusion = true
 rank = 1
+sound = &"cast_magic"
 statuses = Array[ExtResource("6")]([SubResource("r4")])

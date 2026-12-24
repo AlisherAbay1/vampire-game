@@ -18,6 +18,7 @@ const DAMAGE_PER_LEVEL := 0.25
 ## Второй цвет эффектов. Прозрачный значит, что цвет один.
 @export var accent := Color.TRANSPARENT
 @export var gesture := Gesture.PUSH
+@export var sound: StringName = &"cast_magic"
 @export var damage := 40.0
 ## Перезарядка начинается, когда действие закончилось.
 @export var cooldown := 3.0

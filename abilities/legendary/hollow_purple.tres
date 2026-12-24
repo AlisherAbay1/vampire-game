@@ -25,3 +25,4 @@ deliveries = Array[ExtResource("3")]([SubResource("r1")])
 is_fusion = true
 rank = 1
 accent = Color(1, 0.2, 0.4, 1)
+sound = &"cast_magic"

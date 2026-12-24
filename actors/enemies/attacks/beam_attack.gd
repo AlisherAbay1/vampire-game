@@ -10,6 +10,10 @@ extends EnemyAttack
 @export var tracking := 4.5
 
 
+func sound() -> StringName:
+	return &"fire"
+
+
 func prepare(enemy: Enemy) -> void:
 	Fx.burst(enemy.get_parent(), _muzzle(enemy), enemy.data.color, 1.0, windup)
 

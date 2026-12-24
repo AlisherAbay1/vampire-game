@@ -35,7 +35,5 @@ func _stall(kit: CityKit, at: Vector3, side: float) -> void:
 func _garland(kit: CityKit, at: Vector3) -> void:
 	for i in 7:
 		var share := i / 6.0 - 0.5
-		SnowProps.paper_lantern(
-			kit, at + Vector3(share * 9.0, 2.6 * share * share, 0), 0.42
-		)
+		SnowProps.paper_lantern(kit, at + Vector3(share * 9.0, 2.6 * share * share, 0), 0.42)
 	kit.light(at, Color(1.0, 0.35, 0.15), 1.2, 8.0)

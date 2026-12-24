@@ -16,9 +16,7 @@ func enter(params: Dictionary) -> void:
 	var rise := enemy.target.global_position.y - enemy.global_position.y
 	# Запас высоты, чтобы перемахнуть через край крыши.
 	rise += 1.0 if rise > 1.0 else 0.0
-	enemy.velocity.y = (
-		rise / _attack.flight_time + EnemyMover.GRAVITY * _attack.flight_time * 0.5
-	)
+	enemy.velocity.y = (rise / _attack.flight_time + EnemyMover.GRAVITY * _attack.flight_time * 0.5)
 	enemy.mover.airborne = false
 	var warning := Hazard.new()
 	warning.radius = _attack.landing_radius
@@ -36,6 +34,7 @@ func physics_update(delta: float) -> void:
 	_time_left -= delta
 	if _time_left > 0.0:
 		return
+	EventBus.impact.emit(enemy.global_position, clampf(enemy.data.radius * 0.7, 0.25, 0.9))
 	Fx.shockwave(enemy.get_parent(), enemy.global_position, WARNING, _attack.landing_radius)
 	if enemy.target_distance() <= _attack.landing_radius + 0.4:
 		enemy.target.take_hit(_attack.hit(enemy))

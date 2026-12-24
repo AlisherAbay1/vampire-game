@@ -89,9 +89,12 @@ static func burst(parent: Node, pos: Vector3, color: Color, radius: float, time 
 	sphere.global_position = pos
 	sphere.scale = Vector3.ONE * 0.2
 	var tween := sphere.create_tween().set_parallel()
-	tween.tween_property(sphere, "scale", Vector3.ONE * radius * 2.0, time).set_ease(
-		Tween.EASE_OUT
-	).set_trans(Tween.TRANS_CUBIC)
+	(
+		tween
+		. tween_property(sphere, "scale", Vector3.ONE * radius * 2.0, time)
+		. set_ease(Tween.EASE_OUT)
+		. set_trans(Tween.TRANS_CUBIC)
+	)
 	tween.tween_method(_fader(mat), 1.0, 0.0, time)
 	tween.chain().tween_callback(sphere.queue_free)
 	var core := MeshInstance3D.new()
@@ -147,9 +150,12 @@ static func shockwave(
 	var ring := _flat_quad(parent, pos + Vector3.UP * 0.12, mat)
 	ring.scale = Vector3.ONE * 0.3
 	var tween := ring.create_tween().set_parallel()
-	tween.tween_property(ring, "scale", Vector3.ONE * radius, 0.45).set_ease(
-		Tween.EASE_OUT
-	).set_trans(Tween.TRANS_CUBIC)
+	(
+		tween
+		. tween_property(ring, "scale", Vector3.ONE * radius, 0.45)
+		. set_ease(Tween.EASE_OUT)
+		. set_trans(Tween.TRANS_CUBIC)
+	)
 	tween.tween_method(_fader(mat), 1.0, 0.0, 0.5)
 	tween.chain().tween_callback(ring.queue_free)
 	if radius > 3.0:
@@ -175,9 +181,12 @@ static func runes(
 		circle.quaternion = Quaternion(Vector3.UP, normal.normalized())
 	circle.scale = Vector3.ONE * radius * 0.2
 	var grow := circle.create_tween()
-	grow.tween_property(circle, "scale", Vector3.ONE * radius, minf(time * 0.35, 0.3)).set_trans(
-		Tween.TRANS_BACK
-	).set_ease(Tween.EASE_OUT)
+	(
+		grow
+		. tween_property(circle, "scale", Vector3.ONE * radius, minf(time * 0.35, 0.3))
+		. set_trans(Tween.TRANS_BACK)
+		. set_ease(Tween.EASE_OUT)
+	)
 	var fade := circle.create_tween()
 	fade.tween_method(_fader(mat), 0.0, 1.0, minf(time * 0.2, 0.15))
 	fade.tween_interval(time * 0.45)
@@ -263,9 +272,7 @@ static func _play_once(p: CPUParticles3D, parent: Node, pos: Vector3) -> void:
 
 
 ## Кровь из раны: струя по ходу удара и лужа на земле.
-static func blood(
-	parent: Node3D, pos: Vector3, push: Vector3, color: Color, amount: float
-) -> void:
+static func blood(parent: Node3D, pos: Vector3, push: Vector3, color: Color, amount: float) -> void:
 	var drops := CPUParticles3D.new()
 	var drop := SphereMesh.new()
 	drop.radius = 0.05

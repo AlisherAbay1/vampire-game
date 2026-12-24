@@ -27,6 +27,7 @@ static func raise(
 	structure.position = at + Vector3.DOWN * extents.y
 	structure.rotation.y = turn
 	parent.add_child(structure)
+	EventBus.impact.emit(at, 0.3)
 	return structure
 
 

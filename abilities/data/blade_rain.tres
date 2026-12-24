@@ -34,4 +34,5 @@ noun = "Дождь"
 essence = "клинков"
 gesture = 1
 accent = Color(1, 0.3, 0.1, 1)
+sound = &"cast_blade"
 statuses = Array[ExtResource("4")]([SubResource("r2")])

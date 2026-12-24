@@ -47,7 +47,9 @@ func _bite() -> void:
 		if enemy in _bitten:
 			continue
 		_bitten.append(enemy)
-		enemy.take_hit(Hit.new(player.melee.claw_damage() * 0.8, Vector3.ZERO, player.global_position))
+		enemy.take_hit(
+			Hit.new(player.melee.claw_damage() * 0.8, Vector3.ZERO, player.global_position)
+		)
 		player.thirst.feed(BITE_BLOOD)
 
 

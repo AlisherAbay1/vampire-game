@@ -64,9 +64,7 @@ static func timber_walls(kit: CityKit, at: Vector3, size: Vector3, solid := true
 		for k: float in [-0.375, 0.125, 0.375]:
 			if kit.rng.randf() < 0.75:
 				var window := spin * Vector3(wide * k, size.y * 0.33, face)
-				kit.box(
-					at + window, Vector3(wide * 0.2, size.y * 0.5, 0.06), paper, false, angles
-				)
+				kit.box(at + window, Vector3(wide * 0.2, size.y * 0.5, 0.06), paper, false, angles)
 				var bar := spin * Vector3(wide * k, size.y * 0.33, face + 0.04)
 				kit.box(at + bar, Vector3(0.06, size.y * 0.5, 0.05), wood, false, angles)
 
@@ -91,9 +89,19 @@ static func torii(kit: CityKit, at: Vector3, scale := 1.0, turn := 0.0) -> void:
 	var spin := Basis.from_euler(Vector3(0, turn, 0))
 	var angles := Vector3(0, turn, 0)
 	for side: float in [-1.0, 1.0]:
-		kit.cylinder(at + spin * Vector3(2.6 * side, 2.7, 0) * scale, 0.28 * scale, 5.4 * scale, red)
-	kit.box(at + spin * Vector3(0, 5.6, 0) * scale, Vector3(7.2, 0.45, 0.7) * scale, red, true, angles)
+		kit.cylinder(
+			at + spin * Vector3(2.6 * side, 2.7, 0) * scale, 0.28 * scale, 5.4 * scale, red
+		)
 	kit.box(
-		at + spin * Vector3(0, 5.95, 0) * scale, Vector3(7.6, 0.25, 0.9) * scale, snow(kit), false, angles
+		at + spin * Vector3(0, 5.6, 0) * scale, Vector3(7.2, 0.45, 0.7) * scale, red, true, angles
 	)
-	kit.box(at + spin * Vector3(0, 4.4, 0) * scale, Vector3(6.4, 0.32, 0.32) * scale, red, false, angles)
+	kit.box(
+		at + spin * Vector3(0, 5.95, 0) * scale,
+		Vector3(7.6, 0.25, 0.9) * scale,
+		snow(kit),
+		false,
+		angles
+	)
+	kit.box(
+		at + spin * Vector3(0, 4.4, 0) * scale, Vector3(6.4, 0.32, 0.32) * scale, red, false, angles
+	)

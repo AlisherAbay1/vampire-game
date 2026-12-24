@@ -9,6 +9,8 @@ const RECOVER := 0.72
 ## Клинок сначала отстаёт от руки, потом обгоняет её.
 const LAG := 1.0
 const LEAD := 0.35
+## Насколько клинок поднят над плоскостью удара: так его видно из глаз.
+const RAISED := 0.75
 
 var data: SwingData
 var pivot := Vector3.ZERO
@@ -26,7 +28,7 @@ func _init(swing: SwingData, side: float) -> void:
 	var roll := deg_to_rad(swing.roll_degrees)
 	_across = Vector3(cos(roll), sin(roll), 0)
 	normal = Vector3(-sin(roll), cos(roll), 0)
-	pivot = Vector3(side * 0.08, -0.13, 0.0)
+	pivot = Vector3(side * 0.1, -0.1, 0.0)
 
 
 func strike_start() -> float:
@@ -45,9 +47,7 @@ func direction(share: float) -> Vector3:
 
 ## Насколько удар владеет рукой: 0 в начале и конце, 1 посередине.
 func weight(progress: float) -> float:
-	return (
-		smoothstep(0.0, WINDUP * 0.9, progress) * (1.0 - smoothstep(RECOVER, 1.0, progress))
-	)
+	return smoothstep(0.0, WINDUP * 0.9, progress) * (1.0 - smoothstep(RECOVER, 1.0, progress))
 
 
 func hand(progress: float, reach: float) -> Transform3D:
@@ -55,7 +55,9 @@ func hand(progress: float, reach: float) -> Transform3D:
 	var up := Vector3.UP
 	if data.kind == SwingData.Kind.THRUST:
 		var push := _strike_share(progress)
-		position = Vector3(_side * lerpf(0.3, 0.06, push), lerpf(-0.24, -0.15, push), lerpf(-0.2, -0.78, push))
+		position = Vector3(
+			_side * lerpf(0.3, 0.06, push), lerpf(-0.24, -0.15, push), lerpf(-0.2, -0.78, push)
+		)
 	else:
 		position = pivot + direction(_strike_share(progress)) * reach
 		# Ладонь смотрит туда, куда бьёт.
@@ -66,14 +68,19 @@ func hand(progress: float, reach: float) -> Transform3D:
 
 ## Поворот клинка: Y вдоль лезвия, X по ходу удара.
 func blade(progress: float) -> Basis:
-	var share := _strike_share(progress)
 	if data.kind == SwingData.Kind.THRUST:
 		var tip := Vector3(-0.05 * _side, 0.12, -1.0).normalized()
 		return _blade_basis(tip, Vector3.RIGHT)
+	var share := _strike_share(progress)
+	return _blade_basis(blade_direction(share), _motion(share))
+
+
+## Куда смотрит остриё в этой доле дуги.
+func blade_direction(share: float) -> Vector3:
 	var angle := deg_to_rad(lerpf(data.from_degrees, data.to_degrees, share))
 	var turn := signf(data.to_degrees - data.from_degrees)
 	var tip_angle := angle + turn * lerpf(-LAG, LEAD, smoothstep(0.0, 1.0, share))
-	return _blade_basis(_at_angle(tip_angle), _motion(share))
+	return (_at_angle(tip_angle) + normal * RAISED).normalized()
 
 
 func _blade_basis(tip: Vector3, motion: Vector3) -> Basis:
@@ -83,6 +90,11 @@ func _blade_basis(tip: Vector3, motion: Vector3) -> Basis:
 
 func _strike_share(progress: float) -> float:
 	var share := clampf((progress - WINDUP) / (STRIKE - WINDUP), 0.0, 1.0)
+	return ease_strike(share)
+
+
+## Удар срывается с места и тормозит в конце.
+static func ease_strike(share: float) -> float:
 	return 1.0 - pow(1.0 - share, 2.4)
 
 

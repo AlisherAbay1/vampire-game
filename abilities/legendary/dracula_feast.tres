@@ -37,3 +37,4 @@ life_steal = 0.25
 is_fusion = true
 rank = 1
 accent = Color(0.1, 0, 0, 1)
+sound = &"blood_magic"

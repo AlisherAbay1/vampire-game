@@ -18,6 +18,7 @@ const SUITES: Array[Script] = [
 	preload("res://tests/suites/fusion_suite.gd"),
 	preload("res://tests/suites/boss_suite.gd"),
 	preload("res://tests/suites/session_suite.gd"),
+	preload("res://tests/suites/arms_suite.gd"),
 ]
 
 ## Проверки не трогают сохранение игрока. Файл не записывается, пока его не попросят.

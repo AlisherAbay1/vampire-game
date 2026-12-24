@@ -56,4 +56,5 @@ deliveries = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2"), SubR
 is_fusion = true
 rank = 1
 gesture = 2
+sound = &"fire"
 statuses = Array[ExtResource("6")]([SubResource("r4")])

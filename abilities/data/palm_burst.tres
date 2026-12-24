@@ -29,4 +29,5 @@ cooldown = 2.6
 deliveries = Array[ExtResource("3")]([SubResource("r1")])
 noun = "Ладонь"
 essence = "взрывов"
+sound = &"cast_body"
 statuses = Array[ExtResource("4")]([SubResource("r2")])

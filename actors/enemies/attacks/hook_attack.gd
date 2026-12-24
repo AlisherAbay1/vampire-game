@@ -5,6 +5,10 @@ extends ProjectileAttack
 @export var pull := 17.0
 
 
+func sound() -> StringName:
+	return &"chain"
+
+
 func reaches_roofs() -> bool:
 	return true
 

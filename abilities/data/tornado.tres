@@ -27,3 +27,4 @@ noun = "Смерч"
 essence = "урагана"
 gesture = 4
 accent = Color(1, 1, 1, 1)
+sound = &"wind"

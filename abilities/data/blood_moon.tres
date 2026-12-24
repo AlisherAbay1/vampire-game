@@ -33,4 +33,5 @@ noun = "Луна"
 essence = "алой луны"
 gesture = 1
 accent = Color(0.3, 0, 0.1, 1)
+sound = &"blood_magic"
 statuses = Array[ExtResource("4")]([SubResource("r2")])

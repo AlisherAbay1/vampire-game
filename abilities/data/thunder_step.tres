@@ -25,3 +25,4 @@ noun = "Вспышка"
 essence = "громового шага"
 gesture = 3
 accent = Color(1, 1, 1, 1)
+sound = &"lightning"

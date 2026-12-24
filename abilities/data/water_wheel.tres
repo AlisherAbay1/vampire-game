@@ -27,3 +27,4 @@ noun = "Колесо"
 essence = "воды"
 gesture = 1
 accent = Color(0.8, 1, 1, 1)
+sound = &"cast_blade"

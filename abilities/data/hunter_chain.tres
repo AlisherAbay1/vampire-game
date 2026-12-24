@@ -28,4 +28,5 @@ noun = "Цепь"
 essence = "серебра"
 gesture = 4
 accent = Color(1, 0.8, 0.5, 1)
+sound = &"chain"
 statuses = Array[ExtResource("4")]([SubResource("r2")])

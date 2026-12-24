@@ -40,9 +40,7 @@ func pose(motion: MonsterMotion) -> Dictionary:
 
 
 func lift(motion: MonsterMotion) -> float:
-	return (
-		absf(sin(motion.walk * 0.9)) * 0.1 * motion.move + sin(motion.time * 2.4) * 0.008
-	)
+	return absf(sin(motion.walk * 0.9)) * 0.1 * motion.move + sin(motion.time * 2.4) * 0.008
 
 
 func kneel_pose() -> Dictionary:

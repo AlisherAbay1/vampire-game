@@ -25,3 +25,4 @@ noun = "Поток"
 essence = "звёзд"
 gesture = 3
 accent = Color(1, 0.5, 1, 1)
+sound = &"cast_blade"

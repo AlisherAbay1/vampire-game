@@ -11,6 +11,7 @@ config/features=PackedStringArray("4.4", "Forward Plus")
 EventBus="*res://autoload/event_bus.gd"
 Profile="*res://autoload/profile.gd"
 Router="*res://autoload/router.gd"
+Sound="*res://autoload/sound.gd"
 
 [debug]
 

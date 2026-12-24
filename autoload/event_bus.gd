@@ -5,7 +5,11 @@ extends Node
 @warning_ignore_start("unused_signal")
 
 signal enemy_hurt(enemy: Enemy, hit: Hit)
+## Замах кончился, враг бьёт.
+signal enemy_struck(enemy: Enemy, attack: EnemyAttack)
 signal enemy_defeated(enemy: Enemy, absorbed: bool)
+## Что-то взорвалось или рухнуло. strength: 0.3 слабо, 1 очень сильно.
+signal impact(point: Vector3, strength: float)
 signal boss_appeared(boss: Boss)
 signal boss_stage_changed(boss: Boss)
 signal boss_defeated(boss: Boss)

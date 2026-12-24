@@ -25,3 +25,4 @@ noun = "Клинок"
 essence = "тьмы"
 gesture = 3
 accent = Color(0.1, 0, 0.05, 1)
+sound = &"cast_blade"

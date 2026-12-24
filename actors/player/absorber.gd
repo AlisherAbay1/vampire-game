@@ -2,6 +2,8 @@ class_name Absorber
 extends Node
 ## Поглощение ослабленных врагов: лечит и отдаёт их способности.
 
+signal started
+
 @export var reach := 4.0
 @export var duration := 0.8
 @export var heal := 25.0
@@ -35,6 +37,7 @@ func start() -> void:
 	_victim = target
 	_time_left = duration
 	target.start_absorption()
+	started.emit()
 	Fx.drain(_player.get_parent(), target.center(), _player, target.data.color, duration)
 
 

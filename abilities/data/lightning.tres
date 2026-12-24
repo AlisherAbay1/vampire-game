@@ -16,6 +16,7 @@ school = 0
 color = Color(0.7, 0.5, 1, 1)
 accent = Color(1, 1, 1, 1)
 gesture = 0
+sound = &"lightning"
 noun = "Молния"
 essence = "грозы"
 damage = 45.0
