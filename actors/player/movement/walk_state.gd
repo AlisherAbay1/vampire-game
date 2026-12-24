@@ -20,7 +20,7 @@ func enter(params: Dictionary) -> void:
 func physics_update(delta: float) -> void:
 	_wall_pause -= delta
 	_track_ground(delta)
-	motor.fall(delta)
+	_drop(delta)
 	_move(delta)
 	if Input.is_action_just_pressed(&"jump"):
 		_try_jump()
@@ -40,6 +40,17 @@ func _track_ground(delta: float) -> void:
 	else:
 		_air_time += delta
 		_fall_speed = maxf(-player.velocity.y, 0.0)
+
+
+## Крылья держат в воздухе, без них вампир просто падает.
+func _drop(delta: float) -> void:
+	if not player.body.has_wings():
+		motor.fall(delta)
+		return
+	var rising := Input.is_action_pressed(&"jump") and _air_time > 0.25
+	if not rising:
+		motor.fall(delta, PlayerBody.GLIDE_SHARE if player.velocity.y < 0.0 else 1.0)
+	player.body.glide(rising, delta)
 
 
 func _move(delta: float) -> void:

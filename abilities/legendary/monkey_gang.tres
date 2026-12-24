@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/ally_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://actors/enemies/servants/monkey_cub.tres" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+form = ExtResource("3")
+count = 6
+seconds = 30.0
+landing_radius = 4.0
+distance = 7.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("5")
+kind = 4
+duration = 0.5
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"monkey_gang"
+title = "Обезьянья банда"
+description = "Шесть обезьян-разбойников с посохами. Никто не знает, кого они ударят следующим."
+school = 0
+element = 3
+color = Color(1, 0.65, 0.2, 1)
+damage = 120.0
+cooldown = 26.0
+deliveries = Array[ExtResource("4")]([SubResource("r1")])
+is_fusion = true
+rank = 1
+gesture = 1
+accent = Color(1, 0.2, 0.1, 1)
+sound = &"earth"
+statuses = Array[ExtResource("5")]([SubResource("r2")])

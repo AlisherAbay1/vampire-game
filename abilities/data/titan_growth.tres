@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/form_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://abilities/forms/titan.tres" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+form = ExtResource("3")
+duration = 14.0
+burst_radius = 8.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("5")
+kind = 4
+duration = 0.6
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"titan_growth"
+title = "Рост титана"
+description = "Ты вырастаешь выше фонарей: шаги давят врагов, кулаки сметают толпу. По мотивам «Атаки титанов»."
+school = 2
+element = 3
+color = Color(1, 0.62, 0.35, 1)
+damage = 90.0
+cooldown = 26.0
+deliveries = Array[ExtResource("4")]([SubResource("r1")])
+noun = "Великан"
+essence = "титана"
+gesture = 1
+accent = Color(1, 0.9, 0.6, 1)
+sound = &"earth"
+statuses = Array[ExtResource("5")]([SubResource("r2")])

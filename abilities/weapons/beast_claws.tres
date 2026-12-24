@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://abilities/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/swing_data.gd" id="2"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+hand = 0
+kind = 0
+roll_degrees = 42.0
+from_degrees = 76.0
+to_degrees = -70.0
+duration = 0.3
+contact = 0.34
+power = 0.9
+push_scale = 1
+lunge = 2.0
+weight = 0.2
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2")
+hand = 1
+kind = 0
+roll_degrees = -42.0
+from_degrees = -76.0
+to_degrees = 70.0
+duration = 0.3
+contact = 0.34
+power = 0.9
+push_scale = 1
+lunge = 2.0
+weight = 0.2
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("2")
+hand = 0
+kind = 0
+roll_degrees = -20.0
+from_degrees = 76.0
+to_degrees = -74.0
+duration = 0.3
+contact = 0.34
+power = 1.0
+push_scale = 1
+lunge = 2.0
+weight = 0.25
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("2")
+hand = 1
+kind = 0
+roll_degrees = 20.0
+from_degrees = -76.0
+to_degrees = 74.0
+duration = 0.3
+contact = 0.34
+power = 1.0
+push_scale = 1
+lunge = 2.0
+weight = 0.25
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("2")
+hand = 2
+kind = 0
+roll_degrees = 52.0
+from_degrees = 76.0
+to_degrees = -60.0
+duration = 0.42
+contact = 0.34
+power = 1.8
+push_scale = 2
+lunge = 7.0
+weight = 0.7
+
+[resource]
+script = ExtResource("1")
+combo = Array[ExtResource("2")]([SubResource("r1"), SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r5")])
+trail_color = Color(1, 0.2, 0.1, 0.95)
+reach = 3.2
+half_angle_degrees = 80.0
+cooldown = 0.24
+push = 4.0
+damage = 24.0
+heal_on_hit = 4.0

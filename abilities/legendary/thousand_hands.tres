@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/form_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://abilities/forms/six_arms.tres" id="3"]
+[ext_resource type="Script" path="res://abilities/deliveries/flurry_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="5"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="6"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+form = ExtResource("3")
+duration = 16.0
+burst_radius = 7.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+hits = 100
+interval = 0.03
+reach = 8.0
+finisher = 14.0
+push = 0.5
+look = 1
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("6")
+kind = 4
+duration = 0.6
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"thousand_hands"
+title = "Тысячерукий"
+description = "Рук столько, что их не успевают сосчитать. Касаний ещё больше."
+school = 2
+element = 8
+color = Color(1, 0.85, 0.4, 1)
+damage = 45.0
+cooldown = 14.0
+deliveries = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
+is_fusion = true
+rank = 1
+gesture = 1
+accent = Color(1, 1, 1, 1)
+sound = &"cast_body"
+statuses = Array[ExtResource("6")]([SubResource("r3")])

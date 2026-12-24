@@ -98,6 +98,13 @@ func set_aura(color: Color) -> void:
 	_skin.set_aura(color)
 
 
+## Природа чужой способности проступает на теле.
+func set_coat(essence: AbilityData, second: AbilityData) -> void:
+	_skin.set_coat(MatterCoat.material(essence, second))
+	var bounds := AABB(Vector3(-0.5, 0.1, -0.5) * _size, Vector3(1.0, 1.6, 1.0) * _size)
+	add_child(MatterCoat.haze(essence, bounds))
+
+
 ## Превращает модель в тёмную тень с горящей кромкой.
 func make_shadow(color: Color) -> void:
 	_skin.make_shadow(color)

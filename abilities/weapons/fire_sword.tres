@@ -82,6 +82,7 @@ model = ExtResource("2")
 reach = 4.2
 half_angle_degrees = 84.0
 cooldown = 0.38
+matter = 2
 push = 7.0
 combo = Array[ExtResource("3")]([SubResource("r1"), SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r5")])
 swing_sound = &"sword_swing"

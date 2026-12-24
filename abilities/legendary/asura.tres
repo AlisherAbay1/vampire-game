@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/form_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://abilities/forms/six_arms.tres" id="3"]
+[ext_resource type="Resource" path="res://abilities/data/sword.tres" id="4"]
+[ext_resource type="Script" path="res://abilities/deliveries/weapon_delivery.gd" id="5"]
+[ext_resource type="Resource" path="res://abilities/weapons/fire_sword.tres" id="6"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="7"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="8"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="9"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+form = ExtResource("3")
+duration = 17.0
+burst_radius = 7.0
+essences = Array[ExtResource("1")]([ExtResource("4")])
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("7")
+count = 6
+spread_degrees = 70.0
+speed = 26.0
+size = 1.0
+pierce = true
+shape = 1
+lifetime = 1.2
+power = 0.4
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+weapon = ExtResource("6")
+duration = 17.0
+offhand = ExtResource("6")
+payload = Array[ExtResource("8")]([SubResource("r2")])
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("9")
+kind = 0
+duration = 5.0
+strength = 0.3
+
+[resource]
+script = ExtResource("1")
+id = &"asura"
+title = "Асура"
+description = "Шесть рук, и в каждой по огненному мечу."
+school = 2
+color = Color(1, 0.42, 0.12, 1)
+damage = 130.0
+cooldown = 20.0
+deliveries = Array[ExtResource("8")]([SubResource("r1"), SubResource("r3")])
+is_fusion = true
+rank = 1
+gesture = 3
+accent = Color(1, 0.85, 0.35, 1)
+sound = &"fire"
+statuses = Array[ExtResource("9")]([SubResource("r4")])

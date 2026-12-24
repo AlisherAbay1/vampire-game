@@ -31,12 +31,22 @@ func cast(context: CastContext) -> void:
 			context.repeat(count, STEP, _raise_part.bind(_layout(context), context))
 
 
+func lands() -> bool:
+	return shape not in [Shape.PILLAR, Shape.BRIDGE]
+
+
+func landings() -> int:
+	return 1
+
+
 ## Места и повороты глыб: [точка, поворот].
 func _layout(context: CastContext) -> Array[Array]:
 	var forward := context.forward()
 	var right := forward.cross(Vector3.UP)
 	var turn := context.caster.rotation.y
-	var center := context.position() + forward * distance
+	var center := context.position()
+	if not context.is_remote():
+		center += forward * distance
 	var places: Array[Array] = []
 	for i in count:
 		# От середины к краям: 0, 1, -1, 2, -2...

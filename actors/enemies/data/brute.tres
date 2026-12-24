@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
 
 [ext_resource type="Resource" path="res://abilities/data/toad_call.tres" id="own_toad_call"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
@@ -12,6 +12,8 @@
 [ext_resource type="Resource" path="res://abilities/data/stone_wall.tres" id="9"]
 [ext_resource type="Resource" path="res://abilities/data/earth_pillar.tres" id="10"]
 [ext_resource type="Script" path="res://abilities/ability_data.gd" id="11"]
+[ext_resource type="Resource" path="res://abilities/data/titan_growth.tres" id="12"]
+[ext_resource type="Resource" path="res://abilities/data/monkey_call.tres" id="13"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -45,7 +47,7 @@ radius = 0.65
 health = 140.0
 speed = 3.0
 attacks = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
-abilities = Array[ExtResource("11")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("own_toad_call")])
+abilities = Array[ExtResource("11")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("own_toad_call"), ExtResource("12"), ExtResource("13")])
 unlock_kills = 0
 spawn_weight = 1.4
 blood = 12.0

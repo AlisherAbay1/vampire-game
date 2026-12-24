@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BodyForm" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/body_form.gd" id="1"]
+[ext_resource type="Resource" path="res://abilities/weapons/beast_claws.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/beast_arm_l.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/beast_arm_r.glb" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"werewolf"
+speed = 1.5
+jump = 1.45
+damage = 1.25
+claws = ExtResource("2")
+left_hand = ExtResource("3")
+right_hand = ExtResource("4")

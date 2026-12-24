@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/ally_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://actors/enemies/servants/toad.tres" id="3"]
+[ext_resource type="Resource" path="res://abilities/data/ice_age.tres" id="4"]
+[ext_resource type="Script" path="res://abilities/deliveries/nova_delivery.gd" id="5"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="6"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="7"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("5")
+radius = 16.0
+push = 0.0
+look = 2
+power = 0.5
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2")
+form = ExtResource("3")
+seconds = 40.0
+landing_radius = 10.0
+essences = Array[ExtResource("1")]([ExtResource("4")])
+payload = Array[ExtResource("6")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("7")
+kind = 3
+duration = 2.5
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"frost_toad"
+title = "Ледяной жабий владыка"
+description = "Жаба изо льда приземляется, и улица вокруг неё замерзает. Дышит ледяными копьями и колет землю шипами."
+school = 0
+element = 1
+color = Color(0.45, 0.8, 1, 1)
+damage = 190.0
+cooldown = 28.0
+deliveries = Array[ExtResource("6")]([SubResource("r2")])
+is_fusion = true
+rank = 1
+gesture = 1
+accent = Color(1, 1, 1, 1)
+sound = &"ice"
+statuses = Array[ExtResource("7")]([SubResource("r3")])

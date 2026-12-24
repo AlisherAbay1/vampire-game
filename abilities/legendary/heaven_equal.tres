@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/weapon_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://abilities/weapons/golden_staff.tres" id="3"]
+[ext_resource type="Script" path="res://abilities/deliveries/ally_delivery.gd" id="4"]
+[ext_resource type="Resource" path="res://actors/enemies/servants/monkey.tres" id="5"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="6"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="7"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+weapon = ExtResource("3")
+duration = 18.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+form = ExtResource("5")
+seconds = 30.0
+landing_radius = 8.0
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("7")
+kind = 4
+duration = 0.8
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"heaven_equal"
+title = "Равный небу"
+description = "Царь обезьян встаёт рядом, а его посох оказывается у тебя в руках и достаёт через улицу."
+school = 1
+element = 3
+color = Color(1, 0.72, 0.2, 1)
+damage = 170.0
+cooldown = 24.0
+deliveries = Array[ExtResource("6")]([SubResource("r1"), SubResource("r2")])
+is_fusion = true
+rank = 1
+gesture = 3
+accent = Color(1, 0.15, 0.1, 1)
+sound = &"earth"
+statuses = Array[ExtResource("7")]([SubResource("r3")])

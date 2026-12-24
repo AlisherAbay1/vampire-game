@@ -39,6 +39,8 @@ var homing := 0.0
 var prey: Actor
 var lifetime := 4.0
 var blast_radius := 0.0
+## Срабатывает и без цели, когда кончается полёт.
+var bursts_at_end := false
 ## Слой тех, в кого можно попасть, кроме стен.
 var target_mask := 0
 ## impact(point: Vector3, collider: Object)
@@ -79,7 +81,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	lifetime -= delta
 	if lifetime <= 0.0:
-		if blast_radius > 0.0:
+		if blast_radius > 0.0 or bursts_at_end:
 			_explode(global_position, null)
 		queue_free()
 		return

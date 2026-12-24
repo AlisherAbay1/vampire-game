@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/ally_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://actors/enemies/servants/toad.tres" id="3"]
+[ext_resource type="Resource" path="res://actors/enemies/servants/snake.tres" id="4"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="5"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="6"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+form = ExtResource("3")
+seconds = 35.0
+landing_radius = 8.0
+distance = 8.0
+bearing_degrees = -30.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2")
+form = ExtResource("4")
+seconds = 35.0
+landing_radius = 8.0
+distance = 8.0
+bearing_degrees = 30.0
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("6")
+kind = 1
+duration = 5.0
+strength = 0.3
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("6")
+kind = 4
+duration = 0.8
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"two_sages"
+title = "Договор двух зверей"
+description = "Жаба и змея терпеть друг друга не могут, но врагов терпят ещё меньше."
+school = 0
+element = 8
+color = Color(0.85, 0.4, 0.6, 1)
+damage = 170.0
+cooldown = 32.0
+deliveries = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
+is_fusion = true
+rank = 1
+gesture = 1
+accent = Color(0.7, 1, 0.3, 1)
+sound = &"earth"
+statuses = Array[ExtResource("6")]([SubResource("r3"), SubResource("r4")])

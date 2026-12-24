@@ -74,7 +74,7 @@ func refresh_air() -> void:
 
 
 func jump(boost := 1.0) -> void:
-	_player.velocity.y = jump_velocity * boost * _player.stats.jump_scale()
+	_player.velocity.y = jump_velocity * boost * _player.stats.jump_scale() * _player.body.jump()
 	jumped.emit()
 
 

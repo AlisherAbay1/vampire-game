@@ -19,10 +19,31 @@ const AIMED_SHARE := 0.6
 
 func cast(context: CastContext) -> void:
 	var center := context.position() if around_self else context.aim_point(reach)
-	context.repeat(count, interval, _drop.bind(center, context))
+	var fuse := LandingFuse.new(self, context, count)
+	context.repeat(count, interval, _drop.bind(center, context, fuse))
 
 
-func _drop(index: int, center: Vector3, context: CastContext) -> void:
+func role() -> Role:
+	return Role.CARRIER
+
+
+func lands() -> bool:
+	return true
+
+
+func landings() -> int:
+	return 1
+
+
+func is_brief() -> bool:
+	return count <= 8 and radius <= 8.0
+
+
+func accepts(part: AbilityDelivery) -> bool:
+	return part.lands()
+
+
+func _drop(index: int, center: Vector3, context: CastContext, fuse: LandingFuse) -> void:
 	var point := center
 	if scatter > 0.0 and (index > 0 or around_self):
 		point = _scattered(center, context)
@@ -36,6 +57,7 @@ func _drop(index: int, center: Vector3, context: CastContext) -> void:
 	strike.impact = func(place: Vector3) -> void:
 		context.shake(clampf(radius * 0.06, 0.1, 0.9))
 		context.strike_area(place, radius, 1.0, push)
+		fuse.fire(place)
 	strike.place(context.world(), point)
 
 

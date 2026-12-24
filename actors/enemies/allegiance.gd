@@ -5,6 +5,8 @@ extends Node
 
 const THRALLS := &"allies"
 const THRALL_AURA := Color(0.25, 1.0, 0.5)
+## Призванный зверь и так ни на кого не похож, кромка его цвета не забивает.
+const CALLED_SHADE := 0.75
 const CHARM_AURA := Color(1.0, 0.1, 0.35)
 const LOOK_TIME := 0.5
 const SIGHT := 38.0
@@ -75,7 +77,7 @@ func foe_mask() -> int:
 
 func aura() -> Color:
 	if is_thrall:
-		return THRALL_AURA
+		return THRALL_AURA.darkened(CALLED_SHADE) if _body.data.is_called else THRALL_AURA
 	return CHARM_AURA if is_charmed() else Color.TRANSPARENT
 
 

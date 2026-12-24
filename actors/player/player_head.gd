@@ -4,6 +4,7 @@ extends Camera3D
 
 const EYES := 1.68
 const FALLEN := 0.35
+const HEADROOM := 0.5
 const BASE_FOV := 78.0
 const DASH_FOV := 100.0
 const HAND := Vector3(-0.25, -0.2, -0.7)
@@ -12,6 +13,8 @@ const HAND := Vector3(-0.25, -0.2, -0.7)
 
 ## Крен при беге по стене и в полёте.
 var lean := 0.0
+## Во сколько раз вампир выше обычного.
+var height := 1.0
 
 var _shake := 0.0
 var _dip := 0.0
@@ -54,7 +57,9 @@ func update(speed: float, dashing: bool, fallen: bool, delta: float) -> void:
 	fov = lerpf(fov, wanted, minf(delta * 12.0, 1.0))
 	# Поверженный вампир падает на землю.
 	_dip = move_toward(_dip, 0.0, delta * 1.6)
-	position.y = move_toward(position.y, FALLEN if fallen else EYES - _dip, delta * 4.0)
+	position.y = move_toward(
+		position.y, FALLEN if fallen else _eye_level() - _dip, delta * 4.0 * maxf(height, 1.0)
+	)
 	_tilt = lerpf(_tilt, 0.7 if fallen else lean, minf(delta * 7.0, 1.0))
 	_roll_speed += (-_roll * 220.0 - _roll_speed * 20.0) * minf(delta, 0.02)
 	_roll += _roll_speed * minf(delta, 0.02)
@@ -72,6 +77,20 @@ func direction() -> Vector3:
 ## Откуда вылетают снаряды: левая ладонь.
 func hand_position() -> Vector3:
 	return global_position + global_basis * HAND
+
+
+## Великан не пробивает головой потолок.
+func _eye_level() -> float:
+	var wanted := EYES * height
+	if height <= 1.0:
+		return wanted
+	var from := _body.global_position + Vector3.UP * EYES * 0.8
+	var up := _body.global_position + Vector3.UP * (wanted + HEADROOM)
+	var query := PhysicsRayQueryParameters3D.create(from, up, Layers.WORLD)
+	var ceiling := get_world_3d().direct_space_state.intersect_ray(query)
+	if ceiling.is_empty():
+		return wanted
+	return maxf(ceiling.position.y - HEADROOM - _body.global_position.y, EYES * 0.9)
 
 
 ## Откуда и куда летит снаряд: [точка, направление]. ahead: на сколько он больше ладони.

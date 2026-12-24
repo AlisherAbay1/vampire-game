@@ -10,12 +10,26 @@ extends AbilityDelivery
 
 
 func cast(context: CastContext) -> void:
-	context.repeat(count, time + 0.1, _dash.bind(context))
+	var fuse := LandingFuse.new(self, context, count)
+	context.repeat(count, time + 0.1, _dash.bind(context, fuse))
 
 
-func _dash(_index: int, context: CastContext) -> void:
+func role() -> Role:
+	return Role.CARRIER
+
+
+func accepts(part: AbilityDelivery) -> bool:
+	return part.lands()
+
+
+## Груз остаётся там, где рывок закончился.
+func _dash(_index: int, context: CastContext, fuse: LandingFuse) -> void:
 	if context.is_caster_busy():
 		return
+	if fuse.is_loaded():
+		var stop := context.caster.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+		stop.tween_interval(time + 0.02)
+		stop.tween_callback(func() -> void: fuse.fire(context.position()))
 	DashTrail.follow(context.caster, context.paint, width, time)
 	context.caster.motor.dash(
 		speed,

@@ -25,5 +25,14 @@ enum Kind { SLASH, THRUST }
 @export var weight := 0.3
 
 
+## Тот же удар другой рукой.
+func mirrored() -> SwingData:
+	var other: SwingData = duplicate()
+	other.roll_degrees = -roll_degrees
+	other.from_degrees = -from_degrees
+	other.to_degrees = -to_degrees
+	return other
+
+
 func contact_time() -> float:
 	return duration * contact

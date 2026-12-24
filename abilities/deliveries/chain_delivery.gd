@@ -11,9 +11,7 @@ extends AbilityDelivery
 
 func cast(context: CastContext) -> void:
 	var from := context.hand()
-	var current := Targeting.along_ray(
-		context.space(), context.tree(), context.eyes(), context.look_direction(), reach
-	)
+	var current := _first(context)
 	if current == null:
 		Lightning.strike(context.world(), from, context.aim_point(reach), context.color())
 		return
@@ -25,6 +23,22 @@ func cast(context: CastContext) -> void:
 		from = current.center()
 		context.strike(current)
 		current = Targeting.nearest(context.tree(), from, jump_reach, struck)
+
+
+func lands() -> bool:
+	return true
+
+
+func is_brief() -> bool:
+	return true
+
+
+func _first(context: CastContext) -> Enemy:
+	if context.is_remote():
+		return Targeting.nearest(context.tree(), context.position(), jump_reach)
+	return Targeting.along_ray(
+		context.space(), context.tree(), context.eyes(), context.look_direction(), reach
+	)
 
 
 func _grow(factor: float) -> void:

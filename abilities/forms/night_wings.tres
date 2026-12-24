@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BodyForm" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://abilities/body_form.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"night_wings"
+speed = 1.25
+jump = 1.2
+hurt = 0.8
+damage = 1.2
+wings = true

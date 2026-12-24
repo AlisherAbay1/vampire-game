@@ -50,7 +50,9 @@ func _launch(enemy: Enemy, from: Vector3, dir: Vector3) -> void:
 	var projectile := Projectile.new()
 	projectile.velocity = dir * speed
 	projectile.color = enemy.data.color
+	projectile.accent = enemy.data.second_color()
 	projectile.size = size
+	projectile.matter = enemy.data.matter()
 	projectile.shape = shape
 	projectile.homing = homing
 	projectile.prey = enemy.target

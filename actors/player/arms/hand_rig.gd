@@ -10,17 +10,22 @@ const LAYER := 1 << 1
 var curl := 0.0
 
 var _skeleton: Skeleton3D
+var _meshes: Array[MeshInstance3D] = []
 var _side := 1.0
 var _time := randf() * 10.0
 
 
-static func create(model: PackedScene, side: float) -> HandRig:
+## mirrored: левая рука из модели правой.
+static func create(model: PackedScene, side: float, mirrored := false) -> HandRig:
 	var rig := HandRig.new()
 	rig._side = side
 	var instance: Node3D = model.instantiate()
+	if mirrored:
+		instance.scale.x = -1.0
 	rig.add_child(instance)
 	for mesh: MeshInstance3D in instance.find_children("*", "MeshInstance3D", true, false):
 		prepare(mesh)
+		rig._meshes.append(mesh)
 	rig._skeleton = instance.find_children("*", "Skeleton3D", true, false)[0]
 	return rig
 
@@ -31,6 +36,12 @@ static func prepare(mesh: MeshInstance3D) -> void:
 	mesh.layers = LAYER
 	mesh.extra_cull_margin = 2.0
 	CreatureSkin.apply(mesh)
+
+
+## Чужая природа поверх кожи, null возвращает обычную.
+func wear(coat: ShaderMaterial) -> void:
+	for mesh in _meshes:
+		mesh.material_overlay = coat
 
 
 func _process(delta: float) -> void:

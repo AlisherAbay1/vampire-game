@@ -5,17 +5,20 @@ extends Node3D
 
 const LEFT := Vector3(-0.25, -0.25, -0.5)
 const RIGHT := Vector3(0.25, -0.25, -0.5)
-const CLAW_REACH := 0.52
+## Лишние руки: верхняя и нижняя пара.
+const UPPER := Vector3(0.44, 0.13, -0.62)
+const LOWER := Vector3(0.52, -0.3, -0.62)
+const EXTRA_DELAY := 0.06
 
 ## Руки тянутся к жертве.
 var reaching := false
 ## Рука опирается о стену: -1 слева, 1 справа, 0 нет.
 var bracing := 0.0
 
-var _left: HandRig
-var _right: HandRig
-var _grip: HandRig
-var _blade: HeldBlade
+var _left: VampireArm
+var _right: VampireArm
+var _extra: Array[VampireArm] = []
+var _weapon: WeaponData
 var _aura: OmniLight3D
 
 var _walk := 0.0
@@ -32,10 +35,8 @@ var _brace := 0.0
 
 
 func _ready() -> void:
-	_left = _hand("arm_l", -1.0)
-	_right = _hand("arm_r", 1.0)
-	_grip = _hand("arm_r_grip", 1.0)
-	_blade = HeldBlade.new(_grip)
+	_left = _add_arm(-1.0)
+	_right = _add_arm(1.0)
 	_aura = _lamp(Vector3(-0.1, -0.1, -0.7), Color.WHITE, 0.0, 7.0)
 	_lamp(Vector3(0, 0.25, 0.1), Color(0.75, 0.75, 1.0), 0.35, 1.6)
 	# Ночное зрение вампира: слабый свет вокруг, чтобы враги не терялись в темноте.
@@ -46,7 +47,8 @@ func _ready() -> void:
 
 
 func swing(weapon: WeaponData, data: SwingData) -> void:
-	_swing = ArmSwing.new(data, -1.0 if data.hand == SwingData.Hand.LEFT else 1.0)
+	var side := -1.0 if data.hand == SwingData.Hand.LEFT else 1.0
+	_swing = ArmSwing.new(data, side, not weapon.is_claws())
 	_swing_time = 0.0
 	if data.kind == SwingData.Kind.THRUST:
 		_stab_streak(weapon)
@@ -63,7 +65,33 @@ func hold_frame(time: float) -> void:
 
 ## Берёт оружие в руку. Для когтей рука пустая.
 func hold(weapon: WeaponData) -> void:
-	_blade.hold(weapon)
+	_weapon = weapon
+	_right.hold(weapon)
+	_left.hold(weapon.offhand)
+	for arm in _extra:
+		arm.hold(weapon)
+
+
+## Тело изменилось: лишние руки, другая кожа и кисти.
+func reshape(body: PlayerBody) -> void:
+	var wanted := body.extra_pairs() * 2
+	while _extra.size() > wanted:
+		_extra.pop_back().queue_free()
+	while _extra.size() < wanted:
+		var arm := _add_arm(-1.0 if _extra.size() % 2 == 0 else 1.0)
+		if _weapon:
+			arm.hold(_weapon)
+		_extra.append(arm)
+	var coat := body.coat()
+	var left_hand: PackedScene = null
+	var right_hand: PackedScene = null
+	for form in body.forms():
+		left_hand = form.left_hand if form.left_hand else left_hand
+		right_hand = form.right_hand if form.right_hand else right_hand
+	for arm in _all():
+		arm.stretch = body.stretch()
+		arm.change_hand(left_hand if arm.side < 0.0 else right_hand)
+		arm.wear(coat)
 
 
 ## Жест и магический круг у ладони.
@@ -75,7 +103,7 @@ func cast(ability: AbilityInstance) -> void:
 	_aura.light_energy = 0.9
 	var palm := to_global(Vector3(-0.1, -0.08, -0.85))
 	Fx.runes(self, palm, data.color, data.second_color(), 0.15, 0.5, global_basis.z)
-	if CastGesture.is_two_handed(_gesture) and not _blade.is_held():
+	if CastGesture.is_two_handed(_gesture) and not _right.is_armed():
 		var other := to_global(Vector3(0.16, -0.08, -0.85))
 		Fx.runes(self, other, data.color, data.second_color(), 0.15, 0.5, global_basis.z)
 
@@ -88,11 +116,8 @@ func look(offset: Vector2) -> void:
 func animate(velocity: Vector3, grounded: bool, delta: float) -> void:
 	_advance(velocity, grounded, delta)
 	_sway_with_body(velocity)
-	_right.visible = _blade.drawn < 0.5
-	_grip.visible = not _right.visible
-	_pose_left()
-	_pose_right()
-	_blade.pose(_swing, _swing_time)
+	_pose_arms()
+	_pose_extra()
 
 
 func _advance(velocity: Vector3, grounded: bool, delta: float) -> void:
@@ -105,7 +130,8 @@ func _advance(velocity: Vector3, grounded: bool, delta: float) -> void:
 	_aura.light_energy = move_toward(_aura.light_energy, 0.0, delta * 5.0)
 	_reach = move_toward(_reach, 1.0 if reaching else 0.0, delta * 7.0)
 	_brace = lerpf(_brace, bracing, minf(delta * 10.0, 1.0))
-	_blade.update(delta)
+	for arm in _all():
+		arm.update(delta)
 	if _hold_time > 0.0:
 		_hold_time -= delta
 	elif _swing:
@@ -126,41 +152,60 @@ func _sway_with_body(velocity: Vector3) -> void:
 	rotation = Vector3(_sway.y * 1.2, -_sway.x * 1.5, -_sway.x * 2.0 + cos(_walk) * 0.012 * share)
 
 
-func _pose_left() -> void:
-	var rest := _rest(LEFT, -1.0)
-	var curl := 0.15
-	if _gesture_time < CastGesture.DURATION:
-		var key := CastGesture.sample(_gesture, _gesture_time)
-		rest = Transform3D(Basis.from_euler(key.rotation), key.position)
-		curl = key.curl
-	_left.transform = rest
-	_left.curl = lerpf(curl, 0.9, _reach * (0.5 + 0.5 * sin(_time * 14.0)))
-	if _swing and _swing.data.hand != SwingData.Hand.RIGHT:
-		_apply_swing(_left, _swing.mirrored() if _is_both() else _swing, CLAW_REACH)
-
-
-func _pose_right() -> void:
-	_right.transform = _rest(RIGHT, 1.0)
-	_right.curl = 0.15
-	if _gesture_time < CastGesture.DURATION and CastGesture.is_two_handed(_gesture):
+func _pose_arms() -> void:
+	var gesturing := _gesture_time < CastGesture.DURATION
+	var left := _rest(LEFT, -1.0)
+	var left_curl := 0.15
+	var right := _rest(RIGHT, 1.0)
+	var right_curl := 0.15
+	if gesturing:
 		var key := CastGesture.sample(_gesture, _gesture_time)
 		var turn: Vector3 = key.rotation
 		var place: Vector3 = key.position
-		_right.transform = Transform3D(
-			Basis.from_euler(turn * Vector3(1, -1, -1)), place * Vector3(-1, 1, 1)
+		if not _left.is_armed():
+			left = Transform3D(Basis.from_euler(turn), place)
+			left_curl = key.curl
+		if CastGesture.is_two_handed(_gesture) and not _right.is_armed():
+			var mirrored := Basis.from_euler(turn * Vector3(1, -1, -1))
+			right = Transform3D(mirrored, place * Vector3(-1, 1, 1))
+			right_curl = key.curl
+	left_curl = lerpf(left_curl, 0.9, _reach * (0.5 + 0.5 * sin(_time * 14.0)))
+	_left.pose(left, left_curl, _swing_of(-1.0), _swing_time)
+	_right.pose(right, right_curl, _swing_of(1.0), _swing_time)
+
+
+## Лишние руки держатся веером по бокам и бьют вслед за главными.
+func _pose_extra() -> void:
+	for i in _extra.size():
+		var arm := _extra[i]
+		var pair := i / 2
+		var above := pair % 2 == 0
+		# Клинки лишних рук расходятся веером и не закрывают врага.
+		var splay := arm.side * (-0.55 if arm.is_armed() else 0.0)
+		var wave := sin(_time * 1.9 + i * 1.3) * 0.02
+		var place := UPPER if above else LOWER
+		place = Vector3(place.x * arm.side, place.y + wave, place.z)
+		var turn := Vector3(
+			0.5 if above else 0.2, arm.side * 0.35, splay + arm.side * (0.5 if above else -0.3)
 		)
-		_right.curl = key.curl
-	_grip.transform = _rest(RIGHT + Vector3.DOWN * (1.0 - _blade.drawn) * 0.6, 1.0)
-	if _swing and _swing.data.hand != SwingData.Hand.LEFT:
-		_apply_swing(_right, _swing, CLAW_REACH)
-		_apply_swing(_grip, _swing, HeldBlade.REACH)
+		var rest := Transform3D(Basis.from_euler(turn), place)
+		var path := _swing_of(arm.side)
+		if path == null and _swing:
+			path = _swing.mirrored()
+		if path:
+			path = path.shifted(34.0 if above else -34.0)
+		var delay := EXTRA_DELAY * (pair + 1)
+		arm.pose(rest, 0.2, path, clampf(_swing_time - delay, 0.0, INF))
 
 
-func _apply_swing(hand: HandRig, path: ArmSwing, reach: float) -> void:
-	var progress := _swing_time / path.data.duration
-	var share := path.weight(progress)
-	hand.transform = hand.transform.interpolate_with(path.hand(progress, reach), share)
-	hand.curl = lerpf(hand.curl, -0.35, share)
+## Удар, который достался руке с этой стороны, или null.
+func _swing_of(side: float) -> ArmSwing:
+	if _swing == null:
+		return null
+	if _is_both():
+		return _swing if side > 0.0 else _swing.mirrored()
+	var swings_left := _swing.data.hand == SwingData.Hand.LEFT
+	return _swing if swings_left == (side < 0.0) else null
 
 
 ## Положение без дела: на бегу руки ходят, у стены одна упирается.
@@ -197,10 +242,16 @@ func _stab_streak(weapon: WeaponData) -> void:
 	)
 
 
-func _hand(model_name: String, side: float) -> HandRig:
-	var rig := HandRig.create(load("res://assets/models/%s.glb" % model_name), side)
-	add_child(rig)
-	return rig
+func _add_arm(side: float) -> VampireArm:
+	var arm := VampireArm.new(side)
+	add_child(arm)
+	return arm
+
+
+func _all() -> Array[VampireArm]:
+	var arms: Array[VampireArm] = [_left, _right]
+	arms.append_array(_extra)
+	return arms
 
 
 func _lamp(at: Vector3, color: Color, energy: float, reach: float) -> OmniLight3D:

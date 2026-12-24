@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
 
 [ext_resource type="Resource" path="res://abilities/data/water_dragon.tres" id="own_water_dragon"]
 [ext_resource type="Resource" path="res://abilities/data/plague_swarm.tres" id="own_plague_swarm"]
@@ -12,6 +12,8 @@
 [ext_resource type="Resource" path="res://abilities/data/water_wheel.tres" id="7"]
 [ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
 [ext_resource type="Resource" path="res://actors/enemies/data/slime_small.tres" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/snake_call.tres" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/rubber_arms.tres" id="11"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -46,7 +48,7 @@ radius = 0.85
 health = 130.0
 speed = 3.4
 attacks = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
-abilities = Array[ExtResource("8")]([ExtResource("6"), ExtResource("7"), ExtResource("own_swamp"), ExtResource("own_plague_swarm"), ExtResource("own_water_dragon")])
+abilities = Array[ExtResource("8")]([ExtResource("6"), ExtResource("7"), ExtResource("own_swamp"), ExtResource("own_plague_swarm"), ExtResource("own_water_dragon"), ExtResource("10"), ExtResource("11")])
 unlock_kills = 8
 spawn_weight = 1.3
 gait = 3

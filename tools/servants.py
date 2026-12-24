@@ -1,9 +1,11 @@
-"""Слуги вампира: двойник, которого он призывает, и исполинская жаба."""
+"""Слуги вампира: двойник, которого он призывает, исполинские жаба, змея и обезьяна."""
 import numpy as np
 
 from anatomy import *  # noqa: F403
-from gear import chain, hair, strap
-from sculpt import V, Model, basis, belt, cone, ell
+from gear import chain, hair, mane, strap
+from rigs import SEGMENTS, scales, serpent_tail
+from sculpt import V, Model, basis, belt, cone, ell, unit
+from snow_beasts import coat
 
 
 def double():
@@ -96,4 +98,114 @@ def toad():
     return m
 
 
-ALL = (double, toad)
+def snake():
+    """Исполинская змея: поднятая шея с капюшоном, рога и фиолетовые узоры."""
+    j = {"hips": (None, V(0, 0.42, 0.1)), "spine": ("hips", V(0, 0.8, 0.12)), "chest": ("spine", V(0, 1.2, 0.02)),
+         "neck": ("chest", V(0, 1.58, -0.14)), "head": ("neck", V(0, 1.86, -0.3)), "jaw": ("head", V(0, 1.82, -0.36))}
+    for i in range(SEGMENTS):
+        t = i / (SEGMENTS - 1)
+        at = V(0.42 * np.sin(t * 6.0) * (0.35 + t * 0.6), 0.2 - 0.1 * t, 0.4 + 2.7 * t)
+        j[f"seg{i}"] = ("hips" if i == 0 else f"seg{i - 1}", at)
+    m = Model("snake", j, 1.0)
+    p = m.pos
+    back, belly, mark = (0.27, 0.3, 0.4), (0.62, 0.55, 0.42), (0.3, 0.07, 0.45)
+    tail = m.group("tail", "leather", k=0.03, res=0.0165, bump=0.005, bump_freq=16, keep=0.3)
+    serpent_tail(m, tail, back, belly, 0.24)
+    line = [p[n] for n in ("hips", "spine", "chest", "neck", "head")]
+    s = m.group("skin", "leather", k=0.05, res=0.0135, bump=0.005, bump_freq=18, keep=0.3)
+    radius = (0.24, 0.225, 0.2, 0.16, 0.13)
+    names = ("hips", "spine", "chest", "neck")
+    for i in range(4):
+        s.add(cone(line[i], line[i + 1], radius[i], radius[i + 1]), names[i], back)
+        along = unit(line[i + 1] - line[i])
+        front = unit(V(0, 0, -1) - along * along[2] * -1)
+        for k in range(5):
+            t = (k + 0.5) / 5
+            r = radius[i] + (radius[i + 1] - radius[i]) * t
+            at = line[i] + (line[i + 1] - line[i]) * t
+            s.add(ell(at + front * r * 0.42, V(r * 0.8, 0.045, r * 0.7), basis(along, front)), names[i], np.array(belly) * (0.85 + 0.3 * (k % 2)), 0.006)
+    # Капюшон раскрыт в стороны, узор на нём похож на глаза.
+    for x, _ in SIDES:
+        s.add(ell(V(x * 0.2, 1.52, -0.04), V(0.23, 0.34, 0.07)), "neck", back, 0.06)
+        s.add(ell(V(x * 0.22, 1.55, -0.098), V(0.1, 0.16, 0.03)), "neck", mark, 0.02)
+        s.add(ell(V(x * 0.22, 1.56, 0.035), V(0.11, 0.17, 0.03)), "neck", mark, 0.02)
+    o = p["head"]
+    s.add(ell(o + V(0, 0.05, -0.02), V(0.17, 0.125, 0.2)), "head", back)
+    s.add(ell(o + V(0, 0.03, -0.22), V(0.12, 0.075, 0.18)), "head", back, 0.05)
+    s.add(ell(o + V(0, -0.1, -0.17), V(0.115, 0.04, 0.2)), "jaw", belly, 0.02)
+    s.cut(ell(o + V(0, -0.045, -0.24), V(0.15, 0.022, 0.2)), 0.012)
+    for x, _ in SIDES:
+        s.add(ell(o + V(x * 0.1, 0.13, -0.09), V(0.06, 0.03, 0.1)), "head", back, 0.03)
+    fang = m.group("bone", k=0.003, res=0.0085, keep=0.5)
+    for x, _ in SIDES:
+        fang.add(cone(o + V(x * 0.07, 0.0, -0.33), o + V(x * 0.075, -0.17, -0.3), 0.018, 0.002), "head", (0.92, 0.9, 0.82))
+        fang.add(cone(o + V(x * 0.05, -0.08, -0.31), o + V(x * 0.05, -0.02, -0.33), 0.011, 0.002), "jaw", (0.92, 0.9, 0.82))
+    horns(m, [(0.09, 0.15, 0.04), (0.14, 0.27, 0.12), (0.12, 0.38, 0.26)], 0.035, mark, 1.0)
+    e = m.group("eyes", res=0.008, keep=0.6, k=0, glow=(1.0, 0.85, 0.1, 3.5))
+    slit = m.group("slit", "leather", k=0, res=0.007)
+    tongue = m.group("tongue", "skin", k=0.004, res=0.0075, keep=0.5)
+    for x, _ in SIDES:
+        e.add(ell(o + V(x * 0.118, 0.085, -0.15), 0.036), "head", (1, 0.85, 0.15))
+        slit.add(ell(o + V(x * 0.15, 0.087, -0.165), V(0.008, 0.028, 0.008)), "head", (0.02, 0.01, 0.01))
+        tongue.add(cone(o + V(0, -0.055, -0.44), o + V(x * 0.05, -0.07, -0.58), 0.009, 0.003), "jaw", (0.7, 0.05, 0.15))
+    tongue.add(cone(o + V(0, -0.055, -0.2), o + V(0, -0.055, -0.45), 0.014, 0.009), "jaw", (0.7, 0.05, 0.15))
+    points = []
+    for i in range(120):
+        t = (i % 30) / 29
+        k = min(int(t * 4), 3)
+        q = line[k] + (line[k + 1] - line[k]) * (t * 4 - k)
+        r = radius[k] + (radius[k + 1] - radius[k]) * (t * 4 - k)
+        a = 0.35 + 0.8 * (i // 30) + 0.4 * (i % 2)
+        out = V(np.cos(a), 0.15, np.sin(a))
+        points.append((q + V(np.cos(a), 0, np.sin(a)) * r * 0.97, out, names[k]))
+    scales(m, "scales", points, 0.05, mark, 5, "leather")
+    # Пояс-канат, как у священных зверей.
+    rope = m.group("rope", "cloth", k=0.02, res=0.012, keep=0.4)
+    for i in range(18):
+        a = np.pi * 2 * i / 18
+        at = p["spine"] + V(np.cos(a) * 0.25, 0.02 * np.sin(a * 9), np.sin(a) * 0.25)
+        rope.add(ell(at, V(0.055, 0.045, 0.055)), "spine", (0.48, 0.2, 0.62))
+    return m
+
+
+def monkey():
+    """Царь обезьян: белая грива, золотой обруч, красный пояс и железный посох."""
+    m = Model("monkey", skeleton(sh=0.27, hunch=0.42, arm=1.32, spread=1.45, crouch=0.55), 1.3)
+    p = m.pos
+    hide, face, fur = (0.2, 0.13, 0.1), (0.62, 0.36, 0.28), (0.52, 0.32, 0.16)
+    s = m.group("skin", k=0.035, res=0.0115, bump=0.003, bump_freq=14)
+    body(m, s, hide, bulk=1.25, limb=1.3, dark=(0.12, 0.08, 0.07), hands=1.45)
+    head(m, s, face, (1.0, 0.7, 0.1), 1.2, jaw=1.35, snout=0.05, ears=0, mouth=0.02, teeth=True, eye_size=1.1)
+    o = p["head"]
+    for x, _ in SIDES:
+        s.add(ell(o + V(x * 0.15, 0.06, 0.02), V(0.035, 0.06, 0.045)), "head", face, 0.015)
+    coat(m, 190, 0.13, fur, 6, 0.034, 1.3)
+    mane(m, 64, 0.2, (0.86, 0.82, 0.76), 7, 0.17)
+    hair(m, 40, 0.24, (0.86, 0.82, 0.76), size=1.25, back=0.6)
+    tail = m.group("tail", "skin", k=0.02, res=0.0115)
+    pts = [p["hips"] + v for v in (V(0, 0.02, 0.12), V(0.05, -0.12, 0.42), V(0.2, 0.05, 0.75), V(0.28, 0.42, 0.85), V(0.12, 0.62, 0.7))]
+    for f in curve(pts, 0.045, 0.024, 16):
+        tail.add(f, "hips", fur)
+    gold, red = (0.78, 0.55, 0.16), (0.55, 0.05, 0.05)
+    g = m.group("metal", k=0.004, res=0.009, keep=0.4)
+    g.add(belt(o + V(0, 0.115, 0.0), 0.128, 0.135, 0.018), "head", gold)
+    g.add(ell(o + V(0, 0.13, -0.135), V(0.035, 0.03, 0.014)), "head", gold)
+    for _, e in SIDES:
+        for t in (0.55, 0.8):
+            at = p["fore" + e] * (1 - t) + p["hand" + e] * t
+            g.add(belt(at, 0.082, 0.082, 0.022), "fore" + e, gold)
+    c = m.group("sash", "cloth", k=0.015, res=0.0115, bump=0.003, bump_freq=20)
+    c.add(belt(p["hips"] + V(0, 0.09, 0), 0.24, 0.2, 0.055), "hips", red)
+    for x in (-0.05, 0.05):
+        c.add(cone(p["hips"] + V(x, 0.05, -0.2), p["hips"] + V(x * 2.4, -0.42, -0.24), 0.04, 0.055), "hips", red)
+    strap(m, [p["chest"] + V(-0.24, 0.16, -0.08), p["chest"] + V(0, 0.0, -0.22), p["hips"] + V(0.2, 0.14, -0.12)], "chest", 0.05, red)
+    grip = p["hand_r"] + V(0, -0.07, -0.03)
+    d = unit(V(0.05, 1, -0.2))
+    staff = m.group("staff", "metal", k=0.004, res=0.0095, keep=0.35)
+    staff.add(cone(grip - d * 0.8, grip + d * 1.05, 0.03, 0.03), "hand_r", (0.16, 0.05, 0.05))
+    for a, b in ((-0.85, -0.6), (0.85, 1.1)):
+        staff.add(cone(grip + d * a, grip + d * b, 0.045, 0.045), "hand_r", gold)
+    return m
+
+
+ALL = (double, toad, snake, monkey)

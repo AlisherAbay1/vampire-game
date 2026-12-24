@@ -63,6 +63,8 @@ func apply_data(new_data: EnemyData) -> void:
 	hint.position.y = data.height + 0.6
 	hint.modulate = data.color
 	mover.setup(data)
+	if data.essence:
+		model.set_coat(data.essence, data.accent_essence)
 
 
 # --- Сведения о себе и цели ---
@@ -119,6 +121,7 @@ func weak_share() -> float:
 
 ## Гибель без награды: слуга отслужил своё.
 func perish() -> void:
+	data.erupt(get_parent(), global_position, 2.0 + data.radius)
 	states.transition(&"Dead")
 
 

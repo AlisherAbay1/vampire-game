@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/form_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://abilities/forms/night_wings.tres" id="3"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="5"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="6"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("4")
+count = 20
+spread_degrees = 110.0
+speed = 28.0
+size = 0.3
+homing = 4.0
+shape = 9
+interval = 0.02
+lifetime = 2.0
+power = 0.5
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2")
+form = ExtResource("3")
+duration = 20.0
+burst_radius = 9.0
+payload = Array[ExtResource("5")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("6")
+kind = 2
+duration = 4.0
+strength = 0.3
+
+[resource]
+script = ExtResource("1")
+id = &"fallen_angel"
+title = "Падший ангел"
+description = "Чёрные крылья и дождь перьев, острых как ножи, со всех сторон."
+school = 2
+element = 4
+color = Color(0.3, 0.12, 0.4, 1)
+damage = 80.0
+cooldown = 20.0
+deliveries = Array[ExtResource("5")]([SubResource("r2")])
+is_fusion = true
+rank = 1
+gesture = 3
+accent = Color(1, 0.25, 0.35, 1)
+sound = &"wind"
+statuses = Array[ExtResource("6")]([SubResource("r3")])

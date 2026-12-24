@@ -15,6 +15,7 @@ const ABSORBED_EXPERIENCE := 0.5
 @onready var stats: PlayerStats = $Stats
 @onready var thirst: BloodThirst = $Thirst
 @onready var motor: PlayerMotor = $Motor
+@onready var body: PlayerBody = $Body
 @onready var melee: MeleeAttacker = $Melee
 @onready var absorber: Absorber = $Absorber
 @onready var necromancer: Necromancer = $Necromancer
@@ -32,6 +33,10 @@ func _ready() -> void:
 	melee.swung.connect(_on_swung)
 	melee.landed.connect(_on_blow_landed)
 	melee.weapon_changed.connect(head.arms.hold)
+	melee.finished.connect(body.release)
+	motor.landed.connect(body.land)
+	body.changed.connect(melee.refresh_claws)
+	body.changed.connect(func() -> void: head.arms.reshape(body))
 	caster.casted.connect(head.arms.cast)
 	motor.jumped.connect(stats.train.bind(PlayerStats.Kind.AGILITY, 1.0))
 	motor.landed.connect(_on_landed)
@@ -93,7 +98,7 @@ func move_input() -> Vector2:
 
 
 func take_hit(hit: Hit) -> void:
-	if is_invulnerable():
+	if is_invulnerable() or body.dodges():
 		return
 	if hit.push != Vector3.ZERO:
 		velocity = hit.push
@@ -106,7 +111,7 @@ func take_hit(hit: Hit) -> void:
 		angle = atan2(to.x, -to.z)
 	damaged.emit(angle)
 	stats.train(PlayerStats.Kind.VITALITY, hit.amount * 0.25)
-	health.damage(hit.amount)
+	health.damage(hit.amount * body.hurt())
 
 
 func _process_actions() -> void:
@@ -123,6 +128,7 @@ func _process_actions() -> void:
 func _update_view(delta: float) -> void:
 	var speed := Vector2(velocity.x, velocity.z).length()
 	var steady := not (is_on_floor() or motor.is_in(&"WallRun")) or motor.is_dashing()
+	head.height = body.height()
 	head.update(speed, motor.is_dashing() or motor.is_bat(), is_dead(), delta)
 	head.arms.visible = not (is_dead() or motor.is_bat())
 	head.arms.reaching = absorber.is_absorbing()

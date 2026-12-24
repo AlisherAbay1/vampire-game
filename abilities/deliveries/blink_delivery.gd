@@ -11,6 +11,7 @@ extends AbilityDelivery
 
 
 func cast(context: CastContext) -> void:
+	var fuse := LandingFuse.new(self, context, jumps)
 	var target := Targeting.along_ray(
 		context.space(), context.tree(), context.eyes(), context.look_direction(), reach
 	)
@@ -18,13 +19,22 @@ func cast(context: CastContext) -> void:
 		var way := context.aim_point(reach * 0.5) - context.position()
 		_move(context, context.position() + way.limit_length(maxf(way.length() - 1.0, 0.0)))
 		context.strike_area(context.position(), strike_radius)
+		fuse.fire(context.position())
 		return
 	var visited: Array[int] = []
-	_visit(target, visited, context)
-	context.repeat(jumps, interval, _jump.bind(visited, context))
+	_visit(target, visited, context, fuse)
+	context.repeat(jumps, interval, _jump.bind(visited, context, fuse))
 
 
-func _jump(index: int, visited: Array[int], context: CastContext) -> void:
+func role() -> Role:
+	return Role.CARRIER
+
+
+func accepts(part: AbilityDelivery) -> bool:
+	return part.lands()
+
+
+func _jump(index: int, visited: Array[int], context: CastContext, fuse: LandingFuse) -> void:
 	# repeat начинает сразу, а первого врага вампир уже навестил.
 	if index == 0 or context.is_caster_busy():
 		return
@@ -32,10 +42,10 @@ func _jump(index: int, visited: Array[int], context: CastContext) -> void:
 		func(enemy: Enemy) -> bool: return enemy.get_instance_id() not in visited
 	)
 	if not fresh.is_empty():
-		_visit(fresh.pick_random(), visited, context)
+		_visit(fresh.pick_random(), visited, context, fuse)
 
 
-func _visit(enemy: Enemy, visited: Array[int], context: CastContext) -> void:
+func _visit(enemy: Enemy, visited: Array[int], context: CastContext, fuse: LandingFuse) -> void:
 	visited.append(enemy.get_instance_id())
 	var dir := enemy.global_position - context.position()
 	dir.y = 0.0
@@ -50,6 +60,7 @@ func _visit(enemy: Enemy, visited: Array[int], context: CastContext) -> void:
 	Slash.flurry(context.world(), enemy.center(), context.color(), 2.2, 4)
 	Lightning.crackle(context.world(), enemy.center(), context.color(), 2.4, 5)
 	context.strike(enemy)
+	fuse.fire(enemy.global_position)
 
 
 func _move(context: CastContext, to: Vector3) -> void:

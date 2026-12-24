@@ -2,6 +2,10 @@ class_name ProjectileDelivery
 extends AbilityDelivery
 ## Снаряды из руки: один или веер, со взрывом, пробиванием или самонаведением.
 
+## Сколько осколков разлетается, когда снаряды вырываются из другой силы.
+const MIN_SHARDS := 6
+const MAX_SHARDS := 12
+
 @export var count := 1
 ## Угол всего веера в градусах.
 @export var spread_degrees := 0.0
@@ -20,19 +24,60 @@ extends AbilityDelivery
 
 
 func cast(context: CastContext) -> void:
+	var fuse := LandingFuse.new(self, context, count)
+	if context.is_remote():
+		_scatter(context, fuse)
+		return
 	if interval > 0.0:
-		context.repeat(count, interval, _launch.bind(context))
+		context.repeat(count, interval, _launch.bind(context, fuse))
 		return
 	for i in count:
-		_launch(i, context)
+		_launch(i, context, fuse)
 
 
-func _launch(index: int, context: CastContext) -> void:
+func role() -> Role:
+	return Role.CARRIER
+
+
+func lands() -> bool:
+	return true
+
+
+func landings() -> int:
+	return 2
+
+
+func is_brief() -> bool:
+	return true
+
+
+func accepts(part: AbilityDelivery) -> bool:
+	return part.lands()
+
+
+## Из чужой точки снаряды разлетаются кольцом, как осколки.
+func _scatter(context: CastContext, fuse: LandingFuse) -> void:
+	var amount := clampi(count, MIN_SHARDS, MAX_SHARDS)
+	var share := minf(float(count) / amount, 1.0)
+	for i in amount:
+		var dir := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / amount)
+		var from := context.hand() + dir * (0.8 + size)
+		_send(from, (dir + Vector3.UP * 0.05).normalized(), context, fuse, share)
+
+
+func _launch(index: int, context: CastContext, fuse: LandingFuse) -> void:
 	var line := context.launch_line(size * 1.5)
 	var dir := line[1]
 	if count > 1 and spread_degrees > 0.0:
-		var share := float(index) / (count - 1) - 0.5
-		dir = dir.rotated(Vector3.UP, deg_to_rad(spread_degrees) * share)
+		# Первый летит точно в прицел, остальные расходятся в стороны: 0, 1, -1, 2, -2...
+		var side := ceilf(index * 0.5) * (1.0 if index % 2 else -1.0)
+		dir = dir.rotated(Vector3.UP, deg_to_rad(spread_degrees) / (count - 1) * side)
+	_send(line[0], dir, context, fuse)
+
+
+func _send(
+	from: Vector3, dir: Vector3, context: CastContext, fuse: LandingFuse, share := 1.0
+) -> void:
 	var projectile := Projectile.new()
 	projectile.velocity = dir * speed
 	projectile.color = context.color()
@@ -45,20 +90,23 @@ func _launch(index: int, context: CastContext) -> void:
 	projectile.lifetime = lifetime
 	projectile.blast_radius = blast_radius
 	projectile.target_mask = Layers.ENEMIES
-	projectile.impact = _on_impact.bind(context)
-	projectile.launch(context.world(), line[0])
+	projectile.bursts_at_end = fuse.is_loaded()
+	projectile.impact = func(point: Vector3, collider: Object) -> void:
+		_on_impact(point, collider, context, share)
+		fuse.fire(point)
+	projectile.launch(context.world(), from)
 
 
-func _on_impact(point: Vector3, collider: Object, context: CastContext) -> void:
+func _on_impact(point: Vector3, collider: Object, context: CastContext, share: float) -> void:
 	if blast_radius > 0.0:
 		for enemy in Targeting.in_radius(context.tree(), point, blast_radius):
-			_hit(enemy, point, context)
+			_hit(enemy, point, context, share)
 	elif collider is Enemy:
-		_hit(collider, point, context)
+		_hit(collider, point, context, share)
 
 
-func _hit(enemy: Enemy, point: Vector3, context: CastContext) -> void:
-	context.strike(enemy, damage_share, (enemy.center() - point).normalized() * push)
+func _hit(enemy: Enemy, point: Vector3, context: CastContext, share: float) -> void:
+	context.strike(enemy, damage_share * share, (enemy.center() - point).normalized() * push)
 
 
 func _grow(factor: float) -> void:

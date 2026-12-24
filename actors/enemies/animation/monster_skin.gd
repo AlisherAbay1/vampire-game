@@ -9,6 +9,7 @@ var _overlay := StandardMaterial3D.new()
 var _flash := 0.0
 var _frozen := false
 var _aura: ShaderMaterial
+var _coat: ShaderMaterial
 
 
 func _init(mesh: MeshInstance3D) -> void:
@@ -39,6 +40,12 @@ func set_aura(color: Color) -> void:
 	_refresh()
 
 
+## Чужая природа поверх собственной кожи. Она важнее кромки слуги.
+func set_coat(coat: ShaderMaterial) -> void:
+	_coat = coat
+	_refresh()
+
+
 func make_shadow(color: Color) -> void:
 	_mesh.material_override = FxMaterials.energy(color, 3.0, 0.25)
 
@@ -54,4 +61,5 @@ func _refresh() -> void:
 		_overlay.albedo_color = Color(0.55, 0.85, 1.0, 0.55)
 	else:
 		_overlay.albedo_color = Color.TRANSPARENT
-	_mesh.material_overlay = _overlay if _overlay.albedo_color.a > 0.0 else _aura
+	var calm := _coat if _coat else _aura
+	_mesh.material_overlay = _overlay if _overlay.albedo_color.a > 0.0 else calm

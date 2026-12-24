@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/weapon_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://abilities/weapons/serpent_blade.tres" id="3"]
+[ext_resource type="Resource" path="res://abilities/data/snake_call.tres" id="4"]
+[ext_resource type="Script" path="res://abilities/deliveries/serpent_delivery.gd" id="5"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="6"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="7"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("5")
+count = 3
+speed = 22.0
+size = 0.6
+lifetime = 2.5
+blast_radius = 3.5
+power = 0.4
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2")
+weapon = ExtResource("3")
+duration = 16.0
+essences = Array[ExtResource("1")]([ExtResource("4")])
+payload = Array[ExtResource("6")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("7")
+kind = 1
+duration = 5.0
+strength = 0.4
+
+[resource]
+script = ExtResource("1")
+id = &"grass_blade"
+title = "Меч небесной травы"
+description = "Клинок, который заползает в руку сам. С каждой серией из него вырываются змеи."
+school = 1
+element = 9
+matter = 13
+color = Color(0.5, 1, 0.35, 1)
+damage = 125.0
+cooldown = 14.0
+deliveries = Array[ExtResource("6")]([SubResource("r2")])
+is_fusion = true
+rank = 1
+gesture = 3
+accent = Color(0.7, 0.3, 1, 1)
+sound = &"cast_blade"
+statuses = Array[ExtResource("7")]([SubResource("r3")])

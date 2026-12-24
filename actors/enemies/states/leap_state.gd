@@ -36,6 +36,7 @@ func physics_update(delta: float) -> void:
 		return
 	EventBus.impact.emit(enemy.global_position, clampf(enemy.data.radius * 0.7, 0.25, 0.9))
 	Fx.shockwave(enemy.get_parent(), enemy.global_position, WARNING, _attack.landing_radius)
+	enemy.data.erupt(enemy.get_parent(), enemy.global_position, _attack.landing_radius * 0.7)
 	if enemy.senses.target_distance() <= _attack.landing_radius + 0.4:
 		enemy.target.take_hit(_attack.hit(enemy))
 	machine.transition(&"Chase")

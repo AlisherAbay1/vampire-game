@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/form_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://abilities/forms/werewolf.tres" id="3"]
+[ext_resource type="Resource" path="res://abilities/data/moon_fang.tres" id="4"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="5"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="6"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="7"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("5")
+count = 5
+spread_degrees = 50.0
+speed = 32.0
+size = 1.5
+pierce = true
+shape = 1
+lifetime = 1.4
+power = 0.6
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2")
+form = ExtResource("3")
+duration = 18.0
+burst_radius = 7.0
+essences = Array[ExtResource("1")]([ExtResource("4")])
+payload = Array[ExtResource("6")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("7")
+kind = 2
+duration = 5.0
+strength = 0.35
+
+[resource]
+script = ExtResource("1")
+id = &"moon_wolf"
+title = "Лунный волк"
+description = "Каждая серия когтей выпускает полумесяцы, которые режут улицу насквозь."
+school = 2
+element = 6
+color = Color(0.35, 0.45, 1, 1)
+damage = 150.0
+cooldown = 18.0
+deliveries = Array[ExtResource("6")]([SubResource("r2")])
+life_steal = 0.06
+is_fusion = true
+rank = 1
+gesture = 4
+accent = Color(1, 1, 1, 1)
+sound = &"cast_body"
+statuses = Array[ExtResource("7")]([SubResource("r3")])

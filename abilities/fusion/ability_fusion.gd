@@ -1,6 +1,7 @@
 class_name AbilityFusion
 ## Слияние двух способностей. Легендарные пары берутся из рецептов, для остальных
-## результат собирается сам: действует как обе сразу, а их стихии вступают в реакцию.
+## результат собирается сам: как половины соединяются, решает FusionBond,
+## а их стихии вступают в реакцию.
 ## Что именно усилится, решает путь слияния (FusionPath).
 ## Слияния можно сливать дальше, ранг растёт с каждым разом.
 
@@ -56,12 +57,40 @@ static func _tuned(legend: AbilityData, path: FusionPath) -> AbilityData:
 	return result
 
 
-static func _blend(first: AbilityData, second: AbilityData, path: FusionPath) -> AbilityData:
+## Существо, оружие и превращение всегда главнее заклинания: «Жаба вечного льда».
+static func _blend(one: AbilityData, other: AbilityData, path: FusionPath) -> AbilityData:
+	var swapped := FusionBond.has_vessel(other) and not FusionBond.has_vessel(one)
+	var first := other if swapped else one
+	var second := one if swapped else other
+	var result := _outline(first, second, path)
+	var size := path.size
+	if result.rank > 1:
+		size = 1.0 + (path.size - 1.0) * HIGH_RANK_SIZE_SHARE
+	var halves: Array[Array] = []
+	for source: AbilityData in [first, second]:
+		# Каждая половина бьёт со своей силой, а не с силой более мощной соседки.
+		var share := source.damage * path.damage / result.damage
+		var parts: Array[AbilityDelivery] = []
+		for delivery in source.deliveries:
+			var part := delivery.amplified(size, delivery.power * share)
+			_sign(part, source)
+			parts.append(part)
+		halves.append(parts)
+	var bond := FusionBond.new(first, second, halves[0], halves[1])
+	for part in bond.deliveries:
+		_add(result, part)
+	result.description += bond.note
+	_react(result, FusionReaction.between(first.element, second.element), size)
+	return result
+
+
+## Имя, цвета, числа и эффекты, пока без стратегий.
+static func _outline(first: AbilityData, second: AbilityData, path: FusionPath) -> AbilityData:
 	var result := AbilityData.new()
 	result.rank = maxi(first.rank, second.rank) + 1
 	result.parts = first.all_parts()
 	result.parts.append_array(second.all_parts())
-	result.parts.sort()
+	# Порядок частей входит в имя: огонь со льдом и лёд с огнём это разные силы.
 	result.id = StringName("%s:%s" % ["+".join(result.parts), path.id])
 	result.noun = first.noun
 	result.essence = second.essence
@@ -84,18 +113,15 @@ static func _blend(first: AbilityData, second: AbilityData, path: FusionPath) ->
 	)
 	_add_statuses(result, first.statuses)
 	_add_statuses(result, second.statuses)
-	var size := path.size
-	if result.rank > 1:
-		size = 1.0 + (path.size - 1.0) * HIGH_RANK_SIZE_SHARE
-	for source: AbilityData in [first, second]:
-		# Каждая половина бьёт со своей силой, а не с силой более мощной соседки.
-		var share := source.damage * path.damage / result.damage
-		for delivery in source.deliveries:
-			var part := delivery.amplified(size, delivery.power * share)
-			part.origin = delivery.origin if delivery.origin else source
-			_add(result, part)
-	_react(result, FusionReaction.between(first.element, second.element), size)
 	return result
+
+
+## Стратегия и её груз помнят, из какой способности пришли.
+static func _sign(part: AbilityDelivery, source: AbilityData) -> void:
+	if part.origin == null:
+		part.origin = source
+	for cargo in part.payload:
+		_sign(cargo, source)
 
 
 static func _react(result: AbilityData, reaction: FusionReaction, size: float) -> void:
@@ -115,6 +141,15 @@ static func _add(result: AbilityData, delivery: AbilityDelivery) -> void:
 	if result.deliveries.size() < MAX_DELIVERIES:
 		result.deliveries.append(delivery)
 		return
+	# Существо, оружие и облик важнее обычного удара: они не теряются никогда.
+	if delivery.role() == AbilityDelivery.Role.VESSEL:
+		var spare := result.deliveries.rfind_custom(
+			func(known: AbilityDelivery) -> bool: return known.role() != AbilityDelivery.Role.VESSEL
+		)
+		if spare >= 0:
+			var displaced := result.deliveries[spare]
+			result.deliveries[spare] = delivery
+			delivery = displaced
 	for existing in result.deliveries:
 		existing.power += delivery.power / MAX_DELIVERIES
 

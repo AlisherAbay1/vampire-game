@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=15 format=3]
 
 [ext_resource type="Resource" path="res://abilities/data/palms64.tres" id="own_palms64"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://abilities/data/hunter_chain.tres" id="7"]
 [ext_resource type="Resource" path="res://abilities/data/blade_rain.tres" id="8"]
 [ext_resource type="Script" path="res://abilities/ability_data.gd" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/crumb.tres" id="10"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -52,7 +53,7 @@ radius = 0.4
 health = 110.0
 speed = 4.4
 attacks = Array[ExtResource("6")]([SubResource("r1"), SubResource("r2"), SubResource("r3")])
-abilities = Array[ExtResource("9")]([ExtResource("7"), ExtResource("8"), ExtResource("own_palms64")])
+abilities = Array[ExtResource("9")]([ExtResource("7"), ExtResource("8"), ExtResource("own_palms64"), ExtResource("10")])
 unlock_kills = 10
 spawn_weight = 1.4
 travel = 1

@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/ally_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://actors/enemies/servants/toad.tres" id="3"]
+[ext_resource type="Resource" path="res://actors/enemies/servants/snake.tres" id="4"]
+[ext_resource type="Resource" path="res://actors/enemies/servants/monkey.tres" id="5"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="6"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="7"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+form = ExtResource("3")
+seconds = 45.0
+landing_radius = 10.0
+distance = 9.0
+bearing_degrees = -45.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2")
+form = ExtResource("4")
+seconds = 45.0
+landing_radius = 10.0
+distance = 9.0
+bearing_degrees = 45.0
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("2")
+form = ExtResource("5")
+seconds = 45.0
+landing_radius = 10.0
+distance = 12.0
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("7")
+kind = 1
+duration = 5.0
+strength = 0.35
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("7")
+kind = 4
+duration = 1.0
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"three_beasts"
+title = "Три великих зверя"
+description = "Жаба, змея и царь обезьян выходят вместе. Городу лучше отойти."
+school = 0
+element = 8
+color = Color(1, 0.6, 0.3, 1)
+damage = 240.0
+cooldown = 36.0
+deliveries = Array[ExtResource("6")]([SubResource("r1"), SubResource("r2"), SubResource("r3")])
+is_fusion = true
+rank = 2
+gesture = 1
+accent = Color(0.7, 0.3, 1, 1)
+sound = &"earth"
+statuses = Array[ExtResource("7")]([SubResource("r4"), SubResource("r5")])

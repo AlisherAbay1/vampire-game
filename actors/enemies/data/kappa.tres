@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/kappa.glb" id="2"]
@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://abilities/data/water_dragon.tres" id="9"]
 [ext_resource type="Resource" path="res://abilities/data/water_wheel.tres" id="10"]
 [ext_resource type="Resource" path="res://abilities/data/swamp.tres" id="11"]
+[ext_resource type="Resource" path="res://abilities/data/toad_call.tres" id="12"]
+[ext_resource type="Resource" path="res://abilities/data/snake_call.tres" id="13"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -72,7 +74,7 @@ health = 430.0
 speed = 4.0
 attacks = Array[ExtResource("7")]([SubResource("r1"), SubResource("r3"), SubResource("r5")])
 blood_color = Color(0.2, 0.6, 0.3, 1)
-abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")])
 bonus_health = 8.0
 blood = 20.0
 unlock_kills = 14

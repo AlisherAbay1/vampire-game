@@ -17,6 +17,8 @@ var ghostly := true
 ## Сколько ударов тень нанесёт, прежде чем развеется.
 var blows := 8
 var master: Node3D
+## Природа чужих способностей: видна на теле и вспыхивает от ударов.
+var essences: Array[AbilityData] = []
 var color := Color(0.3, 0.1, 0.75)
 ## strike(enemy: Enemy)
 var strike: Callable
@@ -32,6 +34,8 @@ func _ready() -> void:
 	_model.setup(form)
 	if ghostly:
 		_model.make_shadow(color.darkened(0.2))
+	if not essences.is_empty():
+		_model.set_coat(essences[0], essences[-1])
 	Fx.burst(get_parent(), position + Vector3.UP, color, 1.5)
 
 
@@ -55,12 +59,22 @@ func _physics_process(delta: float) -> void:
 			blows -= 1
 			_model.attack(&"swing", 0.2)
 			strike.call(enemy)
+			_flare(enemy)
 	elif global_position.distance_to(master.global_position) > HEEL:
 		speed = SPEED
 		var home := master.global_position
 		_model.rotation.y = atan2(global_position.x - home.x, global_position.z - home.z)
 		global_position = global_position.move_toward(home, SPEED * delta)
 	_model.animate(speed, delta)
+
+
+func _flare(enemy: Enemy) -> void:
+	if essences.is_empty():
+		return
+	var essence := essences[blows % essences.size()]
+	var matter := Matter.of(essence)
+	var tint := essence.second_color()
+	Blast.play(get_parent(), enemy.center(), matter, essence.color, tint, 1.0)
 
 
 func vanish() -> void:

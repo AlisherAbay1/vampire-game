@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BodyForm" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://abilities/body_form.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"granite"
+speed = 0.9
+hurt = 0.2
+damage = 1.4
+coat = 6
+coat_color = Color(0.42, 0.37, 0.33, 1)
+coat_accent = Color(1, 0.6, 0.2, 1)
+stomp_radius = 2.4
+stomp_share = 0.12

@@ -27,12 +27,25 @@ func cast(context: CastContext) -> void:
 		minion.form = form
 		minion.ghostly = ghostly
 		minion.color = context.color()
+		minion.essences = essences
 		minion.lifetime = duration
 		minion.blows = blows
 		minion.master = context.caster
 		minion.strike = func(enemy: Enemy) -> void: context.strike(enemy, blow_share)
 		minion.position = context.position() + dir * 4.5
 		context.world().add_child(minion)
+
+
+func role() -> Role:
+	return Role.VESSEL
+
+
+func lands() -> bool:
+	return true
+
+
+func landings() -> int:
+	return 1
 
 
 ## Освобождает место: самые старые тени уходят первыми.

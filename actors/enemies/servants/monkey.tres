@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/monkey.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/leap_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/boulder_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="6"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+max_distance = 4.6
+damage = 22.0
+windup = 0.28
+cooldown = 0.55
+pose = &"swing"
+weight = 3.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+max_distance = 5.5
+damage = 34.0
+windup = 0.5
+cooldown = 1.0
+pose = &"slam"
+shockwave = true
+recharge = 3.0
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("4")
+min_distance = 5.0
+max_distance = 28.0
+damage = 30.0
+windup = 0.3
+cooldown = 0.8
+weight = 2.0
+pose = &"roar"
+landing_radius = 4.5
+flight_time = 0.75
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("5")
+min_distance = 9.0
+max_distance = 30.0
+damage = 26.0
+windup = 0.45
+cooldown = 1.2
+pose = &"swing"
+radius = 3.2
+size = 0.9
+flight_time = 0.9
+recharge = 4.0
+
+[resource]
+script = ExtResource("1")
+id = &"monkey"
+title = "Царь обезьян"
+is_called = true
+model = ExtResource("2")
+model_scale = 1.75
+gait = 0
+color = Color(1, 0.7, 0.2, 1)
+height = 4.0
+radius = 1.1
+health = 800.0
+speed = 9.0
+attacks = Array[ExtResource("6")]([SubResource("r1"), SubResource("r2"), SubResource("r3"), SubResource("r4")])

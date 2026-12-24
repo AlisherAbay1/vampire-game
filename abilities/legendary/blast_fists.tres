@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/form_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://abilities/forms/rubber.tres" id="3"]
+[ext_resource type="Resource" path="res://abilities/data/palm_burst.tres" id="4"]
+[ext_resource type="Script" path="res://abilities/deliveries/sky_strike_delivery.gd" id="5"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="6"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="7"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("5")
+radius = 6.0
+delay = 0.12
+look = 3
+push = 16.0
+power = 0.9
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2")
+form = ExtResource("3")
+duration = 17.0
+burst_radius = 7.0
+essences = Array[ExtResource("1")]([ExtResource("4")])
+payload = Array[ExtResource("6")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("7")
+kind = 0
+duration = 3.0
+strength = 0.25
+
+[resource]
+script = ExtResource("1")
+id = &"blast_fists"
+title = "Взрывные кулаки"
+description = "Кулак прилетает за десять метров и взрывается."
+school = 2
+color = Color(1, 0.5, 0.15, 1)
+damage = 120.0
+cooldown = 16.0
+deliveries = Array[ExtResource("6")]([SubResource("r2")])
+is_fusion = true
+rank = 1
+accent = Color(1, 0.9, 0.3, 1)
+sound = &"fire"
+statuses = Array[ExtResource("7")]([SubResource("r3")])

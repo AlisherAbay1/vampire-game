@@ -17,11 +17,19 @@ func cast(context: CastContext) -> void:
 	context.repeat(pulses, interval, _pulse.bind(context))
 
 
+func lands() -> bool:
+	return true
+
+
+func is_brief() -> bool:
+	return pulses <= 3
+
+
 func _pulse(_index: int, context: CastContext) -> void:
 	var center := context.position()
 	context.shake(shake)
 	var struck := Targeting.in_radius(context.tree(), center, radius)
-	NovaFx.play(look, context.caster, context.paint, radius, interval, struck)
+	NovaFx.play(look, context.anchor(), context.paint, radius, interval, struck)
 	for enemy in struck:
 		var dir := enemy.global_position - center
 		context.strike(enemy, damage_share, dir.normalized() * push + Vector3.UP * lift)

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ServantGift" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/servants/gift.gd" id="1"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+damage = 12.0
+count = 5
+spread_degrees = 90.0
+speed = 14.0
+size = 0.4
+homing = 5.0
+shape = 5
+min_distance = 3.0
+max_distance = 24.0
+windup = 0.5
+cooldown = 1.4
+pose = &"roar"
+weight = 1.6
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+kind = 1
+duration = 4.0
+strength = 0.3
+
+[resource]
+script = ExtResource("1")
+matter = 12
+attacks = Array[ExtResource("3")]([SubResource("r1")])
+statuses = Array[ExtResource("4")]([SubResource("r2")])

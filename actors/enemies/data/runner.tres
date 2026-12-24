@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
 
 [ext_resource type="Resource" path="res://abilities/data/lightning_mark.tres" id="own_lightning_mark"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
@@ -9,6 +9,8 @@
 [ext_resource type="Resource" path="res://abilities/data/thousand_birds.tres" id="6"]
 [ext_resource type="Resource" path="res://abilities/data/bat_swarm.tres" id="7"]
 [ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/crumb.tres" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/werewolf.tres" id="10"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -29,7 +31,7 @@ radius = 0.4
 health = 45.0
 speed = 7.8
 attacks = Array[ExtResource("4")]([SubResource("r1")])
-abilities = Array[ExtResource("8")]([ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("own_lightning_mark")])
+abilities = Array[ExtResource("8")]([ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("own_lightning_mark"), ExtResource("9"), ExtResource("10")])
 unlock_kills = 0
 spawn_weight = 2.5
 travel = 1

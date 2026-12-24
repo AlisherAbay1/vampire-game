@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/ally_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://actors/enemies/servants/toad.tres" id="3"]
+[ext_resource type="Resource" path="res://abilities/data/corn_bomb.tres" id="4"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="5"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="6"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="7"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("5")
+count = 12
+speed = 17.0
+size = 0.45
+blast_radius = 3.5
+shape = 6
+lifetime = 1.6
+power = 0.45
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2")
+form = ExtResource("3")
+seconds = 40.0
+landing_radius = 9.0
+essences = Array[ExtResource("1")]([ExtResource("4")])
+payload = Array[ExtResource("6")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("7")
+kind = 4
+duration = 0.8
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"popcorn_toad"
+title = "Попкорновая жаба"
+description = "Жаба объелась кукурузы. При каждом прыжке из неё летит попкорн."
+school = 0
+matter = 15
+color = Color(1, 0.82, 0.25, 1)
+damage = 175.0
+cooldown = 26.0
+deliveries = Array[ExtResource("6")]([SubResource("r2")])
+is_fusion = true
+rank = 1
+gesture = 1
+accent = Color(1, 1, 0.85, 1)
+sound = &"earth"
+statuses = Array[ExtResource("7")]([SubResource("r3")])

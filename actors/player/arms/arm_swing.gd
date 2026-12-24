@@ -10,7 +10,9 @@ const RECOVER := 0.72
 const LAG := 1.0
 const LEAD := 0.35
 ## Насколько клинок поднят над плоскостью удара: так его видно из глаз.
-const RAISED := 0.75
+const RAISED := 0.42
+## С оружием бьёт кисть: рука проходит лишь часть дуги и не пропадает из вида.
+const WRIST_SHARE := 0.55
 
 var data: SwingData
 var pivot := Vector3.ZERO
@@ -19,11 +21,13 @@ var normal := Vector3.UP
 
 var _side := 1.0
 var _across := Vector3.RIGHT
+var _armed := false
 
 
-## side: 1 для правой руки, -1 для левой.
-func _init(swing: SwingData, side: float) -> void:
+## side: 1 для правой руки, -1 для левой. armed: в руке оружие, а не когти.
+func _init(swing: SwingData, side: float, armed := false) -> void:
 	data = swing
+	_armed = armed
 	_side = side
 	var roll := deg_to_rad(swing.roll_degrees)
 	_across = Vector3(cos(roll), sin(roll), 0)
@@ -33,11 +37,14 @@ func _init(swing: SwingData, side: float) -> void:
 
 ## Тот же удар левой рукой.
 func mirrored() -> ArmSwing:
+	return ArmSwing.new(data.mirrored(), -_side, _armed)
+
+
+## Тот же удар лишней парой рук: дуга ниже или выше главной.
+func shifted(roll: float) -> ArmSwing:
 	var other: SwingData = data.duplicate()
-	other.roll_degrees = -data.roll_degrees
-	other.from_degrees = -data.from_degrees
-	other.to_degrees = -data.to_degrees
-	return ArmSwing.new(other, -1.0)
+	other.roll_degrees += roll * _side
+	return ArmSwing.new(other, _side, _armed)
 
 
 func strike_start() -> float:
@@ -51,7 +58,7 @@ func strike_time() -> float:
 ## Направление в долях дуги: 0 её начало, 1 конец.
 func direction(share: float) -> Vector3:
 	var angle := deg_to_rad(lerpf(data.from_degrees, data.to_degrees, share))
-	return _at_angle(angle)
+	return _at_angle(angle * WRIST_SHARE if _armed else angle)
 
 
 ## Насколько удар владеет рукой: 0 в начале и конце, 1 посередине.
@@ -65,14 +72,19 @@ func hand(progress: float, reach: float) -> Transform3D:
 	if data.kind == SwingData.Kind.THRUST:
 		var push := _strike_share(progress)
 		position = Vector3(
-			_side * lerpf(0.3, 0.06, push), lerpf(-0.24, -0.15, push), lerpf(-0.2, -0.78, push)
+			_side * lerpf(0.3, 0.06, push),
+			lerpf(-0.24, -0.15, push),
+			lerpf(-0.2, -0.26 - reach, push)
 		)
 	else:
 		position = pivot + direction(_strike_share(progress)) * reach
 		# Ладонь смотрит туда, куда бьёт.
 		up = -_motion(_strike_share(progress))
-	var shoulder := Vector3(_side * 0.34, -0.55, 0.3)
-	return Transform3D(Basis.looking_at(position - shoulder, up), position)
+	return Transform3D(Basis.looking_at(position - shoulder(_side), up), position)
+
+
+static func shoulder(on_side: float) -> Vector3:
+	return Vector3(on_side * 0.34, -0.55, 0.3)
 
 
 ## Поворот клинка: Y вдоль лезвия, X по ходу удара.

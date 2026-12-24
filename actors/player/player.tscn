@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://actors/player/player.gd" id="1"]
 [ext_resource type="Script" path="res://actors/player/arms/first_person_arms.gd" id="2"]
@@ -22,6 +22,7 @@
 
 [ext_resource type="Script" path="res://core/status_component.gd" id="19"]
 [ext_resource type="Script" path="res://actors/player/second_life.gd" id="20"]
+[ext_resource type="Script" path="res://actors/player/player_body.gd" id="21"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
@@ -61,6 +62,9 @@ script = ExtResource("12")
 
 [node name="Thirst" type="Node" parent="."]
 script = ExtResource("13")
+
+[node name="Body" type="Node" parent="."]
+script = ExtResource("21")
 
 [node name="SecondLife" type="Node" parent="."]
 script = ExtResource("20")

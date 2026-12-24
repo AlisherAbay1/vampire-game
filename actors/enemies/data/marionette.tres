@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/marionette.glb" id="2"]
@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://abilities/data/three_worlds.tres" id="9"]
 [ext_resource type="Resource" path="res://abilities/data/petals.tres" id="10"]
 [ext_resource type="Resource" path="res://abilities/data/ice_mirrors.tres" id="11"]
+[ext_resource type="Resource" path="res://abilities/data/six_arms.tres" id="12"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -67,7 +68,7 @@ speed = 6.6
 travel = 1
 attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r3"), SubResource("r4")])
 blood_color = Color(1, 0.5, 0.6, 1)
-abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12")])
 blood = 20.0
 unlock_kills = 28
 spawn_weight = 1.2

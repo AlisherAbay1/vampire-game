@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
 
 [ext_resource type="Resource" path="res://abilities/data/bone_prison.tres" id="own_bone_prison"]
 [ext_resource type="Resource" path="res://abilities/data/call_of_dead.tres" id="own_call_of_dead"]
@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://abilities/data/ice_lances.tres" id="6"]
 [ext_resource type="Resource" path="res://abilities/data/moon_fang.tres" id="7"]
 [ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/night_wings.tres" id="9"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -34,7 +35,7 @@ radius = 0.4
 health = 45.0
 speed = 4.0
 attacks = Array[ExtResource("4")]([SubResource("r1")])
-abilities = Array[ExtResource("8")]([ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("own_bone_spears"), ExtResource("own_call_of_dead"), ExtResource("own_bone_prison")])
+abilities = Array[ExtResource("8")]([ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("own_bone_spears"), ExtResource("own_call_of_dead"), ExtResource("own_bone_prison"), ExtResource("9")])
 unlock_kills = 4
 spawn_weight = 1.8
 blood = 3.0

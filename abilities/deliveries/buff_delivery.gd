@@ -29,6 +29,15 @@ func cast(context: CastContext) -> void:
 	)
 	Guardian.surround(context.caster, guardian, duration, context.color(), context.accent())
 	context.strike_area(context.position(), burst_radius)
+	context.caster.body.channel(self, context, duration)
+
+
+func role() -> Role:
+	return Role.VESSEL
+
+
+func accepts(part: AbilityDelivery) -> bool:
+	return part.is_brief()
 
 
 func active_time() -> float:

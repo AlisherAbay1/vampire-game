@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BodyForm" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://abilities/body_form.gd" id="1"]
+[ext_resource type="Resource" path="res://abilities/weapons/rubber_fists.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"rubber"
+damage = 1.1
+claws = ExtResource("2")
+stretch = 5.5

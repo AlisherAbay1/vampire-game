@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
 
 [ext_resource type="Resource" path="res://abilities/data/grave_hands.tres" id="own_grave_hands"]
 [ext_resource type="Resource" path="res://abilities/data/corpse_blast.tres" id="own_corpse_blast"]
@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://abilities/data/blood_moon.tres" id="8"]
 [ext_resource type="Resource" path="res://abilities/data/thorn_forest.tres" id="9"]
 [ext_resource type="Script" path="res://abilities/ability_data.gd" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/werewolf.tres" id="11"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("4")
@@ -50,7 +51,7 @@ radius = 0.4
 health = 70.0
 speed = 6.6
 attacks = Array[ExtResource("6")]([SubResource("r2"), SubResource("r3")])
-abilities = Array[ExtResource("10")]([ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("own_call_of_dead"), ExtResource("own_corpse_blast"), ExtResource("own_grave_hands")])
+abilities = Array[ExtResource("10")]([ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("own_call_of_dead"), ExtResource("own_corpse_blast"), ExtResource("own_grave_hands"), ExtResource("11")])
 unlock_kills = 3
 spawn_weight = 1.8
 travel = 1

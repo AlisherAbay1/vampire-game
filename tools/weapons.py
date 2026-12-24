@@ -115,4 +115,23 @@ def oni_club():
     return m
 
 
-ALL = (fire_sword, black_blade, eclipse_blade, spirit_blade, scythe, oni_club)
+def golden_staff():
+    """Посох царя обезьян: красное древко, золотые концы, растёт по желанию хозяина."""
+    m = _held("golden_staff")
+    pole = m.group("metal", k=0.004, res=0.005, keep=0.3)
+    pole.add(cone((0, -0.55, 0), (0, 1.15, 0), 0.02, 0.02), "hand", (0.42, 0.04, 0.05))
+    _grip_wrap(pole, -0.12, 0.1, 0.022, (0.2, 0.06, 0.05))
+    gold = (0.85, 0.6, 0.18)
+    for a, b in ((-0.62, -0.42), (0.98, 1.24)):
+        pole.add(cone((0, a, 0), (0, b, 0), 0.032, 0.032), "hand", gold)
+        for y in (a, b):
+            pole.add(ell((0, y, 0), (0.038, 0.014, 0.038)), "hand", gold)
+    glow = m.group("rune", k=0.0, res=0.004, keep=0.5, glow=(1.0, 0.7, 0.2, 3.0))
+    for i in range(7):
+        y = 0.25 + i * 0.1
+        a = i * 1.1
+        glow.add(ell((np.cos(a) * 0.02, y, np.sin(a) * 0.02), (0.008, 0.02, 0.008)), "hand", (1, 0.7, 0.2))
+    return m
+
+
+ALL = (golden_staff, fire_sword, black_blade, eclipse_blade, spirit_blade, scythe, oni_club)

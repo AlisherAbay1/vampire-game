@@ -19,11 +19,31 @@ extends Resource
 @export var swing_sound: StringName = &"claw_swing"
 @export var hit_sound: StringName = &"hit_flesh"
 @export var light_color := Color(1.0, 0.45, 0.12)
+## Чем дымится клинок в руке. AUTO значит, что ничем.
+@export var matter := Matter.Kind.AUTO
+
+## Второе оружие в левой руке и природа, которой горят оба. Их даёт слияние.
+var offhand: WeaponData
+var essences: Array[AbilityData] = []
 
 
 func is_claws() -> bool:
 	return model == null
 
 
+## Два клинка бьют по очереди, а последний удар серии обоими сразу.
 func swing_at(step: int) -> SwingData:
-	return combo[step % combo.size()]
+	var swing := combo[step % combo.size()]
+	if offhand == null:
+		return swing
+	var last := is_last(step)
+	if not last and step % 2 == 0:
+		return swing
+	var paired := swing if last else swing.mirrored()
+	paired = paired.duplicate()
+	paired.hand = SwingData.Hand.BOTH if last else SwingData.Hand.LEFT
+	return paired
+
+
+func is_last(step: int) -> bool:
+	return step % combo.size() == combo.size() - 1

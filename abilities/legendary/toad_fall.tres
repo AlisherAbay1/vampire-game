@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/ally_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://actors/enemies/servants/toad.tres" id="3"]
+[ext_resource type="Resource" path="res://abilities/data/gravity.tres" id="4"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="5"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="6"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+form = ExtResource("3")
+count = 3
+seconds = 24.0
+landing_radius = 11.0
+distance = 10.0
+essences = Array[ExtResource("1")]([ExtResource("4")])
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("6")
+kind = 4
+duration = 1.5
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"toad_fall"
+title = "Жабопад"
+description = "Прогноз на сегодня: крупные жабы, местами очень крупные."
+school = 0
+element = 8
+color = Color(0.6, 0.35, 0.9, 1)
+damage = 200.0
+cooldown = 34.0
+deliveries = Array[ExtResource("5")]([SubResource("r1")])
+is_fusion = true
+rank = 1
+gesture = 1
+accent = Color(1, 0.5, 0.2, 1)
+sound = &"earth"
+statuses = Array[ExtResource("6")]([SubResource("r2")])

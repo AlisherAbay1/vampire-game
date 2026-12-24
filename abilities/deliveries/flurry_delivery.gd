@@ -43,6 +43,10 @@ func _slash(index: int, context: CastContext) -> void:
 		context.strike(enemy, share, forward * push * share)
 
 
+func is_brief() -> bool:
+	return hits * interval <= 1.2
+
+
 func _grow(factor: float) -> void:
 	hits = ceili(hits * factor)
 	reach *= factor

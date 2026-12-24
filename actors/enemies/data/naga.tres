@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/naga.glb" id="2"]
@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://abilities/data/ice_lances.tres" id="9"]
 [ext_resource type="Resource" path="res://abilities/data/water_dragon.tres" id="10"]
 [ext_resource type="Resource" path="res://abilities/data/ice_bridge.tres" id="11"]
+[ext_resource type="Resource" path="res://abilities/data/snake_call.tres" id="12"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -72,7 +73,7 @@ health = 430.0
 speed = 5.8
 travel = 1
 attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r3"), SubResource("r4")])
-abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12")])
 bonus_health = 8.0
 blood = 20.0
 unlock_kills = 30

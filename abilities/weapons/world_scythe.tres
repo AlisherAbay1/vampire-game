@@ -58,3 +58,4 @@ push = 6.0
 combo = Array[ExtResource("3")]([SubResource("r1"), SubResource("r2"), SubResource("r3")])
 swing_sound = &"heavy_swing"
 hit_sound = &"hit_blade"
+matter = 12

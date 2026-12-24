@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/ally_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://actors/enemies/servants/snake.tres" id="3"]
+[ext_resource type="Resource" path="res://abilities/data/poison_mist.tres" id="4"]
+[ext_resource type="Script" path="res://abilities/deliveries/zone_delivery.gd" id="5"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="6"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="7"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("5")
+radius = 10.0
+duration = 12.0
+look = 0
+power = 0.14
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2")
+form = ExtResource("3")
+seconds = 40.0
+landing_radius = 9.0
+essences = Array[ExtResource("1")]([ExtResource("4")])
+payload = Array[ExtResource("6")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("7")
+kind = 1
+duration = 7.0
+strength = 0.45
+
+[resource]
+script = ExtResource("1")
+id = &"basilisk"
+title = "Василиск"
+description = "Змея, от дыхания которой камень плавится. За ней тянется ядовитое облако."
+school = 0
+element = 9
+matter = 13
+color = Color(0.45, 0.95, 0.15, 1)
+damage = 180.0
+cooldown = 28.0
+deliveries = Array[ExtResource("6")]([SubResource("r2")])
+is_fusion = true
+rank = 1
+gesture = 1
+accent = Color(0.9, 1, 0.3, 1)
+sound = &"earth"
+statuses = Array[ExtResource("7")]([SubResource("r3")])

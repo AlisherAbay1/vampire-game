@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
 
 [ext_resource type="Resource" path="res://abilities/data/inner_gates.tres" id="own_inner_gates"]
 [ext_resource type="Resource" path="res://abilities/data/swamp.tres" id="own_swamp"]
@@ -12,6 +12,8 @@
 [ext_resource type="Resource" path="res://abilities/data/stone_wall.tres" id="8"]
 [ext_resource type="Resource" path="res://abilities/data/slam.tres" id="9"]
 [ext_resource type="Script" path="res://abilities/ability_data.gd" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/six_arms.tres" id="11"]
+[ext_resource type="Resource" path="res://abilities/data/titan_growth.tres" id="12"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -55,7 +57,7 @@ radius = 0.9
 health = 420.0
 speed = 4.2
 attacks = Array[ExtResource("6")]([SubResource("r1"), SubResource("r2"), SubResource("r3")])
-abilities = Array[ExtResource("10")]([ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("own_swamp"), ExtResource("own_inner_gates")])
+abilities = Array[ExtResource("10")]([ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("own_swamp"), ExtResource("own_inner_gates"), ExtResource("11"), ExtResource("12")])
 unlock_kills = 22
 spawn_weight = 1.0
 blood = 20.0

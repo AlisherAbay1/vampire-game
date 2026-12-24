@@ -14,7 +14,7 @@ const CRYSTALS := 70
 ## body: кто колдует, victims: кого задело.
 static func play(
 	look: Look,
-	body: Player,
+	body: Node3D,
 	ability: AbilityData,
 	radius: float,
 	time: float,
@@ -47,7 +47,7 @@ static func play(
 
 
 ## Две волны с пенным гребнем бегут по кругу, от них летят брызги.
-static func _water_wheel(body: Player, color: Color, radius: float) -> void:
+static func _water_wheel(body: Node3D, color: Color, radius: float) -> void:
 	var world := body.get_parent()
 	for i in 2:
 		var mat := FxMaterials.water(color, Blast.FOAM)
@@ -100,7 +100,7 @@ static func quake(world: Node, at: Vector3, color: Color, radius: float) -> void
 
 
 ## Кровь стекается к вампиру струями и закручивается вокруг него.
-static func _blood_storm(body: Player, color: Color, radius: float, victims: Array[Enemy]) -> void:
+static func _blood_storm(body: Node3D, color: Color, radius: float, victims: Array[Enemy]) -> void:
 	var world := body.get_parent()
 	var dark := color.lerp(Fx.BLOOD, 0.65)
 	for i in 2:
@@ -121,7 +121,7 @@ static func _blood_storm(body: Player, color: Color, radius: float, victims: Arr
 
 
 static func _souls(
-	body: Player, color: Color, accent: Color, radius: float, victims: Array[Enemy]
+	body: Node3D, color: Color, accent: Color, radius: float, victims: Array[Enemy]
 ) -> void:
 	var world := body.get_parent()
 	Fx.shockwave(world, body.global_position, color, radius, accent)
@@ -136,14 +136,15 @@ static func _souls(
 
 
 ## Огромный глаз раскрывается в небе перед вампиром.
-static func _eye(body: Player, color: Color, radius: float) -> void:
+static func _eye(body: Node3D, color: Color, radius: float) -> void:
 	var world := body.get_parent()
 	var mat := ShaderMaterial.new()
 	mat.shader = EYE
 	mat.set_shader_parameter(&"tint", Color(color, 1.0))
-	var place := body.global_position + body.look_forward() * 16.0 + Vector3.UP * 7.5
+	var place := body.global_position - body.global_basis.z * 16.0 + Vector3.UP * 7.5
 	var eye := Fx.prop(world, FxMaterials.plane(), mat, place)
-	eye.basis = Basis.looking_at(place - body.head.eyes()) * Basis(Vector3.RIGHT, PI * 0.5)
+	var watcher := body.get_viewport().get_camera_3d().global_position
+	eye.basis = Basis.looking_at(place - watcher) * Basis(Vector3.RIGHT, PI * 0.5)
 	eye.scale = Vector3.ONE * 6.5
 	var lid := func(value: float) -> void: mat.set_shader_parameter(&"open", value)
 	var spin := func(value: float) -> void: mat.set_shader_parameter(&"spin", value)
@@ -159,9 +160,9 @@ static func _eye(body: Player, color: Color, radius: float) -> void:
 
 
 ## Циферблат под ногами и второй впереди: стрелки мчатся и встают, время тоже.
-static func _clock(body: Player, color: Color, accent: Color, radius: float) -> void:
+static func _clock(body: Node3D, color: Color, accent: Color, radius: float) -> void:
 	var world := body.get_parent()
-	var front := body.look_forward()
+	var front := -body.global_basis.z
 	var ground := body.global_position + Vector3.UP * 0.12
 	_dial(world, ground, Basis(Vector3.UP, body.rotation.y), color, accent, minf(radius, 11.0))
 	var place := body.global_position + front * 15.0 + Vector3.UP * 6.0
@@ -189,7 +190,7 @@ static func _dial(
 
 
 ## Вращающийся купол из светлых нитей. Сквозь него видно врагов.
-static func _dome(body: Player, color: Color, accent: Color, radius: float, time: float) -> void:
+static func _dome(body: Node3D, color: Color, accent: Color, radius: float, time: float) -> void:
 	var mat := FxMaterials.two_color(FxMaterials.SWIRL, color, accent, 1.1)
 	mat.set_shader_parameter(&"core", 0.0)
 	mat.set_shader_parameter(&"open_top", 0.4)

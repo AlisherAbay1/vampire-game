@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/gorgon.glb" id="2"]
@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://abilities/data/petals.tres" id="9"]
 [ext_resource type="Resource" path="res://abilities/data/poison_mist.tres" id="10"]
 [ext_resource type="Resource" path="res://abilities/data/stone_wall.tres" id="11"]
+[ext_resource type="Resource" path="res://abilities/data/snake_call.tres" id="12"]
+[ext_resource type="Resource" path="res://abilities/data/granite_skin.tres" id="13"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -77,7 +79,7 @@ speed = 6.0
 travel = 1
 attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r4"), SubResource("r5")])
 blood_color = Color(0.5, 0.8, 0.1, 1)
-abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")])
 bonus_health = 10.0
 blood = 20.0
 unlock_kills = 34

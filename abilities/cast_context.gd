@@ -2,6 +2,9 @@ class_name CastContext
 extends RefCounted
 ## Всё, что нужно стратегии в момент применения. Избавляет её от знаний об игроке.
 
+## Дольше этого эффекты вокруг метки не живут.
+const ANCHOR_TIME := 6.0
+
 var caster: Player
 var ability: AbilityData
 ## Чьи цвета и стихию показывают эффекты: у слияния каждая половина выглядит собой.
@@ -10,6 +13,10 @@ var paint: AbilityData
 var source: AbilityInstance
 var damage := 0.0
 var level := 1
+
+## Место, где сила вырвалась из другой. INF значит, что применяет сам вампир.
+var _spot := Vector3.INF
+var _anchor: Node3D
 
 
 func _init(
@@ -21,6 +28,37 @@ func _init(
 	paint = look if look else ability
 	level = instance.level
 	damage = ability.damage_at(level) * _strength(player) * power
+
+
+## Та же способность, но часть её груза срабатывает в этой точке.
+func landed(part: AbilityDelivery, point: Vector3, share := 1.0) -> CastContext:
+	var context := again(part, share)
+	context._spot = Surface.below(space(), point + Vector3.UP * 0.3)
+	return context
+
+
+## Ещё раз из рук вампира: так груз вырывается с последним ударом серии.
+func again(part: AbilityDelivery, share := 1.0) -> CastContext:
+	return CastContext.new(
+		caster, source, part.power * share, part.origin if part.origin else paint
+	)
+
+
+## Сила вырвалась вдали от вампира.
+func is_remote() -> bool:
+	return _spot != Vector3.INF
+
+
+## Узел в середине действия: сам вампир или метка там, куда попала сила.
+func anchor() -> Node3D:
+	if not is_remote():
+		return caster
+	if not is_instance_valid(_anchor):
+		_anchor = Node3D.new()
+		world().add_child(_anchor)
+		_anchor.global_transform = Transform3D(caster.global_basis, _spot)
+		_anchor.create_tween().tween_callback(_anchor.queue_free).set_delay(ANCHOR_TIME)
+	return _anchor
 
 
 ## Узел, в который добавляются снаряды и эффекты.
@@ -41,7 +79,7 @@ func accent() -> Color:
 
 
 func position() -> Vector3:
-	return caster.global_position
+	return _spot if is_remote() else caster.global_position
 
 
 func forward() -> Vector3:
@@ -65,15 +103,17 @@ func space() -> World3D:
 
 
 func hand() -> Vector3:
-	return caster.head.hand_position()
+	return _spot + Vector3.UP if is_remote() else caster.head.hand_position()
 
 
 func aim_point(reach := 80.0) -> Vector3:
-	return caster.head.aim_point(reach)
+	return _spot if is_remote() else caster.head.aim_point(reach)
 
 
 ## Откуда и куда выпускать снаряд: [точка, направление].
 func launch_line(ahead: float) -> Array[Vector3]:
+	if is_remote():
+		return [_spot + Vector3.UP, forward()]
 	return caster.head.launch_line(ahead)
 
 

@@ -24,10 +24,18 @@ func cast(context: CastContext) -> void:
 	zone.accent = context.accent()
 	zone.matter = Matter.of(context.paint)
 	zone.drift = context.forward() * drift
-	zone.follow = context.caster if around_self else null
+	zone.follow = context.caster if around_self and not context.is_remote() else null
 	zone.on_tick = func(center: Vector3) -> void: _affect(center, context)
 	var at := context.position() if around_self else context.aim_point(reach)
 	zone.place(context.world(), at)
+
+
+func lands() -> bool:
+	return true
+
+
+func landings() -> int:
+	return 1
 
 
 func _affect(center: Vector3, context: CastContext) -> void:

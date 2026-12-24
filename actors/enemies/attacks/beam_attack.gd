@@ -25,6 +25,7 @@ func strike(enemy: Enemy) -> void:
 	beam.width = width
 	beam.tick = tick
 	beam.color = enemy.data.color
+	beam.matter = enemy.data.matter()
 	beam.source = func() -> PackedVector3Array:
 		if not enemy.is_alive() or enemy.can_be_absorbed():
 			return []

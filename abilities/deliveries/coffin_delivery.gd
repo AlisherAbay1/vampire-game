@@ -13,14 +13,34 @@ extends AbilityDelivery
 func cast(context: CastContext) -> void:
 	var point := context.aim_point(reach)
 	var victims := Targeting.in_radius(context.tree(), point, radius)
+	var fuse := LandingFuse.new(self, context, clampi(victims.size(), 1, limit))
+	if victims.is_empty():
+		fuse.fire(point)
 	for enemy: Enemy in victims.slice(0, limit):
 		enemy.status.apply(hold_status, 0.0)
 		SpellFx.coffin(enemy, context.color(), hold)
 		var crush := enemy.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-		crush.tween_callback(_crush.bind(enemy, context)).set_delay(hold)
+		crush.tween_callback(_crush.bind(enemy, context, fuse)).set_delay(hold)
 
 
-func _crush(enemy: Enemy, context: CastContext) -> void:
+func role() -> Role:
+	return Role.CARRIER
+
+
+func lands() -> bool:
+	return true
+
+
+func landings() -> int:
+	return 1
+
+
+func accepts(part: AbilityDelivery) -> bool:
+	return part.lands()
+
+
+func _crush(enemy: Enemy, context: CastContext, fuse: LandingFuse) -> void:
+	fuse.fire(enemy.global_position)
 	if enemy.is_dead():
 		return
 	Blast.play(

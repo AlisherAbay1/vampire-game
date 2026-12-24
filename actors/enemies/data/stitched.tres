@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/stitched.glb" id="2"]
@@ -12,6 +12,8 @@
 [ext_resource type="Resource" path="res://abilities/data/lightning.tres" id="10"]
 [ext_resource type="Resource" path="res://abilities/data/thousand_birds.tres" id="11"]
 [ext_resource type="Resource" path="res://abilities/data/lightning_mark.tres" id="12"]
+[ext_resource type="Resource" path="res://abilities/data/six_arms.tres" id="13"]
+[ext_resource type="Resource" path="res://abilities/data/rubber_arms.tres" id="14"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -79,7 +81,7 @@ health = 620.0
 speed = 4.0
 attacks = Array[ExtResource("8")]([SubResource("r1"), SubResource("r3"), SubResource("r4"), SubResource("r5")])
 blood_color = Color(0.3, 0.8, 0.5, 1)
-abilities = Array[ExtResource("9")]([ExtResource("10"), ExtResource("11"), ExtResource("12")])
+abilities = Array[ExtResource("9")]([ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14")])
 bonus_health = 12.0
 blood = 20.0
 unlock_kills = 58

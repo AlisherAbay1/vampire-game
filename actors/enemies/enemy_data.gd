@@ -12,6 +12,8 @@ enum Travel { GROUND, WALLS, AIR }
 const BIG_RADIUS := 0.6
 ## Столько побед после знакомства тварь встречается в полную силу.
 const FRESH_KILLS := 60.0
+## Крупнее взрыв природы закрыл бы улицу целиком.
+const MAX_ERUPTION := 4.5
 
 @export var id: StringName
 @export var title := ""
@@ -20,6 +22,8 @@ const FRESH_KILLS := 60.0
 @export var model_scale := 1.0
 @export var gait := Gait.WALK
 @export var color := Color(0.9, 0.08, 0.12)
+## Существо приходит только на зов вампира.
+@export var is_called := false
 
 @export_group("Тело")
 @export var height := 1.9
@@ -51,6 +55,25 @@ const FRESH_KILLS := 60.0
 ## После скольких побед тип начинает появляться.
 @export var unlock_kills := 0
 @export var spawn_weight := 1.0
+
+## Природа способностей, которой пропитан слуга: главная и последняя из добавленных.
+var essence: AbilityData
+var accent_essence: AbilityData
+
+
+func second_color() -> Color:
+	return essence.second_color() if essence else Color.WHITE
+
+
+func matter() -> Matter.Kind:
+	return Matter.of(essence) if essence else Matter.Kind.ENERGY
+
+
+## Удар пропитанного существа взрывается его природой, у обычного ничего не происходит.
+func erupt(world: Node, at: Vector3, reach: float) -> void:
+	if essence:
+		var radius := minf(reach, MAX_ERUPTION)
+		Blast.play(world, at + Vector3.UP, matter(), essence.color, essence.second_color(), radius)
 
 
 func is_big() -> bool:

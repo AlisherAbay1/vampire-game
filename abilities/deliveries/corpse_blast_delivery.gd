@@ -17,6 +17,10 @@ func cast(context: CastContext) -> void:
 	context.repeat(places.size(), interval, func(i: int) -> void: _blast(places[i], 1.0, context))
 
 
+func is_brief() -> bool:
+	return true
+
+
 func _blast(at: Vector3, share: float, context: CastContext) -> void:
 	Blast.play(
 		context.world(),

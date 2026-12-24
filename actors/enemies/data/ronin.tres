@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3]
 
 [ext_resource type="Resource" path="res://abilities/data/heavenly_spin.tres" id="own_heavenly_spin"]
 [ext_resource type="Resource" path="res://abilities/data/shadow_doubles.tres" id="own_shadow_doubles"]
@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://abilities/data/three_worlds.tres" id="8"]
 [ext_resource type="Resource" path="res://abilities/data/petals.tres" id="9"]
 [ext_resource type="Script" path="res://abilities/ability_data.gd" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/monkey_call.tres" id="11"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -40,7 +41,7 @@ radius = 0.4
 health = 110.0
 speed = 5.2
 attacks = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
-abilities = Array[ExtResource("10")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("own_shadow_doubles"), ExtResource("own_heavenly_spin")])
+abilities = Array[ExtResource("10")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("own_shadow_doubles"), ExtResource("own_heavenly_spin"), ExtResource("11")])
 unlock_kills = 14
 spawn_weight = 1.4
 travel = 1
