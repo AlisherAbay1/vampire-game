@@ -3,13 +3,35 @@ extends RefCounted
 ## Набор «кирпичиков» для строителей кварталов.
 ## Одинаковые детали одного квартала собираются в MultiMesh, чтобы не плодить узлы.
 
-const FACADE_SHADER := preload("res://world/building.gdshader")
-const FACADES: Array[Color] = [
-	Color(0.13, 0.11, 0.16),
-	Color(0.17, 0.12, 0.12),
-	Color(0.1, 0.12, 0.17),
-	Color(0.15, 0.14, 0.13)
-]
+enum Facade { FLATS, GLASS, GOTHIC, BRICK }
+enum Ground { ASPHALT, TILES, COBBLES, GRASS }
+
+const FACADE_SHADER := preload("res://world/facade.gdshader")
+const FOLIAGE_SHADER := preload("res://world/foliage.gdshader")
+const GROUND_SHADER := preload("res://world/ground.gdshader")
+## Стены по стилям: в каждом несколько цветов, чтобы дома не повторялись.
+const WALLS: Dictionary[Facade, Array] = {
+	Facade.FLATS:
+	[
+		Color(0.24, 0.17, 0.2),
+		Color(0.3, 0.17, 0.14),
+		Color(0.17, 0.2, 0.28),
+		Color(0.27, 0.24, 0.2),
+		Color(0.16, 0.22, 0.21)
+	],
+	Facade.GLASS: [Color(0.07, 0.08, 0.13), Color(0.1, 0.07, 0.14), Color(0.06, 0.1, 0.12)],
+	Facade.GOTHIC: [Color(0.3, 0.27, 0.3), Color(0.24, 0.2, 0.25), Color(0.36, 0.29, 0.24)],
+	Facade.BRICK: [Color(0.3, 0.13, 0.1), Color(0.24, 0.16, 0.13)],
+}
+const WINDOW_LIGHT: Dictionary[Facade, Color] = {
+	Facade.FLATS: Color(1.0, 0.72, 0.38),
+	Facade.GLASS: Color(0.55, 0.75, 1.0),
+	Facade.GOTHIC: Color(1.0, 0.5, 0.2),
+	Facade.BRICK: Color(1.0, 0.6, 0.15),
+}
+const LIT_SHARE: Dictionary[Facade, float] = {
+	Facade.FLATS: 0.3, Facade.GLASS: 0.24, Facade.GOTHIC: 0.4, Facade.BRICK: 0.35
+}
 
 var rng: RandomNumberGenerator
 
@@ -60,6 +82,31 @@ func box(
 		var shape := BoxShape3D.new()
 		shape.size = size
 		_collide(shape, at, angles)
+
+
+## Невидимая преграда для составных предметов.
+func wall(at: Vector3, size: Vector3, angles := Vector3.ZERO) -> void:
+	var shape := BoxShape3D.new()
+	shape.size = size
+	_collide(shape, at, angles)
+
+
+## Круглая балка между двумя точками.
+func beam(from: Vector3, to: Vector3, radius: float, material: String) -> void:
+	var dir := to - from
+	var angles := Quaternion(Vector3.UP, dir.normalized()).get_euler()
+	var size := Vector3(radius * 2, dir.length(), radius * 2)
+	_put("cylinder", (from + to) * 0.5, size, material, angles)
+
+
+## Диск на ребре: колесо или закруглённый верх плиты. turn поворачивает вокруг вертикали.
+func disc(at: Vector3, radius: float, width: float, material: String, turn := 0.0) -> void:
+	var angles := Vector3(0, turn, PI * 0.5)
+	_put("cylinder", at, Vector3(radius * 2, width, radius * 2), material, angles)
+
+
+func pyramid(at: Vector3, radius: float, height: float, material: String) -> void:
+	_put("pyramid", at, Vector3(radius * 2, height, radius * 2), material, Vector3(0, PI * 0.25, 0))
 
 
 func cylinder(at: Vector3, radius: float, height: float, material: String, solid := true) -> void:
@@ -118,18 +165,40 @@ func glow(name: String, color: Color, energy := 4.0) -> String:
 	return name
 
 
-func facade(index: int) -> String:
-	var name := "facade%d" % index
+func facade(style: Facade, index: int) -> String:
+	var name := "facade%d_%d" % [style, index]
 	if not _materials.has(name):
 		var material := ShaderMaterial.new()
 		material.shader = FACADE_SHADER
-		material.set_shader_parameter(&"wall_color", FACADES[index])
+		material.set_shader_parameter(&"style", style)
+		material.set_shader_parameter(&"wall_color", WALLS[style][index])
+		material.set_shader_parameter(&"light_color", WINDOW_LIGHT[style])
+		material.set_shader_parameter(&"lit_share", LIT_SHARE[style])
 		_materials[name] = material
 	return name
 
 
-func random_facade() -> String:
-	return facade(rng.randi() % FACADES.size())
+func random_facade(style: Facade) -> String:
+	return facade(style, rng.randi() % WALLS[style].size())
+
+
+func foliage(name: String, color: Color) -> String:
+	if not _materials.has(name):
+		var material := ShaderMaterial.new()
+		material.shader = FOLIAGE_SHADER
+		material.set_shader_parameter(&"color", color)
+		_materials[name] = material
+	return name
+
+
+func ground(name: String, style: Ground, color: Color) -> String:
+	if not _materials.has(name):
+		var material := ShaderMaterial.new()
+		material.shader = GROUND_SHADER
+		material.set_shader_parameter(&"style", style)
+		material.set_shader_parameter(&"color", color)
+		_materials[name] = material
+	return name
 
 
 func _put(mesh: String, at: Vector3, size: Vector3, material: String, angles: Vector3) -> void:
@@ -153,12 +222,12 @@ func _collide(shape: Shape3D, at: Vector3, angles: Vector3) -> void:
 ## Сетки единичного размера, нужный размер задаёт масштаб.
 func _unit_mesh(name: String) -> Mesh:
 	match name:
-		"cylinder", "cone":
+		"cylinder", "cone", "pyramid":
 			var round_mesh := CylinderMesh.new()
 			round_mesh.top_radius = 0.5 if name == "cylinder" else 0.0
 			round_mesh.bottom_radius = 0.5
 			round_mesh.height = 1.0
-			round_mesh.radial_segments = 12
+			round_mesh.radial_segments = 4 if name == "pyramid" else 12
 			round_mesh.rings = 1
 			return round_mesh
 		"sphere":

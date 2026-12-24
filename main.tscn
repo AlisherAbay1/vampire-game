@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=37 format=3]
 
 [ext_resource type="Script" path="res://core/pause_controller.gd" id="1"]
 [ext_resource type="Script" path="res://world/city.gd" id="2"]
@@ -31,31 +31,39 @@
 [ext_resource type="Resource" path="res://actors/enemies/data/executioner.tres" id="e_executioner"]
 [ext_resource type="Resource" path="res://actors/enemies/boss/data/queen/queen.tres" id="b_queen"]
 [ext_resource type="Resource" path="res://actors/enemies/boss/data/shogun/shogun.tres" id="b_shogun"]
+[ext_resource type="Shader" path="res://world/night_sky.gdshader" id="sky_shader"]
+[ext_resource type="Script" path="res://world/ash.gd" id="ash"]
 
-[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
-sky_top_color = Color(0.02, 0.015, 0.06, 1)
-sky_horizon_color = Color(0.2, 0.06, 0.14, 1)
-ground_bottom_color = Color(0.02, 0.01, 0.03, 1)
-ground_horizon_color = Color(0.2, 0.06, 0.14, 1)
-sun_angle_max = 6.0
-sun_curve = 0.02
+[sub_resource type="ShaderMaterial" id="sky_material"]
+shader = ExtResource("sky_shader")
 
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("sky_material")
+radiance_size = 2
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 2
-ambient_light_color = Color(0.42, 0.4, 0.62, 1)
-ambient_light_energy = 1.15
+ambient_light_color = Color(0.46, 0.42, 0.66, 1)
+ambient_light_energy = 1.1
+reflected_light_source = 2
 tonemap_mode = 2
+tonemap_exposure = 1.1
+ssao_enabled = true
+ssao_intensity = 1.6
 glow_enabled = true
-glow_intensity = 0.7
+glow_intensity = 0.8
+glow_bloom = 0.04
 fog_enabled = true
-fog_light_color = Color(0.16, 0.07, 0.15, 1)
-fog_density = 0.007
+fog_light_color = Color(0.2, 0.08, 0.17, 1)
+fog_density = 0.0065
 fog_sky_affect = 0.0
+fog_height = 3.0
+fog_height_density = 0.035
+adjustment_enabled = true
+adjustment_contrast = 1.06
+adjustment_saturation = 1.12
 
 [node name="Main" type="Node3D"]
 
@@ -64,8 +72,8 @@ environment = SubResource("environment")
 
 [node name="Moon" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 40, 0)
-light_color = Color(0.62, 0.66, 1, 1)
-light_energy = 0.6
+light_color = Color(0.78, 0.66, 0.95, 1)
+light_energy = 0.75
 shadow_enabled = true
 directional_shadow_max_distance = 80.0
 
@@ -74,6 +82,10 @@ script = ExtResource("2")
 
 [node name="Navigation" type="Node" parent="City"]
 script = ExtResource("9")
+
+[node name="Ash" type="CPUParticles3D" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("ash")
+target = NodePath("../Player")
 
 [node name="Session" type="Node" parent="."]
 script = ExtResource("8")

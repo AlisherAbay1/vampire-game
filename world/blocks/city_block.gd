@@ -10,9 +10,40 @@ func build(_kit: CityKit, _center: Vector3) -> void:
 
 
 func ground(kit: CityKit, center: Vector3) -> void:
-	kit.box(
-		center + Vector3(0, 0.02, 0),
-		Vector3(SIZE, 0.04, SIZE),
-		kit.flat("sidewalk", Color(0.2, 0.19, 0.22), 0.9),
-		false
-	)
+	_pave(kit, center, kit.ground("sidewalk", CityKit.Ground.TILES, Color(0.2, 0.19, 0.23)))
+
+
+func lamp_color() -> Color:
+	return Color(1.0, 0.68, 0.36)
+
+
+func _pave(kit: CityKit, center: Vector3, material: String) -> void:
+	kit.box(center + Vector3(0, 0.02, 0), Vector3(SIZE, 0.04, SIZE), material, false)
+	var curb := kit.flat("curb", Color(0.27, 0.26, 0.3), 0.9)
+	for side: float in [-0.5, 0.5]:
+		var at := side * (SIZE - 0.2)
+		kit.box(center + Vector3(at, 0.05, 0), Vector3(0.2, 0.1, SIZE), curb, false)
+		kit.box(center + Vector3(0, 0.05, at), Vector3(SIZE, 0.1, 0.2), curb, false)
+
+
+## Четыре места под дома, между ними остаются переулки.
+func _corners(center: Vector3) -> Array[Vector3]:
+	var places: Array[Vector3] = []
+	for x: float in [-1.0, 1.0]:
+		for z: float in [-1.0, 1.0]:
+			places.append(center + Vector3(x, 0, z) * SIZE * 0.2375)
+	return places
+
+
+## Ограда по периметру с воротами посередине каждой стороны.
+func _fence_around(kit: CityKit, center: Vector3, gate := 5.0) -> void:
+	var edge := SIZE * 0.5 - 0.6
+	for turn in 4:
+		var spin := Basis.from_euler(Vector3(0, turn * PI * 0.5, 0))
+		for side: float in [-1.0, 1.0]:
+			var from := center + spin * Vector3(gate * 0.5 * side, 0, edge)
+			var to := center + spin * Vector3(edge * side, 0, edge)
+			CityProps.fence(kit, from, to)
+			var post := kit.flat("stone", Color(0.3, 0.28, 0.33))
+			kit.box(from + Vector3.UP * 1.2, Vector3(0.6, 2.4, 0.6), post)
+			kit.sphere(from + Vector3.UP * 2.6, Vector3.ONE * 0.6, post)

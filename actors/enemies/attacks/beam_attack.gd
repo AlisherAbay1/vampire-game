@@ -29,7 +29,10 @@ func strike(enemy: Enemy) -> void:
 		return [from, from + (aim - from).normalized() * reach]
 	beam.on_tick = func(from: Vector3, to: Vector3) -> void:
 		var chest := enemy.target.global_position + Vector3.UP * 1.1
-		if Geometry3D.get_closest_point_to_segment(chest, from, to).distance_to(chest) < width + 0.5:
+		if (
+			Geometry3D.get_closest_point_to_segment(chest, from, to).distance_to(chest)
+			< width + 0.5
+		):
 			enemy.target.take_hit(hit(enemy))
 	# Луч живёт на самом враге и исчезает вместе с ним.
 	enemy.add_child(beam)
@@ -37,7 +40,9 @@ func strike(enemy: Enemy) -> void:
 
 func _muzzle(enemy: Enemy) -> Vector3:
 	var forward := -enemy.model.global_basis.z
-	return enemy.global_position + Vector3.UP * enemy.data.height * 0.6 + forward * enemy.data.radius
+	return (
+		enemy.global_position + Vector3.UP * enemy.data.height * 0.6 + forward * enemy.data.radius
+	)
 
 
 func _aim_at(enemy: Enemy) -> Vector3:

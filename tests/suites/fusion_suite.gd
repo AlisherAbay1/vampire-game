@@ -53,6 +53,8 @@ func _ordinary() -> void:
 
 
 func _hurts(title: String, picture: String) -> void:
+	# Рывки уносят героя, поэтому каждый раз начинаем с одного места на улице.
+	player.global_position = Vector3(18, 0.1, 30)
 	var enemy := spawner.spawn(enemy_data("golem"), front(5.0))
 	enemy.health.setup(50000.0)
 	await wait(0.1)

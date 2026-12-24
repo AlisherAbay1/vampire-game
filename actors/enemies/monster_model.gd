@@ -283,7 +283,9 @@ func _add_crawl(pose: Dictionary) -> void:
 			var phase := _walk * 1.6 + (PI if (i % 2 == 0) == (side == "_l") else 0.0) + i * 0.3
 			var lift := maxf(sin(phase), 0.0) * 0.35 * _move + sin(_time * 1.5 + i) * 0.02
 			var bend := _kneel * 0.5
-			pose["leg%d%s" % [i, side]] = Vector3(0, cos(phase) * 0.3 * _move, mirror * (lift + bend))
+			pose["leg%d%s" % [i, side]] = Vector3(
+				0, cos(phase) * 0.3 * _move, mirror * (lift + bend)
+			)
 			pose["knee%d%s" % [i, side]] = Vector3(0, 0, mirror * (lift * 0.4 - bend * 0.6))
 
 
@@ -301,7 +303,9 @@ func _hop() -> float:
 	var jump := absf(sin(_walk)) * _move
 	var squash := (0.5 - absf(sin(_walk))) * 0.35 * _move + sin(_time * 3.0) * 0.04 + _kneel * 0.4
 	var hips: int = _bones["hips"]
-	_skeleton.set_bone_pose_scale(hips, Vector3(1.0 + squash * 0.5, 1.0 - squash, 1.0 + squash * 0.5))
+	_skeleton.set_bone_pose_scale(
+		hips, Vector3(1.0 + squash * 0.5, 1.0 - squash, 1.0 + squash * 0.5)
+	)
 	return jump * 0.45
 
 
