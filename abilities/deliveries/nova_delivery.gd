@@ -23,7 +23,7 @@ func _pulse(_index: int, context: CastContext) -> void:
 	var center := context.position()
 	context.caster.head.shake(shake)
 	if look == Look.SLASHES:
-		Fx.slashes(context.world(), center + Vector3.UP, context.color(), radius)
+		SpellFx.slashes(context.world(), center + Vector3.UP, context.color(), radius)
 	elif look == Look.TIME:
 		Fx.burst(context.world(), center, context.color(), 26.0, 0.8)
 		Fx.runes(
@@ -35,7 +35,7 @@ func _pulse(_index: int, context: CastContext) -> void:
 	for enemy in Targeting.in_radius(context.tree(), center, radius):
 		var dir := enemy.global_position - center
 		if look == Look.LINKS:
-			Fx.bolt(
+			SpellFx.bolt(
 				context.world(), enemy.center(), center + Vector3.UP, context.color(), 0.04, 0.4
 			)
 		context.strike(enemy, damage_share, dir.normalized() * push + Vector3.UP * lift)

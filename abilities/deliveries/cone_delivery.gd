@@ -15,9 +15,9 @@ func cast(context: CastContext) -> void:
 	var forward := context.forward()
 	var half_angle := deg_to_rad(half_angle_degrees)
 	if look == Look.ICE:
-		Fx.ice_wave(context.world(), from, forward, reach, half_angle)
+		SpellFx.ice_wave(context.world(), from, forward, reach, half_angle)
 	else:
-		Fx.cone_blast(
+		SpellFx.cone_blast(
 			context.world(), from + Vector3.UP, forward, reach, half_angle, context.color()
 		)
 		Fx.runes(

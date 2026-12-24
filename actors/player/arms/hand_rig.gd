@@ -3,6 +3,8 @@ extends Node3D
 ## Модель одной кисти: пальцы сгибаются и растопыриваются.
 
 const FINGERS := 4
+## Свой слой: лампы на вампире светят на мир, но не слепят на его руках.
+const LAYER := 1 << 1
 
 ## Пальцы: -0.5 растопырены, 0 расслаблены, 1 сжаты в кулак.
 var curl := 0.0
@@ -26,6 +28,7 @@ static func create(model: PackedScene, side: float) -> HandRig:
 ## То, что держат перед камерой, не бросает тень и не отсекается.
 static func prepare(mesh: MeshInstance3D) -> void:
 	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mesh.layers = LAYER
 	mesh.extra_cull_margin = 2.0
 	CreatureSkin.apply(mesh)
 

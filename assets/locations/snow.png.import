@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ca76vpiqyb3gd"
-valid=false
+uid="uid://c3w2ff6i6h74u"
+path="res://.godot/imported/snow.png-f126d3b10de5732eb91818ae90040566.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
-source_file="res://assets/locations/city.jpg"
+source_file="res://assets/locations/snow.png"
+dest_files=["res://.godot/imported/snow.png-f126d3b10de5732eb91818ae90040566.ctex"]
 
 [params]
 

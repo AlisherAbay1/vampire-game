@@ -48,6 +48,8 @@ func _ready() -> void:
 	# Ночное зрение вампира: слабый свет вокруг, чтобы враги не терялись в темноте.
 	var sight := _lamp(self, Vector3(0, 0.6, 0), Color(0.8, 0.78, 1.0), 1.3, 20.0)
 	sight.light_specular = 0.2
+	sight.light_cull_mask &= ~HandRig.LAYER
+	_light.light_cull_mask &= ~HandRig.LAYER
 	sight.omni_attenuation = 0.7
 
 
@@ -240,7 +242,7 @@ func _stab_streak(weapon: WeaponData) -> void:
 	tween.tween_callback(
 		func() -> void:
 			var end := to_global(from + Vector3.FORWARD * weapon.reach)
-			Fx.streak(get_viewport(), to_global(from), end, weapon.trail_color, 0.07, 0.25)
+			SpellFx.streak(get_viewport(), to_global(from), end, weapon.trail_color, 0.07, 0.25)
 	)
 
 

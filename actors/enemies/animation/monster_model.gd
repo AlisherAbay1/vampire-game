@@ -98,7 +98,7 @@ func set_frozen(frozen: bool) -> void:
 
 ## Превращает модель в тёмную тень с горящей кромкой.
 func make_shadow(color: Color) -> void:
-	_mesh.material_override = Fx.energy_material(color, 3.0, 0.25)
+	_mesh.material_override = FxMaterials.energy(color, 3.0, 0.25)
 
 
 ## Гибель: тело валится по ходу удара и рассыпается пеплом.

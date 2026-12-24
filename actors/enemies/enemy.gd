@@ -126,30 +126,26 @@ func face(dir: Vector3, weight: float) -> void:
 
 
 func in_attack_range(distance: float) -> bool:
-	var sees := sees_target()
 	return data.attacks.any(
-		func(attack: EnemyAttack) -> bool: return _available(attack, distance, sees)
+		func(attack: EnemyAttack) -> bool:
+			# Дальние приёмы с минимальной дистанцией не повод стоять и ждать перезарядки.
+			var ready := attack_cooldown <= 0.0 or attack.min_distance <= 0.0
+			return ready and _can_use(attack, distance)
 	)
 
 
 ## Случайная из подходящих атак с учётом их веса.
 func pick_attack(distance: float) -> EnemyAttack:
-	var sees := sees_target()
-	var fitting := data.attacks.filter(
-		func(attack: EnemyAttack) -> bool:
-			return attack.fits(distance) and (sees or not attack.needs_sight())
-	)
+	var fitting := data.attacks.filter(_can_use.bind(distance))
 	var weights := PackedFloat32Array()
 	for attack: EnemyAttack in fitting:
 		weights.append(attack.weight)
 	return fitting[RandomNumberGenerator.new().rand_weighted(weights)]
 
 
-## Дальние приёмы с минимальной дистанцией не повод стоять и ждать перезарядки.
-func _available(attack: EnemyAttack, distance: float, sees: bool) -> bool:
-	if attack.needs_sight() and not sees:
-		return false
-	return attack.fits(distance) and (attack_cooldown <= 0.0 or attack.min_distance <= 0.0)
+## Луч зрения дорогой, поэтому он проверяется последним.
+func _can_use(attack: EnemyAttack, distance: float) -> bool:
+	return attack.fits(distance) and (not attack.needs_sight() or sees_target())
 
 
 # --- Получение урона ---

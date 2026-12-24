@@ -19,7 +19,7 @@ func _slash(index: int, context: CastContext) -> void:
 	var from := context.position()
 	var forward := context.forward()
 	var center := from + forward * reach * 0.5 + Vector3.UP * 1.3
-	Fx.slashes(context.world(), center, context.color(), reach * 0.5, 4)
+	SpellFx.slashes(context.world(), center, context.color(), reach * 0.5, 4)
 	context.caster.head.shake(0.12)
 	var share := finisher if index == hits - 1 else 1.0
 	for enemy in Targeting.in_cone(

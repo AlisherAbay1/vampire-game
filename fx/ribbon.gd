@@ -17,7 +17,7 @@ static func create(target: Node3D, color: Color, width: float) -> Ribbon:
 	var ribbon := Ribbon.new()
 	ribbon._target = target
 	ribbon._width = maxf(width, 0.05)
-	ribbon._material = Fx.glow_material(Color(color, 0.7), 3.0)
+	ribbon._material = FxMaterials.glow(Color(color, 0.7), 3.0)
 	ribbon._material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	ribbon._material.vertex_color_use_as_albedo = true
 	ribbon.mesh = ribbon._mesh

@@ -2,6 +2,10 @@ class_name Grimoire
 extends Control
 ## Книга способностей: описание, раскладка по ячейкам и слияние.
 
+const ALTAR_HINT := """Положи две способности.
+Исходные исчезнут, но их можно поглотить снова. Слияния тоже сливаются."""
+const LEGEND_HINT := "Звёздочкой отмечены те, с которыми выйдет легендарная сила."
+
 const CARD_SIZE := Vector2(196, 62)
 
 var _inventory: AbilityInventory
@@ -130,9 +134,7 @@ func _show_altar() -> void:
 	_fuse.disabled = true
 	_outcome.modulate = Color.WHITE
 	if _altar.size() < 2:
-		_outcome.text = "Положи две способности. Исходные исчезнут, но их можно поглотить снова. Слияния тоже сливаются."
-		if _altar.size() == 1:
-			_outcome.text += " Звёздочкой отмечены те, с которыми выйдет легендарная сила."
+		_outcome.text = ALTAR_HINT if _altar.is_empty() else LEGEND_HINT
 		return
 	var result := _inventory.preview_fusion(_altar[0], _altar[1])
 	_fuse.disabled = false

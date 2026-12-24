@@ -2,12 +2,12 @@ class_name LocationCard
 extends Button
 ## Карточка места: картинка, название, описание и рекорд.
 
-const PICTURE := "res://assets/locations/%s.jpg"
+const PICTURE := "res://assets/locations/%s.png"
 
 
 static func create(location: LocationData, best_kills: int) -> LocationCard:
 	var card := LocationCard.new()
-	card.custom_minimum_size = Vector2(380, 268)
+	card.custom_minimum_size = Vector2(384, 238)
 	card.clip_contents = true
 	var picture := TextureRect.new()
 	var path := PICTURE % location.id
@@ -15,7 +15,7 @@ static func create(location: LocationData, best_kills: int) -> LocationCard:
 		picture.texture = load(path)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	picture.custom_minimum_size.y = 146
+	picture.custom_minimum_size.y = 122
 	var title := _label(location.title, 24)
 	title.modulate = location.color.lightened(0.3)
 	var record := "Рекорд: %d побед" % best_kills if best_kills > 0 else "Ты здесь ещё не охотился"

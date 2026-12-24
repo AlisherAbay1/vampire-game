@@ -137,11 +137,11 @@ func _build_body() -> MeshInstance3D:
 			rock.radial_segments = 7
 			rock.rings = 4
 			body.mesh = rock
-			body.material_override = Fx.rock_material(color)
+			body.material_override = FxMaterials.rock(color)
 			return body
 	var solid := shape != Shape.ORB
 	body.material_override = (
-		Fx.glow_material(color, 3.0) if solid else Fx.energy_material(color, 4.0, 1.0)
+		FxMaterials.glow(color, 3.0) if solid else FxMaterials.energy(color, 4.0, 1.0)
 	)
 	if shape == Shape.BLADE:
 		body.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -174,7 +174,7 @@ func _build_orbit() -> Node3D:
 		arc.mesh = mesh
 		arc.scale.y = 0.35
 		arc.rotation = Vector3(TAU * i / 3.0, 0.9 * i, 0.6)
-		arc.material_override = Fx.glow_material(Color(accent, 0.8), 3.0)
+		arc.material_override = FxMaterials.glow(Color(accent, 0.8), 3.0)
 		arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		orbit.add_child(arc)
 	(
@@ -189,7 +189,7 @@ func _build_orbit() -> Node3D:
 
 func _build_trail() -> CPUParticles3D:
 	var trail := CPUParticles3D.new()
-	trail.mesh = Fx.puff_mesh(minf(size, 0.6) * 1.6, Color(color, 0.7), 2.0)
+	trail.mesh = FxMaterials.puff_mesh(minf(size, 0.6) * 1.6, Color(color, 0.7), 2.0)
 	trail.amount = 14
 	trail.lifetime = 0.35
 	trail.gravity = Vector3.UP * 1.5

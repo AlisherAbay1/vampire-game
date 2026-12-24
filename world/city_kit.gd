@@ -169,7 +169,7 @@ func flat(name: String, color: Color, roughness := 0.8, metallic := 0.0) -> Stri
 
 func glow(name: String, color: Color, energy := 4.0) -> String:
 	if not _materials.has(name):
-		var material := Fx.glow_material(color, energy)
+		var material := FxMaterials.glow(color, energy)
 		material.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 		_materials[name] = material
 	return name

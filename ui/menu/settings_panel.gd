@@ -1,5 +1,5 @@
 class_name SettingsPanel
-extends VBoxContainer
+extends BoxContainer
 ## Ползунки громкости и чувствительности мыши. Значения хранит Profile.
 
 const ROWS := {
@@ -14,13 +14,13 @@ func _ready() -> void:
 		var row := HBoxContainer.new()
 		var label := Label.new()
 		label.text = ROWS[key][0]
-		label.custom_minimum_size.x = 230
+		label.custom_minimum_size.x = 230 if vertical else 0
 		var slider := HSlider.new()
 		slider.min_value = ROWS[key][1]
 		slider.max_value = ROWS[key][2]
 		slider.step = 0.05
 		slider.value = Profile.settings[key]
-		slider.custom_minimum_size = Vector2(230, 26)
+		slider.custom_minimum_size = Vector2(230 if vertical else 130, 26)
 		slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		slider.value_changed.connect(_on_changed.bind(key))
 		row.add_child(label)

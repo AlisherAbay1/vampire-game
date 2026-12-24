@@ -38,7 +38,7 @@ func start() -> void:
 	_time_left = duration
 	target.start_absorption()
 	started.emit()
-	Fx.drain(_player.get_parent(), target.center(), _player, target.data.color, duration)
+	SpellFx.drain(_player.get_parent(), target.center(), _player, target.data.color, duration)
 
 
 func update(delta: float) -> void:

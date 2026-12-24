@@ -49,7 +49,9 @@ func _draw_mark() -> void:
 func _land() -> void:
 	var parent := get_parent()
 	if look == Look.LIGHTNING:
-		Fx.bolt(parent, global_position + Vector3.UP * HEIGHT, global_position, color, 0.14, 0.3)
+		SpellFx.bolt(
+			parent, global_position + Vector3.UP * HEIGHT, global_position, color, 0.14, 0.3
+		)
 	Fx.burst(parent, global_position + Vector3.UP * 0.5, color, radius, 0.45)
 	EventBus.impact.emit(global_position, clampf(radius * 0.13, 0.25, 1.0))
 	Fx.shockwave(parent, global_position, color, radius * 1.2, accent)
@@ -65,7 +67,7 @@ func ball_radius() -> float:
 ## Огненный хвост метеора.
 func _build_tail(thickness: float) -> CPUParticles3D:
 	var tail := CPUParticles3D.new()
-	tail.mesh = Fx.puff_mesh(thickness * 2.6, Color(color, 0.8), 2.4)
+	tail.mesh = FxMaterials.puff_mesh(thickness * 2.6, Color(color, 0.8), 2.4)
 	tail.amount = 26
 	tail.lifetime = 0.5
 	tail.local_coords = false
@@ -90,6 +92,6 @@ func _build_body() -> MeshInstance3D:
 	if look == Look.METEOR:
 		body.add_child(_build_tail(ball_radius()))
 	body.material_override = (
-		Fx.glow_material(color, 2.5) if blade else Fx.energy_material(color, 4.0, 0.8)
+		FxMaterials.glow(color, 2.5) if blade else FxMaterials.energy(color, 4.0, 0.8)
 	)
 	return body

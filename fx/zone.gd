@@ -39,7 +39,7 @@ func _ready() -> void:
 			_core = MeshInstance3D.new()
 			_core.mesh = SphereMesh.new()
 			_core.position.y = 1.6
-			_core.material_override = Fx.energy_material(color, 4.0, 0.5)
+			_core.material_override = FxMaterials.energy(color, 4.0, 0.5)
 			add_child(_core)
 		Look.TORNADO:
 			_core = _build_funnel()
@@ -72,7 +72,7 @@ func _physics_process(delta: float) -> void:
 func _show_tick() -> void:
 	match look:
 		Look.BLADES:
-			Fx.slashes(get_parent(), global_position + Vector3.UP, color, radius, 10)
+			SpellFx.slashes(get_parent(), global_position + Vector3.UP, color, radius, 10)
 		Look.WEIGHT:
 			Fx.shockwave(get_parent(), global_position, color, radius, accent)
 		Look.LAVA:
@@ -95,7 +95,7 @@ func _build_ground() -> MeshInstance3D:
 		lava.set_shader_parameter(&"color", color)
 		disk.material_override = lava
 	else:
-		disk.material_override = Fx.glow_material(Color(color, 0.16), 0.8)
+		disk.material_override = FxMaterials.glow(Color(color, 0.16), 0.8)
 	return disk
 
 
@@ -111,7 +111,7 @@ func _build_funnel() -> MeshInstance3D:
 		mesh.cap_top = false
 		mesh.cap_bottom = false
 		part.mesh = mesh
-		var mat := Fx.two_color(Fx.BEAM, color, accent, 1.3)
+		var mat := FxMaterials.two_color(FxMaterials.BEAM, color, accent, 1.3)
 		mat.set_shader_parameter(&"length_scale", 5.0)
 		mat.set_shader_parameter(&"speed", 2.5)
 		part.material_override = mat
@@ -132,10 +132,10 @@ func _build_particles() -> CPUParticles3D:
 	particles.spread = 40.0
 	particles.initial_velocity_max = 0.8
 	particles.amount = int(clampf(radius * 9.0, 20.0, 90.0))
-	particles.mesh = Fx.puff_mesh(0.3, Color(color, 0.9), 1.6)
+	particles.mesh = FxMaterials.puff_mesh(0.3, Color(color, 0.9), 1.6)
 	match look:
 		Look.MIST:
-			particles.mesh = Fx.puff_mesh(2.6, Color(color, 0.3), 1.6)
+			particles.mesh = FxMaterials.puff_mesh(2.6, Color(color, 0.3), 1.6)
 		Look.VORTEX, Look.TORNADO:
 			particles.emission_ring_inner_radius = radius * 0.8
 			particles.radial_accel_min = -14.0
@@ -147,12 +147,12 @@ func _build_particles() -> CPUParticles3D:
 			particles.position.y = 5.0
 		Look.LAVA:
 			particles.gravity = Vector3.UP * 3.0
-			particles.mesh = Fx.puff_mesh(0.2, Color(accent, 0.95), 3.0)
+			particles.mesh = FxMaterials.puff_mesh(0.2, Color(accent, 0.95), 3.0)
 		Look.BLIZZARD:
 			particles.amount = 260
 			particles.emission_ring_height = 7.0
 			particles.position.y = 3.0
-			particles.mesh = Fx.puff_mesh(0.16, Color(1, 1, 1, 0.9), 1.4)
+			particles.mesh = FxMaterials.puff_mesh(0.16, Color(1, 1, 1, 0.9), 1.4)
 			particles.gravity = Vector3.DOWN * 2.0
 			particles.tangential_accel_min = 14.0
 			particles.tangential_accel_max = 22.0

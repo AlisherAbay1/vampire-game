@@ -26,7 +26,7 @@ static func spill(parent: Node3D, near: Vector3, color: Color, amount: float) ->
 	stain._spread(mat)
 	_stains.append(stain)
 	if _stains.size() > LIMIT:
-		_stains[0].queue_free()
+		_stains.pop_front().queue_free()
 
 
 func _exit_tree() -> void:

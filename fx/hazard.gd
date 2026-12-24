@@ -25,7 +25,7 @@ func _ready() -> void:
 	torus.outer_radius = radius
 	ring.mesh = torus
 	ring.scale.y = 0.3
-	ring.material_override = Fx.glow_material(color, 3.0)
+	ring.material_override = FxMaterials.glow(color, 3.0)
 	add_child(ring)
 	_fill = MeshInstance3D.new()
 	var disk := CylinderMesh.new()
@@ -33,7 +33,7 @@ func _ready() -> void:
 	disk.bottom_radius = radius
 	disk.height = 0.02
 	_fill.mesh = disk
-	_fill.material_override = Fx.glow_material(Color(color, 0.3), 0.8)
+	_fill.material_override = FxMaterials.glow(Color(color, 0.3), 0.8)
 	_fill.scale = Vector3(0.05, 1, 0.05)
 	add_child(_fill)
 
@@ -50,7 +50,7 @@ func _physics_process(delta: float) -> void:
 func _strike() -> void:
 	if lightning:
 		var sky := global_position + Vector3.UP * 26.0
-		Fx.bolt(get_parent(), sky, global_position, color, 0.16, 0.35)
+		SpellFx.bolt(get_parent(), sky, global_position, color, 0.16, 0.35)
 	if hit == null:
 		return
 	Fx.burst(get_parent(), global_position + Vector3.UP * 0.5, color, radius)

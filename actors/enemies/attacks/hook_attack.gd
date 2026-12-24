@@ -15,7 +15,7 @@ func reaches_roofs() -> bool:
 
 func strike(enemy: Enemy) -> void:
 	var from := enemy.global_position + Vector3.UP * enemy.data.height * 0.62
-	Fx.streak(enemy.get_parent(), from, enemy.target_point(), enemy.data.color, 0.05, 0.6)
+	SpellFx.streak(enemy.get_parent(), from, enemy.target_point(), enemy.data.color, 0.05, 0.6)
 	super(enemy)
 
 

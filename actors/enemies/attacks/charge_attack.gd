@@ -15,7 +15,7 @@ func sound() -> StringName:
 func prepare(enemy: Enemy) -> void:
 	var from := enemy.global_position + Vector3.UP * 0.2
 	var to := from + enemy.to_target().normalized() * (enemy.to_target().length() + overshoot)
-	Fx.streak(enemy.get_parent(), from, to, enemy.data.color, width * 0.5, windup)
+	SpellFx.streak(enemy.get_parent(), from, to, enemy.data.color, width * 0.5, windup)
 
 
 func strike(enemy: Enemy) -> void:
