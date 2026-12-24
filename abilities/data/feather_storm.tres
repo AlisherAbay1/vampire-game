@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+count = 40
+spread_degrees = 95.0
+speed = 30.0
+size = 0.16
+shape = 2
+interval = 0.015
+lifetime = 1.4
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+kind = 2
+duration = 2
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"feather_storm"
+title = "Буря перьев"
+description = "Сорок острых перьев одним веером. По мотивам «Моей геройской академии»."
+school = 1
+color = Color(0.45, 0.1, 0.2, 1)
+damage = 19.0
+cooldown = 6.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Буря"
+essence = "чёрных перьев"
+gesture = 3
+accent = Color(1, 0.2, 0.3, 1)
+statuses = Array[ExtResource("4")]([SubResource("r2")])

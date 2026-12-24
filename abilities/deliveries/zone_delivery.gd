@@ -9,6 +9,8 @@ extends AbilityDelivery
 @export var tick := 0.5
 ## Стягивает к центру с такой силой.
 @export var pull := 0.0
+## Уползает вперёд с такой скоростью.
+@export var drift := 0.0
 @export var look := Zone.Look.MIST
 
 
@@ -19,6 +21,8 @@ func cast(context: CastContext) -> void:
 	zone.tick = tick
 	zone.color = context.color()
 	zone.look = look
+	zone.accent = context.accent()
+	zone.drift = context.forward() * drift
 	zone.follow = context.caster if around_self else null
 	zone.on_tick = func(center: Vector3) -> void: _affect(center, context)
 	var at := context.position() if around_self else context.aim_point(reach)

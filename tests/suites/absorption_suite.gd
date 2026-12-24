@@ -4,18 +4,29 @@ extends TestSuite
 
 func run() -> void:
 	_every_ability_is_reachable()
-	for data in spawner.roster:
+	for data in _bestiary():
 		await _can_be_absorbed(data)
 
 
 func _every_ability_is_reachable() -> void:
-	var owners: Array[EnemyData] = spawner.roster.duplicate()
+	var owners := _bestiary()
 	for boss in spawner.bosses:
 		owners.append_array(boss.stages)
 	for file in ResourceLoader.list_directory("res://abilities/data/"):
 		var ability: AbilityData = load("res://abilities/data/" + file)
 		var found := owners.any(func(data: EnemyData) -> bool: return ability in data.abilities)
 		check("%s: есть у кого забрать" % ability.title, found)
+
+
+## Все, кто встречается хотя бы в одной локации.
+func _bestiary() -> Array[EnemyData]:
+	var found: Array[EnemyData] = []
+	for place: String in ["city", "snow", "hell"]:
+		var location: LocationData = load("res://world/locations/%s.tres" % place)
+		for data in location.roster:
+			if data not in found:
+				found.append(data)
+	return found
 
 
 func _can_be_absorbed(data: EnemyData) -> void:

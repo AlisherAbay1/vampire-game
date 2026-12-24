@@ -169,12 +169,14 @@ class Model:
     def __init__(self, name, joints, scale=1.0):
         """joints: имя -> (родитель, точка)."""
         self.name, self.scale = name, scale
+        # Ширина перехода между костями, в метрах.
+        self.blend = 0.018
         self.bones = list(joints)
         self.parent = {n: j[0] for n, j in joints.items()}
         self.pos = {n: np.asarray(j[1], float) for n, j in joints.items()}
         self.groups, self.raw = {}, []
 
-    def group(self, name, mat=None, k=0.03, res=0.012, bump=0.0, bump_freq=10, keep=0.3, glow=None):
+    def group(self, name, mat=None, k=0.03, res=0.0105, bump=0.0, bump_freq=10, keep=0.3, glow=None):
         if name not in self.groups:
             self.groups[name] = Group(mat or name, k, res, bump, bump_freq, keep, glow)
         return self.groups[name]
@@ -220,7 +222,7 @@ class Model:
         if (face * normal[t[:, 0]]).sum() < 0:
             t = t[:, ::-1]
         dist = np.stack([q[0](v) for q in solid])
-        w = np.exp(-np.clip((dist - dist.min(0)) / 0.018, 0, 40))
+        w = np.exp(-np.clip((dist - dist.min(0)) / self.blend, 0, 40))
         w /= w.sum(0)
         color = np.einsum("pv,pc->vc", w, np.stack([q[2] for q in solid]))
         color = color * (1 + 0.22 * fbm(v, 9))[:, None]
@@ -263,12 +265,21 @@ class Model:
             occ += weight * np.clip((h - d) / h, 0, 1)
         return np.clip(1 - occ * 0.85, 0.2, 1)
 
+    def _edge(self, v, n):
+        """Насколько точка выпуклая: на рёбрах металла и камня видны потёртости."""
+        h = 0.016
+        inside = np.min([g.sdf(v - n * h) for g in self.groups.values()], axis=0)
+        return np.clip((inside + h) / h * 1.6 - 0.25, 0, 1)
+
     def save(self, folder):
         parts = []
+        self.groups = {name: g for name, g in self.groups.items() if g.prims}
         for g in self.groups.values():
             v, n, t, c, w = self._mesh_group(g)
+            if len(t) == 0:  # группа целиком спрятана под другими
+                continue
             c = c * self._ao(v, n)[:, None]
-            parts.append((v, n, t, c, w, g.mat, g.glow, False))
+            parts.append((v, n, t, c, w, g.mat, g.glow, False, self._edge(v, n)))
         for v, t, w, color, mat in self.raw:
             n = np.zeros_like(v)
             f = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
@@ -279,7 +290,7 @@ class Model:
             for bone, value in w.items():
                 full[:, self.bones.index(bone)] = value
             c = color * (1 + 0.3 * fbm(v, 6))[:, None]
-            parts.append((v, n, t, c, full, mat, None, True))
+            parts.append((v, n, t, c, full, mat, None, True, np.zeros(len(v))))
         path = f"{folder}/{self.name}.glb"
         self._write(path, parts)
         print(f"{self.name}: {sum(len(p[2]) for p in parts)} треугольников", flush=True)
@@ -302,7 +313,7 @@ class Model:
             return len(accessors) - 1
 
         mats, prims = [], []
-        for v, n, t, c, w, mat, glow, double in parts:
+        for v, n, t, c, w, mat, glow, double, edge in parts:
             w = np.pad(w, ((0, 0), (0, max(0, 4 - w.shape[1]))))
             top = np.argsort(-w, axis=1)[:, :4]
             tw = np.take_along_axis(w, top, 1)
@@ -319,6 +330,9 @@ class Model:
                 rgb = np.clip(c * 1.35, 0, 1) ** 1.9
                 rgba = np.hstack([rgb, np.ones((len(v), 1))])
                 attributes["COLOR_0"] = put(rgba.astype("<f4"), "VEC4", 5126, 34962)
+                # Координаты в покое и потёртость: по ним шейдер рисует мелкий рельеф.
+                attributes["TEXCOORD_0"] = put(v[:, :2].astype("<f4"), "VEC2", 5126, 34962)
+                attributes["TEXCOORD_1"] = put(np.stack([v[:, 2], edge], 1).astype("<f4"), "VEC2", 5126, 34962)
                 metal, rough, _, _ = MATERIALS[mat]
                 m = {"name": mat, "pbrMetallicRoughness": {"metallicFactor": metal, "roughnessFactor": rough}}
             else:

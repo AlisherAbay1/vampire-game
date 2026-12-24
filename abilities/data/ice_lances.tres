@@ -33,4 +33,5 @@ cooldown = 5.0
 deliveries = Array[ExtResource("3")]([SubResource("r1")])
 noun = "Копья"
 essence = "мороза"
+accent = Color(1, 1, 1, 1)
 statuses = Array[ExtResource("4")]([SubResource("r2")])

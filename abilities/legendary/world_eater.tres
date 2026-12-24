@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/deliveries/zone_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://abilities/deliveries/sky_strike_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="5"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="6"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+speed = 14.0
+size = 4.0
+pierce = true
+push = -20.0
+lifetime = 5.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+radius = 16.0
+duration = 6.0
+tick = 0.25
+pull = 16.0
+look = 1
+power = 0.12
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("4")
+radius = 16.0
+delay = 3.2
+look = 3
+push = 30.0
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("6")
+kind = 0
+duration = 6
+strength = 0.3
+
+[resource]
+script = ExtResource("1")
+id = &"world_eater"
+title = "Пожиратель миров"
+description = "Слияние двух легенд: дыра, которая глотает всё."
+school = 0
+color = Color(0.5, 0.05, 0.9, 1)
+damage = 900.0
+cooldown = 24.0
+deliveries = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2"), SubResource("r3")])
+is_fusion = true
+rank = 1
+statuses = Array[ExtResource("6")]([SubResource("r4")])

@@ -33,4 +33,5 @@ cooldown = 2.8
 deliveries = Array[ExtResource("3")]([SubResource("r1")])
 noun = "Рассечение"
 essence = "невидимых лезвий"
+gesture = 3
 statuses = Array[ExtResource("4")]([SubResource("r2")])

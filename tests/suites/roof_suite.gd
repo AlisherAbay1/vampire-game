@@ -1,7 +1,9 @@
 extends TestSuite
 ## Крыши: летуны и скалолазы достают вампира наверху, остальных там не бывает.
 
-const ROOF_HUNTERS: Array[String] = ["gargoyle", "spider"]
+const ROOF_HUNTERS: Array[String] = [
+	"gargoyle", "spider", "harpy", "ghoul", "hunter", "imp", "demon", "oni"
+]
 
 var _roof := Vector3.ZERO
 

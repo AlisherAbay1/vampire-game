@@ -20,6 +20,15 @@ func cast(context: CastContext) -> void:
 		Fx.cone_blast(
 			context.world(), from + Vector3.UP, forward, reach, half_angle, context.color()
 		)
+		Fx.runes(
+			context.world(),
+			context.hand() + forward * 0.6,
+			context.color(),
+			context.accent(),
+			1.1,
+			0.45,
+			context.caster.head.direction()
+		)
 		context.caster.head.shake(0.4)
 	for enemy in Targeting.in_cone(context.tree(), from, forward, reach, half_angle):
 		context.strike(enemy, 1.0, forward * push)

@@ -196,13 +196,7 @@ func setup(data: EnemyData) -> void:
 	_overlay = StandardMaterial3D.new()
 	_overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	# Лёгкая кромка света, чтобы силуэты читались ночью.
-	for i in _mesh.mesh.get_surface_count():
-		var mat := _mesh.mesh.surface_get_material(i) as BaseMaterial3D
-		if mat and mat.resource_name != "glow":
-			mat.rim_enabled = true
-			mat.rim = 0.7
-			mat.rim_tint = 0.4
+	CreatureSkin.apply(_mesh)
 	_attack = []
 
 

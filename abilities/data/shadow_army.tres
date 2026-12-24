@@ -22,3 +22,5 @@ cooldown = 22.0
 deliveries = Array[ExtResource("4")]([SubResource("r1")])
 noun = "Легион"
 essence = "теней"
+gesture = 1
+accent = Color(0.1, 0.6, 1, 1)

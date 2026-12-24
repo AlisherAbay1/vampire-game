@@ -28,6 +28,10 @@ func color() -> Color:
 	return ability.color
 
 
+func accent() -> Color:
+	return ability.second_color()
+
+
 func position() -> Vector3:
 	return caster.global_position
 

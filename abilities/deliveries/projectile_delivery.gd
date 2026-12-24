@@ -36,6 +36,7 @@ func _launch(index: int, context: CastContext) -> void:
 	var projectile := Projectile.new()
 	projectile.velocity = dir * speed
 	projectile.color = context.color()
+	projectile.accent = context.accent()
 	projectile.size = size
 	projectile.shape = shape
 	projectile.pierce = pierce

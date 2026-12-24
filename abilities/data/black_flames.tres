@@ -29,4 +29,6 @@ cooldown = 9.0
 deliveries = Array[ExtResource("3")]([SubResource("r1")])
 noun = "Пламя"
 essence = "чёрного огня"
+gesture = 2
+accent = Color(1, 0.1, 0.1, 1)
 statuses = Array[ExtResource("4")]([SubResource("r2")])

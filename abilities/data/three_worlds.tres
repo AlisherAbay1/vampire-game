@@ -24,3 +24,5 @@ cooldown = 6.0
 deliveries = Array[ExtResource("3")]([SubResource("r1")])
 noun = "Разруб"
 essence = "трёх миров"
+gesture = 3
+accent = Color(1, 0.9, 0.3, 1)

@@ -23,3 +23,5 @@ cooldown = 10.0
 deliveries = Array[ExtResource("3")]([SubResource("r1")])
 noun = "Вспышка"
 essence = "громового шага"
+gesture = 3
+accent = Color(1, 1, 1, 1)

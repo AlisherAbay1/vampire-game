@@ -39,3 +39,5 @@ unlock_kills = 0
 spawn_weight = 0.0
 gait = 3
 model_scale = 0.55
+blood = 2.0
+blood_color = Color(0.3, 0.9, 0.2, 1)

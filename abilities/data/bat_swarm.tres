@@ -26,3 +26,4 @@ deliveries = Array[ExtResource("3")]([SubResource("r1")])
 life_steal = 0.2
 noun = "Рой"
 essence = "ночи"
+accent = Color(0.2, 0, 0.1, 1)

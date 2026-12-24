@@ -19,7 +19,6 @@ const AIMED_SHARE := 0.6
 
 func cast(context: CastContext) -> void:
 	var center := context.position() if around_self else context.aim_point(reach)
-	center.y = 0.0
 	context.repeat(count, interval, _drop.bind(center, context))
 
 
@@ -31,6 +30,7 @@ func _drop(index: int, center: Vector3, context: CastContext) -> void:
 	strike.radius = radius
 	strike.delay = delay
 	strike.color = context.color()
+	strike.accent = context.accent()
 	strike.look = look
 	strike.impact = func(place: Vector3) -> void:
 		context.caster.head.shake(clampf(radius * 0.06, 0.1, 0.9))

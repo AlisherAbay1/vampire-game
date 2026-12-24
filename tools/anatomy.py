@@ -40,6 +40,9 @@ def body(m, g, col, bulk=1.0, limb=1.0, dark=None, hands=1.0, feet=True, torso=T
     g.add(cone(p["spine"], p["hips"], 0.115 * bulk, 0.12 * bulk), "spine", col)
     g.add(ell(p["hips"], V(0.145, 0.11, 0.11) * bulk), "hips", d)
     g.add(cone(p["neck"] - fwd * 0.03, p["head"] + V(0, 0.03, 0), 0.062 * limb, 0.052 * limb), "neck", col)
+    g.add(ell(p["hips"] - front * 0.05 * bulk + V(0, -0.03, 0), V(0.13, 0.08, 0.075) * bulk), "hips", d, 0.03)
+    if torso:
+        _torso_details(p, g, col, bulk, fwd, front)
     for i in range(3 if torso else 0):
         for s in (-1, 1):
             at = p["spine"] + fwd * (0.12 - i * 0.075) + front * 0.1 * bulk + V(s * 0.042 * bulk, 0, 0)
@@ -54,6 +57,12 @@ def body(m, g, col, bulk=1.0, limb=1.0, dark=None, hands=1.0, feet=True, torso=T
         g.add(ell(a + V(s * 0.012, -0.02, 0), V(0.068, 0.085, 0.068) * limb), "arm" + e, col, 0.02)
         g.add(cone(a, f, 0.05 * limb, 0.04 * limb), "arm" + e, col)
         g.add(ell(a * 0.5 + f * 0.5 + front * 0.014, V(0.047, 0.09, 0.05) * limb, basis(f - a)), "arm" + e, col, 0.015)
+        # Плечо из трёх пучков, трицепс и локоть.
+        for lean in (-1, 0, 1):
+            g.add(ell(a + V(s * 0.03, -0.045, 0) + front * lean * 0.034 * limb, V(0.03, 0.07, 0.024) * limb, basis(f - a)), "arm" + e, col, 0.008)
+        g.add(ell(a * 0.45 + f * 0.55 - front * 0.03 * limb, V(0.036, 0.08, 0.028) * limb, basis(f - a)), "arm" + e, col, 0.01)
+        g.add(ell(f - front * 0.03 * limb, 0.024 * limb), "fore" + e, col, 0.012)
+        g.add(ell(f * 0.78 + w * 0.22 + V(s * 0.02, 0, -0.012) * limb, V(0.022, 0.085, 0.026) * limb, basis(w - f)), "fore" + e, col, 0.008)
         g.add(ell(f * 0.7 + w * 0.3, V(0.048, 0.1, 0.045) * limb, basis(w - f)), "fore" + e, col, 0.02)
         g.add(cone(f, w, 0.04 * limb, 0.028 * limb), "fore" + e, col)
         if hands:
@@ -65,8 +74,32 @@ def body(m, g, col, bulk=1.0, limb=1.0, dark=None, hands=1.0, feet=True, torso=T
         g.add(ell(t * 0.55 + k * 0.45 + V(0, 0, -0.025), V(0.065, 0.14, 0.06) * limb, basis(k - t)), "thigh" + e, d, 0.02)
         g.add(cone(k, an, 0.052 * limb, 0.034 * limb), "shin" + e, d)
         g.add(ell(k * 0.68 + an * 0.32 + V(0, 0, 0.03), V(0.046, 0.11, 0.048) * limb, basis(an - k)), "shin" + e, d, 0.02)
+        # Квадрицепс по обе стороны бедра, коленная чашечка, кость голени.
+        for side in (-1, 1):
+            g.add(ell(t * 0.35 + k * 0.65 + V(side * 0.032, 0, -0.035) * limb, V(0.03, 0.085, 0.03) * limb, basis(k - t)), "thigh" + e, d, 0.01)
+        g.add(ell(k + V(0, 0.005, -0.045) * limb, V(0.03, 0.036, 0.022) * limb), "shin" + e, d, 0.01)
+        g.add(cone(k + V(0, -0.04, -0.04) * limb, an + V(0, 0.05, -0.018) * limb, 0.014 * limb, 0.01 * limb), "shin" + e, d, 0.02)
         if feet:
+            for i in range(4):
+                toe = an + V(s * 0.02 + (i - 1.5) * 0.019 * limb, -0.075, -0.15)
+                g.add(cone(toe + V(0, 0.012, 0.05), toe + V(0, 0, -0.045 + abs(i - 1.2) * 0.008), 0.013 * limb, 0.01 * limb), "foot" + e, d, 0.008)
             g.add(cone(an + V(0, -0.05, 0.02), an + V(s * 0.02, -0.065, -0.15), 0.046 * limb, 0.034 * limb), "foot" + e, d)
+
+
+def _torso_details(p, g, col, bulk, fwd, front):
+    """Ключицы, жилы шеи, зубчатые мышцы, рёбра и желоб позвоночника."""
+    c, top = p["chest"], p["neck"]
+    for s, e in SIDES:
+        a = p["arm" + e]
+        notch = top - fwd * 0.04 + front * 0.055 * bulk + V(s * 0.012, 0, 0)
+        g.add(cone(notch, a * 0.8 + top * 0.2 + front * 0.045 * bulk, 0.011 * bulk, 0.013 * bulk), "chest", col, 0.012)
+        g.add(cone(notch, p["head"] + V(s * 0.05, 0.03, 0.01), 0.011 * bulk, 0.013 * bulk), "neck", col, 0.01)
+        for i in range(4):
+            rib = c + fwd * (0.0 - i * 0.042) + front * (0.075 - i * 0.006) * bulk + V(s * (0.125 - i * 0.008) * bulk, 0, 0)
+            g.add(cone(rib, rib - front * 0.07 * bulk + V(s * 0.012, 0.022, 0) * bulk, 0.013 * bulk, 0.01 * bulk), "chest", col, 0.009)
+        g.add(ell(c - front * 0.105 * bulk + fwd * 0.07 + V(s * 0.075 * bulk, 0, 0), V(0.045, 0.075, 0.02) * bulk), "chest", col, 0.012)
+    g.cut(cone(c + fwd * 0.12 - front * 0.135 * bulk, p["spine"] - front * 0.125 * bulk, 0.012 * bulk, 0.01 * bulk), 0.02)
+    g.cut(cone(c + fwd * 0.12 + front * 0.135 * bulk, c - fwd * 0.03 + front * 0.13 * bulk, 0.007 * bulk, 0.006 * bulk), 0.015)
 
 
 def hand(m, g, s, e, col, size, spread=1.0):
@@ -103,7 +136,9 @@ def claws(m, length, width=0.009, color=BONE):
 
 
 def head(m, g, col, eye, size=1.0, jaw=1.0, snout=0.0, ears=0.0, mouth=0.008, teeth=False, eye_size=1.0):
-    """Лицо со злым взглядом и светящимися глазами."""
+    """Лицо со злым взглядом и светящимися глазами. Лепится мельче, чем тело."""
+    g = m.group("face", g.mat, k=g.k, res=0.0062, bump=g.bump * 0.5, bump_freq=g.bump_freq * 2, keep=0.4)
+    g.add(cone(m.pos["neck"], m.pos["head"] + V(0, 0.03, 0) * size, 0.05 * size, 0.05 * size), "neck", col)
     o = m.pos["head"]
     q = lambda x, y, z: o + V(x, y, z) * size
     a = lambda f, k=0.02, c=col: g.add(f, "head", c, k * size)
@@ -118,10 +153,21 @@ def head(m, g, col, eye, size=1.0, jaw=1.0, snout=0.0, ears=0.0, mouth=0.008, te
         a(ell(q(s * 0.047, 0.048, -0.066), V(0.02, 0.016, 0.022) * size), 0.018)
         a(cone(q(s * 0.012, 0.098, -0.098), q(s * 0.062, 0.122, -0.066), 0.013 * size, 0.011 * size), 0.012)
         g.cut(ell(q(s * 0.034, 0.08, -0.1), V(0.021, 0.013, 0.02) * size), 0.008 * size)
+        # Впалые виски и щёки, складка от носа, веки и ноздри.
+        g.cut(ell(q(s * 0.082, 0.1, -0.045), V(0.014, 0.026, 0.03) * size), 0.02 * size)
+        g.cut(ell(q(s * 0.062, 0.015, -0.06), V(0.014, 0.024, 0.026) * size), 0.022 * size)
+        a(cone(q(s * 0.018, 0.052, -0.1), q(s * 0.036, 0.006, -0.088 - snout * 0.5), 0.006 * size, 0.005 * size), 0.008)
+        a(cone(q(s * 0.016, 0.071, -0.099), q(s * 0.055, 0.076, -0.082), 0.0055 * size, 0.005 * size), 0.006)
+        for i in range(2):
+            a(cone(q(s * 0.008, 0.112 + 0.016 * i, -0.1 + 0.006 * i), q(s * 0.05, 0.136 + 0.014 * i, -0.082 + 0.01 * i), 0.0045 * size, 0.004 * size), 0.007)
+        if not snout:
+            g.cut(ell(q(s * 0.007, 0.043, -0.117), V(0.0035, 0.004, 0.008) * size), 0.003)
         if ears:
             a(cone(q(s * 0.07, 0.07, 0.01), q(s * (0.08 + 0.05 * ears), 0.1 + 0.09 * ears, 0.035), 0.02 * size, 0.004 * size), 0.012)
         glow = m.group("eyes", res=0.006, keep=0.6, k=0, glow=(*eye, 3.0))
         glow.add(ell(q(s * 0.034, 0.081, -0.081), V(0.016, 0.009, 0.012) * size * eye_size), "head", eye)
+        pupil = m.group("pupil", "leather", res=0.004, keep=0.6, k=0)
+        pupil.add(ell(q(s * 0.034, 0.081, -0.0905), V(0.0028, 0.0085, 0.0042) * size * eye_size), "head", (0.02, 0.0, 0.01))
     z = -0.1 - snout
     g.cut(ell(q(0, 0.014, z), V(0.036 * jaw, mouth, 0.04 + snout * 0.6) * size), 0.006 * size)
     if teeth:

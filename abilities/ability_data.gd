@@ -4,6 +4,8 @@ extends Resource
 ## поэтому новая способность обычно не требует кода, только файла в abilities/data.
 
 enum School { MAGIC, BLADE, BODY }
+## Жест, которым вампир применяет способность.
+enum Gesture { PUSH, RAISE, SLAM, SWEEP, GRASP }
 
 const MAX_LEVEL := 20
 const DAMAGE_PER_LEVEL := 0.25
@@ -13,6 +15,9 @@ const DAMAGE_PER_LEVEL := 0.25
 @export_multiline var description := ""
 @export var school := School.MAGIC
 @export var color := Color.WHITE
+## Второй цвет эффектов. Прозрачный значит, что цвет один.
+@export var accent := Color.TRANSPARENT
+@export var gesture := Gesture.PUSH
 @export var damage := 40.0
 ## Перезарядка начинается, когда действие закончилось.
 @export var cooldown := 3.0
@@ -22,8 +27,23 @@ const DAMAGE_PER_LEVEL := 0.25
 @export var noun := ""
 @export var essence := ""
 @export var is_fusion := false
+## Сколько раз сливали: 0 у обычных, 1 у первого слияния.
+@export var rank := 0
+## Из каких способностей слито.
+@export var parts: Array[StringName] = []
 @export var deliveries: Array[AbilityDelivery] = []
 @export var statuses: Array[StatusEffect] = []
+
+
+## Составные части, для обычной способности это она сама.
+func all_parts() -> Array[StringName]:
+	if parts.is_empty():
+		return [id]
+	return parts.duplicate()
+
+
+func second_color() -> Color:
+	return color if accent.a == 0.0 else accent
 
 
 func damage_at(level: int) -> float:

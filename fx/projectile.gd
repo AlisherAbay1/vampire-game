@@ -9,6 +9,7 @@ const HOMING_REACH := 30.0
 var velocity := Vector3.ZERO
 var gravity := 0.0
 var color := Color.WHITE
+var accent := Color.WHITE
 var size := 0.25
 var shape := Shape.ORB
 var pierce := false
@@ -32,6 +33,10 @@ func launch(parent: Node, from: Vector3) -> void:
 func _ready() -> void:
 	add_child(_build_body())
 	add_child(_build_trail())
+	if shape != Shape.ROCK:
+		get_parent().add_child.call_deferred(Ribbon.create(self, color, size * 0.7))
+	if size >= 0.45 and shape == Shape.ORB:
+		add_child(_build_orbit())
 	var light := OmniLight3D.new()
 	light.light_color = color
 	light.light_energy = 2.0
@@ -154,6 +159,26 @@ func _crescent() -> ArrayMesh:
 		surface.add_vertex(outer)
 		surface.add_vertex(outer + Vector3(0, 0, maxf(thickness, 0.0)))
 	return surface.commit()
+
+
+## Вокруг крупной сферы кружатся лезвия второго цвета.
+func _build_orbit() -> Node3D:
+	var orbit := Node3D.new()
+	for i in 3:
+		var arc := MeshInstance3D.new()
+		var mesh := TorusMesh.new()
+		mesh.inner_radius = size * 1.35
+		mesh.outer_radius = size * 1.5
+		arc.mesh = mesh
+		arc.scale.y = 0.35
+		arc.rotation = Vector3(TAU * i / 3.0, 0.9 * i, 0.6)
+		arc.material_override = Fx.glow_material(Color(accent, 0.8), 3.0)
+		arc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		orbit.add_child(arc)
+	orbit.create_tween().set_loops().tween_property(
+		orbit, "rotation", Vector3(TAU, TAU * 2.0, 0), 1.1
+	).as_relative()
+	return orbit
 
 
 func _build_trail() -> CPUParticles3D:

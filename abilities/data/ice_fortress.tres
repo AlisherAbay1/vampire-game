@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/terrain_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+shape = 2
+look = 1
+size = Vector3(3.4, 4.0, 1.4)
+count = 11
+distance = 6.0
+duration = 10.0
+strike_radius = 2.6
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+kind = 3
+duration = 2
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"ice_fortress"
+title = "Ледяная крепость"
+description = "Кольцо кристаллов отрезает тебя от толпы. По мотивам «Хвоста феи»."
+school = 0
+color = Color(0.55, 0.85, 1, 1)
+damage = 50.0
+cooldown = 14.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Крепость"
+essence = "ледяных стен"
+gesture = 2
+accent = Color(1, 1, 1, 1)
+statuses = Array[ExtResource("4")]([SubResource("r2")])

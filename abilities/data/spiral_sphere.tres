@@ -24,3 +24,4 @@ cooldown = 4.0
 deliveries = Array[ExtResource("3")]([SubResource("r1")])
 noun = "Сфера"
 essence = "вихря"
+accent = Color(1, 1, 1, 1)

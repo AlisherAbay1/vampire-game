@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/ghoul.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/leap_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="6"]
+[ext_resource type="Resource" path="res://abilities/data/blood_rush.tres" id="7"]
+[ext_resource type="Resource" path="res://abilities/data/blood_moon.tres" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/thorn_forest.tres" id="9"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="10"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("4")
+kind = 2
+duration = 3.0
+strength = 2.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+max_distance = 2.3
+damage = 11.0
+windup = 0.32
+cooldown = 0.95
+pose = &"claws"
+statuses = Array[ExtResource("4")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+min_distance = 5.0
+max_distance = 11.0
+damage = 14.0
+windup = 0.45
+cooldown = 2.4
+pose = &"claws"
+landing_radius = 2.4
+
+[resource]
+script = ExtResource("1")
+id = &"ghoul"
+title = "Гуль"
+model = ExtResource("2")
+color = Color(0.75, 1, 0.35, 1)
+height = 2.0
+radius = 0.4
+health = 70.0
+speed = 6.6
+attacks = Array[ExtResource("6")]([SubResource("r2"), SubResource("r3")])
+abilities = Array[ExtResource("10")]([ExtResource("7"), ExtResource("8"), ExtResource("9")])
+unlock_kills = 3
+spawn_weight = 1.8
+travel = 1
+blood = 7.0

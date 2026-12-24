@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/tengu.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/charge_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="6"]
+[ext_resource type="Resource" path="res://abilities/data/tornado.tres" id="7"]
+[ext_resource type="Resource" path="res://abilities/data/feather_storm.tres" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/moon_fang.tres" id="9"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="10"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+max_distance = 2.8
+damage = 15.0
+windup = 0.35
+cooldown = 1.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+min_distance = 4.0
+max_distance = 18.0
+damage = 12.0
+windup = 0.55
+cooldown = 1.9
+pose = &"swing"
+count = 3
+spread_degrees = 30.0
+speed = 20.0
+size = 0.7
+shape = 1
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+min_distance = 5.0
+max_distance = 14.0
+damage = 19.0
+windup = 0.6
+cooldown = 2.8
+pose = &"draw"
+
+[resource]
+script = ExtResource("1")
+id = &"tengu"
+title = "Тэнгу"
+model = ExtResource("2")
+color = Color(1, 0.25, 0.15, 1)
+height = 2.2
+radius = 0.45
+health = 150.0
+speed = 6.2
+attacks = Array[ExtResource("6")]([SubResource("r1"), SubResource("r2"), SubResource("r3")])
+abilities = Array[ExtResource("10")]([ExtResource("7"), ExtResource("8"), ExtResource("9")])
+unlock_kills = 16
+spawn_weight = 1.2
+gait = 5
+travel = 2
+flight_height = 1.4
+blood = 12.0

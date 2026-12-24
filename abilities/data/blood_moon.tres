@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/sky_strike_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+radius = 11.0
+delay = 2.2
+look = 0
+push = 20.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+kind = 2
+duration = 5
+strength = 0.3
+
+[resource]
+script = ExtResource("1")
+id = &"blood_moon"
+title = "Кровавая луна"
+description = "Луна падает на город. По мотивам «Наруто»."
+school = 0
+color = Color(1, 0.12, 0.15, 1)
+damage = 420.0
+cooldown = 34.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+life_steal = 0.05
+noun = "Луна"
+essence = "алой луны"
+gesture = 1
+accent = Color(0.3, 0, 0.1, 1)
+statuses = Array[ExtResource("4")]([SubResource("r2")])

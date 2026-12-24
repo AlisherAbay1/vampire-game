@@ -30,4 +30,6 @@ cooldown = 30.0
 deliveries = Array[ExtResource("3")]([SubResource("r1")])
 noun = "Миг"
 essence = "застывшего времени"
+gesture = 1
+accent = Color(0.6, 0.4, 1, 1)
 statuses = Array[ExtResource("4")]([SubResource("r2")])

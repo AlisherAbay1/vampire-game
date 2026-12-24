@@ -24,3 +24,5 @@ cooldown = 10.0
 deliveries = Array[ExtResource("3")]([SubResource("r1")])
 noun = "Воронка"
 essence = "синевы"
+gesture = 4
+accent = Color(0.6, 0.3, 1, 1)

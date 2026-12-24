@@ -1,14 +1,58 @@
-[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="WeaponData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://abilities/weapon_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/scythe.glb" id="2"]
+[ext_resource type="Script" path="res://abilities/swing_data.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+hand = 0
+kind = 0
+roll_degrees = 20.0
+from_degrees = 88.0
+to_degrees = -85.0
+duration = 0.8
+contact = 0.34
+power = 0.95
+push_scale = 1.0
+lunge = 0.0
+weight = 0.6
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+hand = 0
+kind = 0
+roll_degrees = -20.0
+from_degrees = -85.0
+to_degrees = 88.0
+duration = 0.8
+contact = 0.34
+power = 0.95
+push_scale = 1.0
+lunge = 0.0
+weight = 0.6
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("3")
+hand = 0
+kind = 0
+roll_degrees = 86.0
+from_degrees = 80.0
+to_degrees = -65.0
+duration = 0.8800000000000001
+contact = 0.34
+power = 1.5
+push_scale = 1.8
+lunge = 2.0
+weight = 1.0
 
 [resource]
 script = ExtResource("1")
-trail_color = Color(0.5, 1, 0.7, 0.9)
+trail_color = Color(0.45, 1, 0.7, 0.9)
+light_color = Color(0.45, 1, 0.7, 1)
 model = ExtResource("2")
-light_color = Color(0.4, 1, 0.6, 1)
 reach = 5.6
-half_angle_degrees = 120.0
-cooldown = 0.65
-push = 4.0
+half_angle_degrees = 110.0
+cooldown = 0.72
+push = 12.0
+combo = Array[ExtResource("3")]([SubResource("r1"), SubResource("r2"), SubResource("r3")])

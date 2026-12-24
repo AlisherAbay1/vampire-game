@@ -48,23 +48,22 @@ func assign(id: StringName, slot: int) -> void:
 	changed.emit()
 
 
-## Две обычные способности сливаются. Готовое слияние можно накормить обычной.
-## Два слияния друг с другом не соединяются.
+## Сливаются любые две разные способности, в том числе уже слитые.
 func can_fuse(first: StringName, second: StringName) -> bool:
-	if first == second or not (knows(first) and knows(second)):
-		return false
-	return not (owned[first].data.is_fusion and owned[second].data.is_fusion)
+	return first != second and knows(first) and knows(second)
 
 
-## Что получится из этой пары.
+## Что получится из этой пары. Если обычная способность уже входит в слияние,
+## она не меняет его, а кормит: уровни складываются.
 func preview_fusion(first: StringName, second: StringName) -> AbilityInstance:
 	if not can_fuse(first, second):
 		return null
 	var a := owned[first]
 	var b := owned[second]
-	if a.data.is_fusion or b.data.is_fusion:
-		var fed := a if a.data.is_fusion else b
-		return AbilityInstance.new(fed.data, a.level + b.level)
+	if _is_part(b, a):
+		return AbilityInstance.new(a.data, a.level + b.level)
+	if _is_part(a, b):
+		return AbilityInstance.new(b.data, a.level + b.level)
 	return AbilityInstance.new(AbilityFusion.combine(a.data, b.data), maxi(a.level, b.level))
 
 
@@ -122,6 +121,10 @@ func cycle(step: int) -> void:
 		if in_slot(slot):
 			select(slot)
 			return
+
+
+func _is_part(ability: AbilityInstance, whole: AbilityInstance) -> bool:
+	return not ability.data.is_fusion and ability.data.id in whole.data.parts
 
 
 func _equip(id: StringName) -> void:

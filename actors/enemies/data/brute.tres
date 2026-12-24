@@ -1,13 +1,16 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/brute.glb" id="2"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
-[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="4"]
-[ext_resource type="Resource" path="res://abilities/data/slam.tres" id="5"]
-[ext_resource type="Resource" path="res://abilities/data/gravity.tres" id="6"]
-[ext_resource type="Resource" path="res://abilities/data/repulsion.tres" id="7"]
-[ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/boulder_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="5"]
+[ext_resource type="Resource" path="res://abilities/data/slam.tres" id="6"]
+[ext_resource type="Resource" path="res://abilities/data/gravity.tres" id="7"]
+[ext_resource type="Resource" path="res://abilities/data/repulsion.tres" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/stone_wall.tres" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/earth_pillar.tres" id="10"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="11"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -17,6 +20,18 @@ windup = 0.8
 cooldown = 2.0
 pose = &"slam"
 shockwave = true
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+max_distance = 30.0
+min_distance = 6.0
+damage = 18.0
+windup = 1.0
+cooldown = 3.4
+weight = 0.7
+pose = &"slam"
+radius = 3.0
+size = 0.55
 
 [resource]
 script = ExtResource("1")
@@ -28,7 +43,8 @@ height = 2.5
 radius = 0.65
 health = 140.0
 speed = 3.0
-attacks = Array[ExtResource("4")]([SubResource("r1")])
-abilities = Array[ExtResource("8")]([ExtResource("5"), ExtResource("6"), ExtResource("7")])
+attacks = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
+abilities = Array[ExtResource("11")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
 unlock_kills = 0
 spawn_weight = 1.4
+blood = 12.0

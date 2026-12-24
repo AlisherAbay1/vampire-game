@@ -38,4 +38,6 @@ damage = 110.0
 cooldown = 9.0
 deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
 is_fusion = true
+rank = 1
+accent = Color(0.4, 0.6, 1, 1)
 statuses = Array[ExtResource("5")]([SubResource("r3")])

@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/zone_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/deliveries/terrain_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+around_self = true
+radius = 18.0
+duration = 12.0
+tick = 0.4
+look = 6
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+shape = 4
+look = 1
+size = Vector3(1.8, 4.5, 1.8)
+count = 26
+distance = 9.0
+duration = 12.0
+strike_radius = 2.6
+power = 2.0
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+kind = 3
+duration = 1.2
+strength = 0.2
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("5")
+kind = 5
+duration = 2
+strength = 0.6
+
+[resource]
+script = ExtResource("1")
+id = &"eternal_winter"
+title = "Вечная зима"
+description = "Целый квартал уходит под лёд."
+school = 0
+color = Color(0.7, 0.93, 1, 1)
+damage = 60.0
+cooldown = 22.0
+deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+is_fusion = true
+rank = 1
+gesture = 2
+statuses = Array[ExtResource("5")]([SubResource("r3"), SubResource("r4")])

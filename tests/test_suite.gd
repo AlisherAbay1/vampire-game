@@ -66,7 +66,11 @@ func enemy_data(id: String) -> EnemyData:
 
 
 func ability_data(id: String) -> AbilityData:
-	return load("res://abilities/data/%s.tres" % id)
+	for folder: String in ["data", "legendary"]:
+		var path := "res://abilities/%s/%s.tres" % [folder, id]
+		if ResourceLoader.exists(path):
+			return load(path)
+	return null
 
 
 func heal_player() -> void:

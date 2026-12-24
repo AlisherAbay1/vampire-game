@@ -22,3 +22,4 @@ cooldown = 12.0
 deliveries = Array[ExtResource("3")]([SubResource("r1")])
 noun = "Форсаж"
 essence = "кипящей крови"
+gesture = 1

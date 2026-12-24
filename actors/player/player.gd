@@ -24,8 +24,10 @@ func _ready() -> void:
 	health.setup(health.maximum + Profile.bonus(UpgradeData.Effect.HEALTH))
 	health.depleted.connect(died.emit)
 	melee.swung.connect(head.arms.swing)
+	melee.swung.connect(_on_swung)
+	melee.landed.connect(_on_blow_landed)
 	melee.weapon_changed.connect(head.arms.hold)
-	caster.casted.connect(head.arms.cast.unbind(1))
+	caster.casted.connect(head.arms.cast)
 	motor.jumped.connect(stats.train.bind(PlayerStats.Kind.AGILITY, 1.0))
 	motor.landed.connect(_on_landed)
 	EventBus.enemy_defeated.connect(_on_enemy_defeated)
@@ -116,7 +118,19 @@ func _update_view(delta: float) -> void:
 	head.update(speed, motor.is_dashing() or motor.is_bat(), is_dead(), delta)
 	head.arms.visible = not (is_dead() or motor.is_bat())
 	head.arms.reaching = absorber.is_absorbing()
-	head.arms.animate(0.0 if steady else speed, delta)
+	head.arms.bracing = -signf(head.lean)
+	var local := global_basis.inverse() * velocity
+	head.arms.animate(local, not steady, delta)
+
+
+## Голова чуть поворачивается вслед за ударом.
+func _on_swung(_weapon: WeaponData, swing: SwingData) -> void:
+	head.punch(signf(swing.to_degrees - swing.from_degrees) * (0.01 + swing.weight * 0.03))
+
+
+func _on_blow_landed(swing: SwingData) -> void:
+	head.shake(0.12 + swing.weight * 0.35)
+	head.arms.hold_frame(0.03 + swing.weight * 0.08)
 
 
 func _on_landed(fall_speed: float) -> void:

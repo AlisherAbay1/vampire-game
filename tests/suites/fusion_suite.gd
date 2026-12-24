@@ -5,6 +5,7 @@ extends TestSuite
 func run() -> void:
 	make_player_immortal()
 	_rules()
+	await _fusions_of_fusions()
 	await _legends()
 	await _ordinary()
 	await _grimoire()
@@ -24,9 +25,27 @@ func _rules() -> void:
 	check("слияние перезаряжается быстрее", fused.data.cooldown < ability_data("frost").cooldown)
 	check("слияние берёт обе стратегии", fused.data.deliveries.size() == 2)
 	check("слияние берёт эффекты", not fused.data.statuses.is_empty())
-	book.fuse(fused.data.id, &"slam")
-	check("слияние можно накормить", fused.data.id in book.owned and book.current().level == 6)
 	check("само с собой не сливается", not book.can_fuse(fused.data.id, fused.data.id))
+	book.learn(ability_data("fire"))
+	book.fuse(fused.data.id, &"fire")
+	check("своя часть кормит слияние", book.current().level == 6 and book.owned.size() == 2)
+
+
+## Слитое сливается дальше, и ранг растёт.
+func _fusions_of_fusions() -> void:
+	_know(["fire", "frost", "gravity", "petals"])
+	var book := player.abilities
+	var first := book.fuse(&"fire", &"frost").data
+	var second := book.fuse(&"gravity", &"petals").data
+	var merged := book.fuse(first.id, second.id).data
+	check("слияния сливаются между собой", book.owned.size() == 1 and merged.rank > first.rank)
+	check("в нём есть все четыре силы", merged.all_parts().size() == 4)
+	check("оно сильнее обоих", merged.damage > maxf(first.damage, second.damage))
+	await _hurts(merged.title, "7_merged")
+	book.learn(ability_data("sword"))
+	book.learn(ability_data("lightning"))
+	var last := book.fuse(book.fuse(merged.id, &"sword").data.id, &"lightning").data
+	check("ударов не больше предела", last.deliveries.size() <= AbilityFusion.MAX_DELIVERIES)
 
 
 func _legends() -> void:

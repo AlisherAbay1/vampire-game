@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/projectile_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+count = 8
+spread_degrees = 160.0
+speed = 14.0
+size = 0.3
+homing = 5.0
+blast_radius = 2.6
+interval = 0.07
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+kind = 0
+duration = 3
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"fire_imps"
+title = "Огненные бесы"
+description = "Восемь живых огней сами находят цель и взрываются. По мотивам «Магической битвы»."
+school = 0
+color = Color(1, 0.5, 0.1, 1)
+damage = 38.0
+cooldown = 7.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Стая"
+essence = "бесовского огня"
+accent = Color(1, 0.9, 0.3, 1)
+statuses = Array[ExtResource("4")]([SubResource("r2")])

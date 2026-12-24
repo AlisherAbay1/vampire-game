@@ -12,8 +12,16 @@ extends Resource
 @export var trail_color := Color(1.0, 0.12, 0.2, 0.8)
 ## Модель в правой руке, пусто для когтей.
 @export var model: PackedScene
+## Удары по порядку. Если продолжать бить, они складываются в серию.
+@export var combo: Array[SwingData] = []
+## Сколько можно ждать, не теряя серию.
+@export var combo_window := 0.9
 @export var light_color := Color(1.0, 0.45, 0.12)
 
 
 func is_claws() -> bool:
 	return model == null
+
+
+func swing_at(step: int) -> SwingData:
+	return combo[step % combo.size()]

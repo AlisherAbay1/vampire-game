@@ -14,6 +14,7 @@ func cast(context: CastContext) -> void:
 	beam.width = width
 	beam.tick = tick
 	beam.color = context.color()
+	beam.accent = context.accent()
 	beam.source = func() -> PackedVector3Array:
 		var head := context.caster.head
 		return [context.hand(), head.eyes() + head.direction() * reach]

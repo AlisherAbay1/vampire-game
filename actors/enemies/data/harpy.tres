@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/harpy.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="5"]
+[ext_resource type="Resource" path="res://abilities/data/feather_storm.tres" id="6"]
+[ext_resource type="Resource" path="res://abilities/data/bat_swarm.tres" id="7"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+max_distance = 2.8
+damage = 12.0
+windup = 0.35
+cooldown = 1.2
+pose = &"claws"
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+min_distance = 4.0
+max_distance = 18.0
+damage = 7.0
+windup = 0.5
+cooldown = 2.0
+pose = &"roar"
+count = 5
+spread_degrees = 36.0
+speed = 22.0
+size = 0.16
+shape = 2
+
+[resource]
+script = ExtResource("1")
+id = &"harpy"
+title = "Гарпия"
+model = ExtResource("2")
+color = Color(1, 0.55, 0.75, 1)
+height = 2.0
+radius = 0.45
+health = 85.0
+speed = 7.4
+attacks = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
+abilities = Array[ExtResource("8")]([ExtResource("6"), ExtResource("7")])
+unlock_kills = 7
+spawn_weight = 1.4
+gait = 5
+travel = 2
+flight_height = 2.4
+blood = 8.0

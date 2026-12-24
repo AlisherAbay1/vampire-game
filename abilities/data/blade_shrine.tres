@@ -31,4 +31,5 @@ cooldown = 24.0
 deliveries = Array[ExtResource("3")]([SubResource("r1")])
 noun = "Храм"
 essence = "тысячи порезов"
+gesture = 3
 statuses = Array[ExtResource("4")]([SubResource("r2")])

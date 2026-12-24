@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/beast.glb" id="2"]
@@ -8,7 +8,8 @@
 [ext_resource type="Resource" path="res://abilities/data/blood_rush.tres" id="6"]
 [ext_resource type="Resource" path="res://abilities/data/spiral_sphere.tres" id="7"]
 [ext_resource type="Resource" path="res://abilities/data/slam.tres" id="8"]
-[ext_resource type="Script" path="res://abilities/ability_data.gd" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/earth_pillar.tres" id="9"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="10"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -38,7 +39,9 @@ radius = 0.9
 health = 300.0
 speed = 6.4
 attacks = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
-abilities = Array[ExtResource("9")]([ExtResource("6"), ExtResource("7"), ExtResource("8")])
+abilities = Array[ExtResource("10")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9")])
 unlock_kills = 24
 spawn_weight = 1.2
 bonus_health = 10.0
+blood = 16.0
+travel = 1

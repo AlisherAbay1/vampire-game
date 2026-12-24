@@ -45,3 +45,5 @@ attacks = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
 abilities = Array[ExtResource("8")]([ExtResource("6"), ExtResource("7")])
 unlock_kills = 0
 spawn_weight = 1.0
+blood = 120.0
+travel = 1

@@ -3,7 +3,7 @@ extends Resource
 ## Описание типа врага. Поведение складывается из списка атак.
 
 ## Как существо передвигается, от этого зависит анимация.
-enum Gait { WALK, HOVER, CRAWL, HOP }
+enum Gait { WALK, HOVER, CRAWL, HOP, HOUND, FLY }
 
 ## Где существо может пройти: по улицам, ещё и по стенам или по воздуху.
 enum Travel { GROUND, WALLS, AIR }
@@ -35,6 +35,8 @@ const BIG_RADIUS := 0.6
 ## На кого распадается, если его убить, а не поглотить.
 @export var split_into: EnemyData
 @export var split_count := 2
+## Что брызжет из ран.
+@export var blood_color := Fx.BLOOD
 
 @export_group("Награда")
 ## Способности, одну из которых получает поглотивший.

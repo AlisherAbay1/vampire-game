@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/terrain_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+shape = 1
+look = 0
+size = Vector3(3.2, 11.0, 3.2)
+duration = 14.0
+strike_radius = 4.5
+
+[resource]
+script = ExtResource("1")
+id = &"earth_pillar"
+title = "Столп земли"
+description = "Столп выталкивает тебя на высоту крыш. По мотивам «Стального алхимика»."
+school = 0
+color = Color(0.8, 0.6, 0.3, 1)
+damage = 60.0
+cooldown = 7.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Столп"
+essence = "гор"
+gesture = 2
+accent = Color(1, 0.7, 0.3, 1)

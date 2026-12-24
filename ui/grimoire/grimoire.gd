@@ -130,14 +130,11 @@ func _show_altar() -> void:
 	_fuse.disabled = true
 	_outcome.modulate = Color.WHITE
 	if _altar.size() < 2:
-		_outcome.text = "Положи две способности. Исходные исчезнут, но их можно поглотить снова."
+		_outcome.text = "Положи две способности. Исходные исчезнут, но их можно поглотить снова. Слияния тоже сливаются."
 		if _altar.size() == 1:
 			_outcome.text += " Звёздочкой отмечены те, с которыми выйдет легендарная сила."
 		return
 	var result := _inventory.preview_fusion(_altar[0], _altar[1])
-	if result == null:
-		_outcome.text = "Два слияния между собой не соединяются."
-		return
 	_fuse.disabled = false
 	_outcome.modulate = result.data.color.lightened(0.4)
 	_outcome.text = "%s\n%s\n%s" % [result.data.title, result.data.description, _numbers(result)]

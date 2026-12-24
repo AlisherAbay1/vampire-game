@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/terrain_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+shape = 4
+look = 2
+size = Vector3(1.5, 3.0, 1.5)
+count = 16
+distance = 8.0
+duration = 9.0
+strike_radius = 2.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+kind = 2
+duration = 4
+strength = 0.3
+
+[resource]
+script = ExtResource("1")
+id = &"thorn_forest"
+title = "Терновый лес"
+description = "Шипы прорастают из земли и пронзают всех на площади. По мотивам «Наруто»."
+school = 0
+color = Color(0.75, 0.1, 0.2, 1)
+damage = 70.0
+cooldown = 12.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Лес"
+essence = "терний"
+gesture = 2
+accent = Color(1, 0.1, 0.25, 1)
+statuses = Array[ExtResource("4")]([SubResource("r2")])

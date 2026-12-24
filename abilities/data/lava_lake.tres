@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/zone_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+radius = 7.0
+duration = 10.0
+tick = 0.5
+look = 4
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+kind = 0
+duration = 3
+strength = 0.3
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("4")
+kind = 5
+duration = 1
+strength = 0.45
+
+[resource]
+script = ExtResource("1")
+id = &"lava_lake"
+title = "Озеро лавы"
+description = "Земля плавится, и десять секунд по ней не пройти. По мотивам «Ван-Пис»."
+school = 0
+color = Color(1, 0.35, 0.05, 1)
+damage = 34.0
+cooldown = 14.0
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+noun = "Озеро"
+essence = "магмы"
+gesture = 2
+accent = Color(1, 0.8, 0.2, 1)
+statuses = Array[ExtResource("4")]([SubResource("r2"), SubResource("r3")])

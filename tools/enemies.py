@@ -2,6 +2,7 @@
 import numpy as np
 
 from anatomy import *  # noqa: F403
+from gear import chain, hair, mane, plate_trim, skull, strap, wraps
 from sculpt import V, Model, basis, belt, box, cone, crystal, ell, skirt, unit
 
 
@@ -10,7 +11,7 @@ def thug():
     m = Model("thug", cape_bones(skeleton(hunch=0.12), 0.9), 1.0)
     coat = (0.2, 0.17, 0.2)
     s = m.group("skin", k=0.025, bump=0.002, bump_freq=16)
-    body(m, s, (0.52, 0.45, 0.42), dark=(0.42, 0.36, 0.34), torso=False)
+    body(m, s, (0.52, 0.45, 0.42), dark=(0.42, 0.36, 0.34), torso=False, feet=False)
     head(m, s, (0.55, 0.47, 0.44), (1.0, 0.12, 0.1), mouth=0.012, teeth=True)
     robe(m, coat, (0.25, 0.13, 0.07), bottom=0.42, wide=0.25)
     hood(m, (0.26, 0.05, 0.07))
@@ -20,6 +21,14 @@ def thug():
         k, a = m.pos["shin" + e], m.pos["foot" + e]
         b.add(cone(k * 0.6 + a * 0.4, a, 0.064, 0.05), "shin" + e, (0.16, 0.1, 0.07))
         b.add(cone(a + V(0, -0.045, 0.03), a + V(x * 0.02, -0.055, -0.16), 0.055, 0.044), "foot" + e, (0.16, 0.1, 0.07))
+        wraps(m, m.pos["fore" + e] * 0.4 + m.pos["hand" + e] * 0.6, m.pos["hand" + e], 0.086, 0.06, "fore" + e, (0.38, 0.32, 0.26), 4)
+    c, h = m.pos["chest"], m.pos["hips"]
+    for i in range(7):
+        a = np.pi * (1.08 + 0.84 * i / 6)
+        skull(m, m.pos["neck"] + V(np.cos(a) * 0.15, -0.11 + 0.05 * np.sin(a), np.sin(a) * 0.16), 0.36, "chest", -(a - 1.5 * np.pi))
+    skull(m, h + V(0.12, 0.0, -0.15), 0.75, "hips", 0.3)
+    strap(m, [c + V(-0.16, 0.17, -0.08), c + V(0.0, 0.0, -0.21), h + V(0.16, 0.1, -0.1)], "chest")
+    chain(m, [h + V(-0.16, 0.08, -0.08), h + V(-0.1, -0.06, -0.19), h + V(0.05, 0.05, -0.19)], "hips", 0.016)
     w = m.pos["hand_r"] + V(0, -0.055, -0.03)
     g = m.group("bone", k=0.004, res=0.008, keep=0.5)
     d = unit(V(0.05, 0.35, -1))
@@ -42,6 +51,10 @@ def pyro():
     horns(m, [(0.06, 0.15, -0.03), (0.17, 0.2, -0.02), (0.17, 0.33, -0.05), (0.1, 0.4, -0.1)], 0.02, (0.12, 0.06, 0.05))
     pauldron(m, (0.4, 0.25, 0.09), 0.85)
     p = m.pos
+    gold = (0.62, 0.42, 0.14)
+    plate_trim(m, p["hips"], 0.17, 0.155, 0.13, "hips", gold)
+    skull(m, p["hips"] + V(0, 0.1, -0.17), 0.7, "hips")
+    chain(m, [p["neck"] + V(-0.12, -0.03, -0.1), p["chest"] + V(0, 0.0, -0.17), p["neck"] + V(0.12, -0.03, -0.1)], "chest", 0.014, gold)
     fire = m.group("fire", k=0.03, res=0.01, keep=0.5, glow=(1.0, 0.36, 0.05, 6.0))
     for x, e in SIDES:
         h = p["hand" + e] + V(0, -0.06, -0.02)
@@ -70,6 +83,12 @@ def runner():
         b.add(cone(at, at + V(0, 0.09, 0.07) * (0.6 + np.sin(t * 3.1)), 0.016, 0.001), "chest" if t > 0.5 else "spine", (0.55, 0.62, 0.62))
     veins(m, (0.1, 0.7, 1.0), 4.0, [
         ("arm" + e, [p["arm" + e] + V(x * 0.05, 0.02, -0.03), p["arm" + e] * 0.6 + p["fore" + e] * 0.4 + V(x * 0.04, 0, -0.02), p["fore" + e] + V(x * 0.036, 0, -0.01)]) for x, e in SIDES], 0.008)
+    for x, e in SIDES:
+        wraps(m, p["fore" + e] * 0.55 + p["hand" + e] * 0.45, p["hand" + e], 0.034, 0.03, "fore" + e, (0.33, 0.3, 0.27), 5)
+        wraps(m, p["shin" + e] * 0.5 + p["foot" + e] * 0.5, p["foot" + e], 0.045, 0.034, "shin" + e, (0.33, 0.3, 0.27), 5)
+    hair(m, 16, 0.32, (0.12, 0.15, 0.2), size=1.1)
+    chain(m, [p["neck"] + V(-0.05, 0.02, -0.055), p["neck"] + V(0.05, 0.02, -0.055), p["neck"] + V(0.06, 0.03, 0.05), p["neck"] + V(-0.05, 0.02, -0.055)], "neck", 0.017)
+    chain(m, [p["neck"] + V(0.0, 0.0, -0.075), p["neck"] + V(0.02, -0.22, -0.14)], "chest", 0.017)
     r = m.group("cloth", k=0.02, bump=0.004)
     r.add(skirt(p["hips"] + V(0, 0.05, 0), p["hips"] + V(0, -0.3, 0), 0.13, 0.17, 7, 0.03, 1.1, 0.09), "skirt", (0.1, 0.13, 0.2))
     return m
@@ -93,6 +112,20 @@ def brute():
     for x, e in SIDES:
         f, w = m.pos["fore" + e], m.pos["hand" + e]
         iron.add(cone(f * 0.45 + w * 0.55, w * 0.95 + f * 0.05, 0.082, 0.068), "fore" + e, (0.28, 0.26, 0.25))
+    h, n = m.pos["hips"], m.pos["neck"]
+    for i in range(5):
+        a = -0.9 + 0.45 * i
+        skull(m, h + V(np.sin(a) * 0.23, 0.04, -np.cos(a) * 0.2), 1.05, "hips", -a)
+    belt_ring = [h + V(np.cos(a) * 0.22, 0.09, np.sin(a) * 0.19) for a in np.linspace(0, 2 * np.pi, 17)]
+    chain(m, belt_ring, "hips", 0.028)
+    mane(m, 46, 0.2, (0.2, 0.14, 0.09), wide=0.17)
+    for x, e in SIDES:
+        wraps(m, m.pos["shin" + e] * 0.6 + m.pos["foot" + e] * 0.4, m.pos["foot" + e], 0.085, 0.062, "shin" + e, (0.24, 0.16, 0.1), 5, "leather")
+    ring = m.group("chain")
+    nose = m.pos["head"] + V(0, 0.028, -0.165)
+    for i in range(12):
+        a, b = i / 12 * 2 * np.pi, (i + 1) / 12 * 2 * np.pi
+        ring.add(cone(nose + V(np.cos(a), np.sin(a), 0) * 0.026, nose + V(np.cos(b), np.sin(b), 0) * 0.026, 0.006, 0.006), "head", (0.7, 0.55, 0.25))
     c = m.pos["chest"]
     for i in range(15):
         t = i / 14
@@ -148,6 +181,14 @@ def knight():
     horns(m, [(0.08, 0.14, 0), (0.24, 0.15, 0.02), (0.27, 0.32, -0.04), (0.19, 0.45, -0.14)], 0.032, (0.3, 0.22, 0.18))
     pauldron(m, edge, 1.45, 3, spike_color=(0.3, 0.28, 0.3))
     cape(m, (0.35, 0.03, 0.04), 0.4, 1.3, rag=0.25, back=0.17)
+    plate_trim(m, p["chest"], 0.215, 0.165, -0.08, "chest", edge)
+    plate_trim(m, p["hips"], 0.2, 0.16, 0.05, "hips", edge, 16)
+    skull(m, p["hips"] + V(0, 0.03, -0.17), 0.95, "hips")
+    chain(m, [p["hips"] + V(-0.19, 0.03, -0.06), p["hips"] + V(-0.14, -0.16, -0.17), p["hips"] + V(0.02, 0.0, -0.18)], "hips", 0.02)
+    mane(m, 40, 0.17, (0.16, 0.12, 0.12), wide=0.18)
+    for x, e in SIDES:
+        plate_trim(m, p["fore" + e] * 0.25 + p["hand" + e] * 0.75, 0.084, 0.084, 0.0, "fore" + e, edge, 8)
+        plate_trim(m, p["shin" + e] * 0.4 + p["foot" + e] * 0.6, 0.072, 0.074, 0.0, "shin" + e, edge, 8)
     veins(m, (1.0, 0.32, 0.04), 5.0, chest_cracks(m, 1.0, 0.172), 0.008)
     sword(m, "hand_r", p["hand_r"] + V(-0.03, -0.09, -0.02), V(0.05, 0.5, -1), 0.95, 0.075, (1.0, 0.4, 0.06, 5.0))
     return m
@@ -219,6 +260,11 @@ def storm():
     robe(m, (0.17, 0.11, 0.3), (0.55, 0.5, 0.2), bottom=-0.05, wide=0.27, folds=13, rag=0.2, drift=0.12)
     hood(m, (0.12, 0.07, 0.22), 1.08)
     claws(m, 0.09)
+    chain(m, [p["neck"] + V(-0.14, -0.02, -0.1), p["chest"] + V(0, -0.06, -0.17), p["neck"] + V(0.14, -0.02, -0.1)], "chest", 0.02, (0.55, 0.5, 0.3))
+    skull(m, p["chest"] + V(0, -0.08, -0.17), 0.7, "chest")
+    for x, e in SIDES:
+        chain(m, [p["hand" + e], p["hand" + e] + V(x * 0.03, -0.42, 0.04)], "hand" + e, 0.02)
+        wraps(m, p["fore" + e] * 0.35 + p["hand" + e] * 0.65, p["hand" + e] * 1.0, 0.088, 0.06, "fore" + e, (0.4, 0.36, 0.45), 4)
     cape(m, (0.13, 0.08, 0.25), 0.42, 1.35, rag=0.45)
     pauldron(m, (0.5, 0.44, 0.24), 1.0, 1)
     g = m.group("halo", k=0.004, res=0.01, keep=0.5, glow=(0.62, 0.45, 1.0, 5.0))

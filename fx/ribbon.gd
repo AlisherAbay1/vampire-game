@@ -1,0 +1,57 @@
+class_name Ribbon
+extends MeshInstance3D
+## Лента, которая тянется за летящим предметом и тает.
+
+const LENGTH := 14
+const FADE_TIME := 0.25
+
+var _target: Node3D
+var _width := 0.2
+var _points: PackedVector3Array = []
+var _mesh := ImmediateMesh.new()
+var _material: StandardMaterial3D
+var _fade := 1.0
+
+
+static func create(target: Node3D, color: Color, width: float) -> Ribbon:
+	var ribbon := Ribbon.new()
+	ribbon._target = target
+	ribbon._width = maxf(width, 0.05)
+	ribbon._material = Fx.glow_material(Color(color, 0.7), 3.0)
+	ribbon._material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	ribbon._material.vertex_color_use_as_albedo = true
+	ribbon.mesh = ribbon._mesh
+	ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ribbon.top_level = true
+	return ribbon
+
+
+func _physics_process(delta: float) -> void:
+	if is_instance_valid(_target) and _target.is_inside_tree():
+		_points.append(_target.global_position)
+		if _points.size() > LENGTH:
+			_points.remove_at(0)
+	else:
+		_fade -= delta / FADE_TIME
+		if _fade <= 0.0:
+			queue_free()
+			return
+	_draw()
+
+
+func _draw() -> void:
+	_mesh.clear_surfaces()
+	var eye := get_viewport().get_camera_3d()
+	if _points.size() < 2 or eye == null:
+		return
+	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP, _material)
+	for i in _points.size():
+		var share := float(i) / (_points.size() - 1)
+		var along := _points[mini(i + 1, _points.size() - 1)] - _points[maxi(i - 1, 0)]
+		var side := along.cross(_points[i] - eye.global_position).normalized()
+		side *= _width * share * _fade
+		_mesh.surface_set_color(Color(1, 1, 1, share * _fade))
+		_mesh.surface_add_vertex(_points[i] + side)
+		_mesh.surface_set_color(Color(1, 1, 1, share * _fade))
+		_mesh.surface_add_vertex(_points[i] - side)
+	_mesh.surface_end()

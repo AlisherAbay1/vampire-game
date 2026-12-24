@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/imp.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="5"]
+[ext_resource type="Resource" path="res://abilities/data/fire_imps.tres" id="6"]
+[ext_resource type="Resource" path="res://abilities/data/fire.tres" id="7"]
+[ext_resource type="Resource" path="res://abilities/data/explosion.tres" id="8"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="9"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+max_distance = 16.0
+damage = 8.0
+windup = 0.45
+cooldown = 1.6
+pose = &"cast"
+speed = 19.0
+size = 0.22
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+max_distance = 1.9
+damage = 7.0
+windup = 0.3
+cooldown = 0.9
+pose = &"claws"
+
+[resource]
+script = ExtResource("1")
+id = &"imp"
+title = "Бес"
+model = ExtResource("2")
+color = Color(1, 0.45, 0.1, 1)
+height = 1.4
+radius = 0.35
+health = 50.0
+speed = 6.8
+attacks = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
+abilities = Array[ExtResource("9")]([ExtResource("6"), ExtResource("7"), ExtResource("8")])
+unlock_kills = 0
+spawn_weight = 2.4
+gait = 5
+travel = 2
+flight_height = 2.0
+blood = 4.0

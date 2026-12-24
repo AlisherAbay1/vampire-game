@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/spider.glb" id="2"]
@@ -9,7 +9,8 @@
 [ext_resource type="Resource" path="res://abilities/data/attraction.tres" id="7"]
 [ext_resource type="Resource" path="res://abilities/data/petals.tres" id="8"]
 [ext_resource type="Resource" path="res://abilities/data/poison_mist.tres" id="9"]
-[ext_resource type="Script" path="res://abilities/ability_data.gd" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/thorn_forest.tres" id="10"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="11"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("4")
@@ -57,7 +58,10 @@ radius = 1.0
 health = 320.0
 speed = 5.6
 attacks = Array[ExtResource("6")]([SubResource("r2"), SubResource("r4")])
-abilities = Array[ExtResource("10")]([ExtResource("7"), ExtResource("8"), ExtResource("9")])
+abilities = Array[ExtResource("11")]([ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
 unlock_kills = 40
 spawn_weight = 1.0
 gait = 2
+travel = 1
+blood = 14.0
+blood_color = Color(0.3, 0.9, 0.2, 1)

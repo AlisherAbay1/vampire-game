@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/zone_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/deliveries/sky_strike_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+radius = 9.0
+duration = 7.0
+tick = 0.25
+pull = 10.0
+look = 5
+drift = 5.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+count = 22
+scatter = 13.0
+radius = 3.0
+delay = 0.3
+interval = 0.25
+look = 2
+power = 2.0
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+kind = 4
+duration = 0.6
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"tempest"
+title = "Око бури"
+description = "Смерч, внутри которого бьют молнии."
+school = 0
+color = Color(0.5, 0.75, 1, 1)
+damage = 60.0
+cooldown = 15.0
+deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+is_fusion = true
+rank = 1
+gesture = 4
+statuses = Array[ExtResource("5")]([SubResource("r3")])

@@ -14,6 +14,9 @@ var lean := 0.0
 
 var _shake := 0.0
 var _dip := 0.0
+var _tilt := 0.0
+var _roll := 0.0
+var _roll_speed := 0.0
 
 @onready var arms: FirstPersonArms = $Arms
 @onready var _body: Node3D = get_parent()
@@ -28,6 +31,11 @@ func look(relative: Vector2) -> void:
 
 func shake(amount: float) -> void:
 	_shake = minf(_shake + amount, 1.0)
+
+
+## Толчок наклона: голова идёт за ударом и пружиной возвращается.
+func punch(amount: float) -> void:
+	_roll_speed -= amount * 22.0
 
 
 ## Приседание при приземлении: чем выше упал, тем глубже.
@@ -46,7 +54,10 @@ func update(speed: float, dashing: bool, fallen: bool, delta: float) -> void:
 	# Поверженный вампир падает на землю.
 	_dip = move_toward(_dip, 0.0, delta * 1.6)
 	position.y = move_toward(position.y, FALLEN if fallen else EYES - _dip, delta * 4.0)
-	rotation.z = lerp_angle(rotation.z, 0.7 if fallen else lean, minf(delta * 7.0, 1.0))
+	_tilt = lerpf(_tilt, 0.7 if fallen else lean, minf(delta * 7.0, 1.0))
+	_roll_speed += (-_roll * 220.0 - _roll_speed * 20.0) * minf(delta, 0.02)
+	_roll += _roll_speed * minf(delta, 0.02)
+	rotation.z = _tilt + _roll
 
 
 func eyes() -> Vector3:

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/weapon_delivery.gd" id="2"]
+[ext_resource type="Resource" path="res://abilities/weapons/oni_club.tres" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+weapon = ExtResource("3")
+duration = 11.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("5")
+kind = 4
+duration = 0.7
+strength = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"oni_club"
+title = "Палица они"
+description = "Удары медленные, зато сбивают с ног всех вокруг. По мотивам «Ван-Пис»."
+school = 1
+color = Color(0.45, 0.55, 1, 1)
+damage = 120.0
+cooldown = 13.0
+deliveries = Array[ExtResource("4")]([SubResource("r1")])
+noun = "Палица"
+essence = "они"
+gesture = 3
+accent = Color(1, 0.2, 0.1, 1)
+statuses = Array[ExtResource("5")]([SubResource("r2")])

@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/buff_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/deliveries/beam_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+duration = 16.0
+speed = 1.7
+damage = 2.4
+burst_radius = 11.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+duration = 3.0
+width = 2.2
+reach = 30.0
+power = 0.7
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+kind = 0
+duration = 5
+strength = 0.3
+
+[resource]
+script = ExtResource("1")
+id = &"abyss_prince"
+title = "Князь бездны"
+description = "Облик, пламя и гнев князя бездны разом."
+school = 2
+color = Color(1, 0.2, 0.05, 1)
+damage = 150.0
+cooldown = 20.0
+deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+life_steal = 0.08
+is_fusion = true
+rank = 1
+gesture = 1
+statuses = Array[ExtResource("5")]([SubResource("r3")])

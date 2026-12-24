@@ -1,7 +1,7 @@
 [gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://actors/player/player.gd" id="1"]
-[ext_resource type="Script" path="res://actors/player/first_person_arms.gd" id="2"]
+[ext_resource type="Script" path="res://actors/player/arms/first_person_arms.gd" id="2"]
 [ext_resource type="Script" path="res://actors/player/player_head.gd" id="3"]
 [ext_resource type="Script" path="res://actors/player/player_motor.gd" id="4"]
 [ext_resource type="Script" path="res://actors/player/melee_attacker.gd" id="5"]
@@ -10,7 +10,7 @@
 [ext_resource type="Script" path="res://core/health_component.gd" id="8"]
 [ext_resource type="Script" path="res://abilities/ability_inventory.gd" id="9"]
 [ext_resource type="Script" path="res://abilities/ability_caster.gd" id="10"]
-[ext_resource type="Script" path="res://abilities/weapon_data.gd" id="11"]
+[ext_resource type="Resource" path="res://abilities/weapons/claws.tres" id="11"]
 [ext_resource type="Script" path="res://actors/player/player_stats.gd" id="12"]
 [ext_resource type="Script" path="res://actors/player/blood_thirst.gd" id="13"]
 [ext_resource type="Script" path="res://actors/player/movement/walk_state.gd" id="14"]
@@ -21,9 +21,6 @@
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
 height = 1.9
-
-[sub_resource type="Resource" id="claws"]
-script = ExtResource("11")
 
 [node name="Player" type="CharacterBody3D" groups=["player"]]
 collision_layer = 2
@@ -75,7 +72,7 @@ script = ExtResource("17")
 
 [node name="Melee" type="Node" parent="."]
 script = ExtResource("5")
-claws = SubResource("claws")
+claws = ExtResource("11")
 
 [node name="Absorber" type="Node" parent="."]
 script = ExtResource("6")

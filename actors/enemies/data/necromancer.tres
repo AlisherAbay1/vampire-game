@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/necromancer.glb" id="2"]
@@ -9,7 +9,8 @@
 [ext_resource type="Resource" path="res://abilities/data/shadow_army.tres" id="7"]
 [ext_resource type="Resource" path="res://abilities/data/reaper_scythe.tres" id="8"]
 [ext_resource type="Resource" path="res://abilities/data/black_flames.tres" id="9"]
-[ext_resource type="Script" path="res://abilities/ability_data.gd" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/blood_moon.tres" id="10"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="11"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -45,6 +46,7 @@ radius = 0.45
 health = 150.0
 speed = 3.2
 attacks = Array[ExtResource("6")]([SubResource("r1"), SubResource("r2")])
-abilities = Array[ExtResource("10")]([ExtResource("7"), ExtResource("8"), ExtResource("9")])
+abilities = Array[ExtResource("11")]([ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
 unlock_kills = 28
 spawn_weight = 0.9
+blood = 10.0
