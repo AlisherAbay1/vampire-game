@@ -20,6 +20,7 @@ func run() -> void:
 
 	await _check_jumps()
 	await _check_walls()
+	await _check_wall_bat()
 	await _check_bat()
 
 
@@ -53,6 +54,21 @@ func _check_walls() -> void:
 	check("взбегает на крышу", await wait_until(on_roof, 4.0))
 	Input.action_release(&"move_forward")
 	await shot("1_roof")
+
+
+func _check_wall_bat() -> void:
+	var home := _find_wall()
+	player.global_position = home.position + home.normal * 0.7 + Vector3.UP * 0.1
+	player.rotation.y = atan2(home.normal.x, home.normal.z)
+	await wait(0.2)
+	Input.action_press(&"move_forward")
+	_tap(&"jump")
+	await wait_until(func() -> bool: return player.motor.is_in(&"WallRun"), 1.0)
+	await press(KEY_F)
+	check("F работает и на стене", player.motor.is_bat())
+	Input.action_release(&"move_forward")
+	await press(KEY_F)
+	player.motor.bat_cooldown_left = 0.0
 
 
 func _check_bat() -> void:

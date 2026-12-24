@@ -12,7 +12,7 @@ var _velocity := Vector3.ZERO
 func enter(params: Dictionary) -> void:
 	_attack = params.attack
 	_time_left = _attack.flight_time
-	_velocity = enemy.to_target() / _attack.flight_time
+	_velocity = enemy.senses.to_target() / _attack.flight_time
 	var rise := enemy.target.global_position.y - enemy.global_position.y
 	# Запас высоты, чтобы перемахнуть через край крыши.
 	rise += 1.0 if rise > 1.0 else 0.0
@@ -36,6 +36,6 @@ func physics_update(delta: float) -> void:
 		return
 	EventBus.impact.emit(enemy.global_position, clampf(enemy.data.radius * 0.7, 0.25, 0.9))
 	Fx.shockwave(enemy.get_parent(), enemy.global_position, WARNING, _attack.landing_radius)
-	if enemy.target_distance() <= _attack.landing_radius + 0.4:
+	if enemy.senses.target_distance() <= _attack.landing_radius + 0.4:
 		enemy.target.take_hit(_attack.hit(enemy))
 	machine.transition(&"Chase")

@@ -33,7 +33,7 @@ func _drop(index: int, center: Vector3, context: CastContext) -> void:
 	strike.accent = context.accent()
 	strike.look = look
 	strike.impact = func(place: Vector3) -> void:
-		context.caster.head.shake(clampf(radius * 0.06, 0.1, 0.9))
+		context.shake(clampf(radius * 0.06, 0.1, 0.9))
 		context.strike_area(place, radius, 1.0, push)
 	strike.place(context.world(), point)
 

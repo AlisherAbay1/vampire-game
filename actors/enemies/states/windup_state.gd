@@ -1,6 +1,6 @@
 class_name WindupState
 extends EnemyState
-## Замах, затем удар. За время замаха игрок может увернуться.
+## Замах, затем удар. За время замаха жертва может увернуться.
 
 var _attack: EnemyAttack
 var _time_left := 0.0
@@ -15,7 +15,7 @@ func enter(params: Dictionary) -> void:
 
 func physics_update(delta: float) -> void:
 	enemy.mover.hover()
-	enemy.face(enemy.to_target(), delta * 4.0)
+	enemy.face(enemy.senses.to_target(), delta * 4.0)
 	_time_left -= delta
 	if _time_left > 0.0:
 		return

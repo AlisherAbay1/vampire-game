@@ -24,7 +24,7 @@ func physics_update(delta: float) -> void:
 	_move(delta)
 	if Input.is_action_just_pressed(&"jump"):
 		_try_jump()
-	if Input.is_action_just_pressed(&"bat") and motor.bat_cooldown_left <= 0.0:
+	if motor.wants_bat():
 		motor.transition(&"Bat")
 	elif _wants_wall():
 		motor.transition(&"WallRun")

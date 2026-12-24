@@ -19,13 +19,13 @@ const STEP := 0.05
 
 
 func cast(context: CastContext) -> void:
-	context.caster.head.shake(0.45)
+	context.shake(0.45)
 	match shape:
 		Shape.PILLAR:
 			_lift(context)
 		Shape.BRIDGE:
 			var from := context.position()
-			var dir := context.caster.head.direction()
+			var dir := context.look_direction()
 			context.repeat(count, STEP, _bridge_step.bind(from, dir, context))
 		_:
 			context.repeat(count, STEP, _raise_part.bind(_layout(context), context))
@@ -60,14 +60,14 @@ func _raise_part(index: int, places: Array[Array], context: CastContext) -> void
 
 
 func _raise(place: Vector3, turn: float, context: CastContext) -> void:
-	var at := Surface.below(context.caster.get_world_3d(), place + Vector3.UP * 1.5, 8.0)
+	var at := Surface.below(context.space(), place + Vector3.UP * 1.5, 8.0)
 	Structure.raise(context.world(), at, turn, size, look, duration)
 	context.strike_area(at, strike_radius, 1.0, 9.0)
 
 
 ## Столп выталкивает вампира вверх, на высоту крыш.
 func _lift(context: CastContext) -> void:
-	var at := Surface.below(context.caster.get_world_3d(), context.position())
+	var at := Surface.below(context.space(), context.position())
 	Structure.raise(context.world(), at, context.caster.rotation.y, size, look, duration)
 	context.caster.global_position.y = at.y + size.y + 0.2
 	context.caster.velocity.y = 6.0

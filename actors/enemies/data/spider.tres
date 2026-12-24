@@ -18,7 +18,7 @@
 script = ExtResource("4")
 kind = 1
 duration = 4.0
-strength = 3.0
+strength = 0.15
 
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("3")

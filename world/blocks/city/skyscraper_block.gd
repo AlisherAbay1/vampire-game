@@ -13,7 +13,7 @@ func build(kit: CityKit, center: Vector3) -> void:
 	for i in TIERS:
 		var wide := 16.0 - i * 2.6
 		var tall := 20.0 - i * 2.2
-		kit.box(center + Vector3.UP * (base + tall * 0.5), Vector3(wide, tall, wide), glass, i == 0)
+		kit.box(center + Vector3.UP * (base + tall * 0.5), Vector3(wide, tall, wide), glass)
 		base += tall
 		_ring(kit, center + Vector3.UP * base, wide + 0.2, tube if i % 2 == 0 else second)
 	kit.pyramid(

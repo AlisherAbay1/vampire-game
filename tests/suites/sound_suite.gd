@@ -30,9 +30,7 @@ func _enemies() -> void:
 		var data: EnemyData = load("res://actors/enemies/data/" + file)
 		for attack in data.attacks:
 			_expect(data.title, attack.sound())
-			check(
-				"%s: поза %s есть" % [data.title, attack.pose], AttackPoses.POSES.has(attack.pose)
-			)
+			check("%s: поза %s есть" % [data.title, attack.pose], AttackMove.exists(attack.pose))
 
 
 func _music() -> void:

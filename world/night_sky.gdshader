@@ -7,22 +7,7 @@ uniform vec3 moon_color : source_color = vec3(1.0, 0.34, 0.24);
 uniform vec3 moon_direction = vec3(-0.35, 0.42, -0.84);
 uniform float moon_size = 0.13;
 
-float hash(vec3 p) {
-	p = fract(p * vec3(0.1031, 0.1030, 0.0973));
-	p += dot(p, p.yxz + 33.33);
-	return fract((p.x + p.y) * p.z);
-}
-
-float noise(vec3 p) {
-	vec3 i = floor(p);
-	vec3 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	float a = mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x),
-		mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y);
-	float b = mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x),
-		mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y);
-	return mix(a, b, f.z);
-}
+#include "res://shaders/noise3.gdshaderinc"
 
 float layers(vec3 p) {
 	return noise(p) * 0.5 + noise(p * 2.1) * 0.27 + noise(p * 4.3) * 0.15 + noise(p * 8.7) * 0.08;

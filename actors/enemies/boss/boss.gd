@@ -34,10 +34,10 @@ func is_vulnerable() -> bool:
 	return super() and not states.is_in(&"Transform") and not can_be_absorbed()
 
 
-func _weak_share() -> float:
+func weak_share() -> float:
 	return 0.0
 
 
-func _on_exhausted() -> void:
+func exhaust() -> void:
 	status.clear()
 	states.transition(&"Transform" if stage < stage_count() - 1 else &"Weakened")

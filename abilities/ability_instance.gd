@@ -67,3 +67,14 @@ func next_step() -> float:
 ## Достигла предела и готова к слиянию.
 func is_mature() -> bool:
 	return level >= data.level_cap()
+
+
+## Главные числа одной строкой.
+func summary() -> String:
+	var line := (
+		"Уровень %d из %d. Урон %d. Перезарядка %.1f с."
+		% [level, data.level_cap(), roundi(data.damage_at(level)), data.cooldown]
+	)
+	if data.life_steal > 0.0:
+		line += " Крадёт жизнь."
+	return line

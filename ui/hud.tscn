@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1"]
 [ext_resource type="Script" path="res://ui/health_bar.gd" id="2"]
@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://ui/stats_panel.gd" id="10"]
 [ext_resource type="Script" path="res://ui/blood_overlay.gd" id="11"]
 [ext_resource type="Shader" path="res://ui/blood_overlay.gdshader" id="12"]
+[ext_resource type="Script" path="res://ui/status_label.gd" id="13"]
 
 [sub_resource type="ShaderMaterial" id="blood"]
 shader = ExtResource("12")
@@ -164,9 +165,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -200
-offset_top = 96
+offset_top = 114
 offset_right = 200
-offset_bottom = 156
+offset_bottom = 174
 mouse_filter = 2
 theme = ExtResource("8")
 horizontal_alignment = 1
@@ -234,6 +235,16 @@ mouse_filter = 2
 theme = ExtResource("8")
 theme_override_constants/separation = 3
 script = ExtResource("10")
+
+[node name="Status" type="Label" parent="."]
+offset_left = 24
+offset_top = 196
+offset_right = 424
+offset_bottom = 222
+mouse_filter = 2
+theme = ExtResource("8")
+theme_override_font_sizes/font_size = 18
+script = ExtResource("13")
 
 [node name="Bat" type="Label" parent="."]
 anchor_top = 1.0

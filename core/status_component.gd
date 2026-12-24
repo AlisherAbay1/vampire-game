@@ -53,6 +53,10 @@ func has(kind: StatusEffect.Kind) -> bool:
 	return _active.has(kind)
 
 
+func kinds() -> Array:
+	return _active.keys()
+
+
 func is_immobilized() -> bool:
 	return has(StatusEffect.Kind.FREEZE) or has(StatusEffect.Kind.STUN)
 

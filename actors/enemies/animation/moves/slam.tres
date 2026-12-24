@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="AttackMove" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/animation/attack_move.gd" id="1"]
+[ext_resource type="Script" path="res://actors/enemies/animation/attack_variant.gd" id="2"]
+
+[sub_resource type="Resource" id="v1"]
+script = ExtResource("2")
+raised = Dictionary[String, Vector3]({
+"arm_r": Vector3(2.95, 0, 0.3),
+"arm_l": Vector3(2.95, 0, -0.3),
+"fore_r": Vector3(0.8, 0, 0),
+"fore_l": Vector3(0.8, 0, 0),
+"chest": Vector3(0.4, 0, 0),
+"spine": Vector3(0.2, 0, 0),
+"head": Vector3(0.1, 0, 0)
+})
+strike = Dictionary[String, Vector3]({
+"arm_r": Vector3(0.95, 0, -0.1),
+"arm_l": Vector3(0.95, 0, 0.1),
+"fore_r": Vector3(0.1, 0, 0),
+"fore_l": Vector3(0.1, 0, 0),
+"chest": Vector3(-0.65, 0, 0),
+"spine": Vector3(-0.35, 0, 0),
+"head": Vector3(0.7, 0, 0)
+})
+follow = Dictionary[String, Vector3]({
+"arm_r": Vector3(0.6, 0, -0.1),
+"arm_l": Vector3(0.6, 0, 0.1),
+"fore_r": Vector3(0.3, 0, 0),
+"fore_l": Vector3(0.3, 0, 0),
+"chest": Vector3(-0.75, 0, 0),
+"spine": Vector3(-0.4, 0, 0),
+"head": Vector3(0.9, 0, 0)
+})
+
+[resource]
+script = ExtResource("1")
+variants = Array[ExtResource("2")]([SubResource("v1")])
+lunge = 0.12
+stance = 2

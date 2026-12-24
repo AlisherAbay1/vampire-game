@@ -8,6 +8,8 @@ func run() -> void:
 		if file.ends_with(".tres"):
 			await _works(load("res://abilities/data/" + file))
 	_levels_up()
+	await _point_blank()
+	await _minion_climbs()
 
 
 func _works(data: AbilityData) -> void:
@@ -41,6 +43,44 @@ func _works(data: AbilityData) -> void:
 	check("%s: столкновения на месте" % data.title, player.collision_mask == 5)
 	clear_enemies()
 	await wait(0.3)
+
+
+## Вплотную снаряд летит туда, куда смотрит вампир, а не назад из-за спины врага.
+func _point_blank() -> void:
+	await reset_stage(Vector3(0, 0.1, 6))
+	master(["fire"])
+	var line := player.head.launch_line(0.5)
+	check("снаряд летит по взгляду", line[1].dot(player.head.direction()) > 0.9)
+	var enemy := spawner.spawn(enemy_data("thug"), front(1.0))
+	await wait(0.1)
+	enemy.global_position = front(1.0)
+	line = player.head.launch_line(0.5)
+	check("и вплотную к врагу тоже", line[1].dot(player.head.direction()) > 0.9)
+	var before := enemy.health.current
+	player.caster.cast_selected()
+	var hurt := func() -> bool: return enemy.health.current < before
+	check("в упор способность ранит", await wait_until(hurt, 1.0))
+	clear_enemies()
+
+
+## Тень бьёт только тех, до кого дотянулась, даже если враг высоко.
+func _minion_climbs() -> void:
+	await reset_stage(Vector3(18, 0.1, 18))
+	var enemy := spawner.spawn(enemy_data("golem"), front(4.0))
+	enemy.set_physics_process(false)
+	enemy.global_position.y = 12.0
+	var gaps := []
+	var minion := ShadowMinion.new()
+	minion.form = enemy_data("thug")
+	minion.position = front(4.0)
+	minion.strike = func(victim: Enemy) -> void: gaps.append(victim.gap_to(minion.global_position))
+	player.get_parent().add_child(minion)
+	await wait(0.5)
+	check("снизу тень не достаёт", gaps.is_empty())
+	await wait(2.0)
+	check("она поднимается и бьёт", not gaps.is_empty() and gaps.max() <= ShadowMinion.REACH)
+	minion.queue_free()
+	clear_enemies()
 
 
 func _levels_up() -> void:

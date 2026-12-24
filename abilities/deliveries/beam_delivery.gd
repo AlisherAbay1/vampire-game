@@ -16,8 +16,7 @@ func cast(context: CastContext) -> void:
 	beam.color = context.color()
 	beam.accent = context.accent()
 	beam.source = func() -> PackedVector3Array:
-		var head := context.caster.head
-		return [context.hand(), head.eyes() + head.direction() * reach]
+		return [context.hand(), context.eyes() + context.look_direction() * reach]
 	beam.on_tick = func(from: Vector3, to: Vector3) -> void: _burn(from, to, context)
 	context.world().add_child(beam)
 
@@ -27,7 +26,7 @@ func active_time() -> float:
 
 
 func _burn(from: Vector3, to: Vector3, context: CastContext) -> void:
-	context.caster.head.shake(0.12)
+	context.shake(0.12)
 	var dir := (to - from).normalized()
 	for enemy in Targeting.all(context.tree()):
 		var closest := Geometry3D.get_closest_point_to_segment(enemy.center(), from, to)

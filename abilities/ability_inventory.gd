@@ -120,6 +120,9 @@ func fuse(first: StringName, second: StringName, path := FusionPath.default()) -
 		if slot >= 0:
 			loadout[slot] = &""
 	_own(result)
+	if result.data.id not in loadout:
+		# Все ячейки заняты: слияние важнее того, что сейчас в руке.
+		loadout[selected] = result.data.id
 	select_id(result.data.id)
 	gained.emit(result)
 	fused.emit()

@@ -2,14 +2,15 @@ class_name TenshuBlock
 extends SnowBlock
 ## Белый замок даймё на каменном основании.
 
+const STEPS := 10
+const STEP := Vector3(4.0, 0.4, 0.5)
+
 
 func build(kit: CityKit, center: Vector3) -> void:
 	var stone := kit.flat("castle_base", Color(0.2, 0.21, 0.26), 0.95)
 	kit.box(center + Vector3.UP * 2.0, Vector3(17, 4, 17), stone)
 	kit.box(center + Vector3.UP * 4.6, Vector3(15.6, 1.2, 15.6), stone)
-	for step in 8:
-		var at := center + Vector3(0, 0.3 + step * 0.6, 12.0 - step * 0.55)
-		kit.box(at, Vector3(4.0, 0.6, 0.7), stone, step % 2 == 0)
+	_stairs(kit, center + Vector3(0, 0, 8.5), stone)
 	var base := 5.2
 	for i in 5:
 		var wide := 13.0 - i * 2.1
@@ -28,3 +29,17 @@ func build(kit: CityKit, center: Vector3) -> void:
 		)
 		SnowProps.stone_lantern(kit, center + Vector3(4.0 * side, 0, 10.5), Color(0.5, 0.75, 1.0))
 	kit.light(center + Vector3(0, 9, 9), Color(0.55, 0.7, 1.0), 3.0, 18.0)
+
+
+## Лестница к основанию. at: где она упирается в стену. По ступеням ведёт невидимый скат,
+## иначе вампир застревал бы у каждой.
+func _stairs(kit: CityKit, at: Vector3, stone: String) -> void:
+	for i in STEPS:
+		var top := STEP.y * (i + 1)
+		var place := at + Vector3(0, top * 0.5, STEP.z * (STEPS - i - 0.5))
+		kit.box(place, Vector3(STEP.x, top, STEP.z), stone, false)
+	var slope := Vector2(STEP.z, STEP.y) * STEPS
+	var angle := slope.angle()
+	var middle := at + Vector3(0, slope.y, slope.x) * 0.5
+	var up := Vector3(0, cos(angle), sin(angle))
+	kit.wall(middle - up * 0.2, Vector3(STEP.x, 0.4, slope.length()), Vector3(angle, 0, 0))

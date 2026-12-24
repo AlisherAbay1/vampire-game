@@ -28,7 +28,12 @@ static func stone_lantern(kit: CityKit, at: Vector3, color := Color(1.0, 0.62, 0
 	var stone := kit.flat("stone", Color(0.3, 0.28, 0.33))
 	kit.cylinder(at + Vector3.UP * 0.12, 0.42, 0.24, stone, false)
 	kit.cylinder(at + Vector3.UP * 0.75, 0.17, 1.2, stone)
-	kit.box(at + Vector3.UP * 1.65, Vector3(0.5, 0.5, 0.5), kit.glow("paper", color, 1.3), false)
+	kit.box(
+		at + Vector3.UP * 1.65,
+		Vector3(0.5, 0.5, 0.5),
+		kit.glow("paper_%s" % color.to_html(), color, 1.3),
+		false
+	)
 	kit.pyramid(at + Vector3.UP * 2.1, 0.62, 0.45, stone)
 	kit.pyramid(at + Vector3.UP * 2.2, 0.56, 0.4, snow(kit))
 	kit.light(at + Vector3.UP * 2.0, color, 2.6, 13.0)

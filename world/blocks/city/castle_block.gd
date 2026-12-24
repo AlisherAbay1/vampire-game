@@ -6,7 +6,7 @@ extends GothicBlock
 func build(kit: CityKit, center: Vector3) -> void:
 	var wall := kit.facade(CityKit.Facade.GOTHIC, 1)
 	var stone := kit.flat("dark_stone", Color(0.17, 0.15, 0.2), 0.95)
-	var tiles := kit.flat("tiles1", Color(0.13, 0.07, 0.09), 0.85)
+	var tiles := _tiles(kit, 0)
 	kit.box(center + Vector3(0, 15, -2), Vector3(12, 30, 11), wall)
 	_battlements(kit, center + Vector3(0, 30.4, -2), Vector2(12.6, 11.6), stone)
 	kit.box(center + Vector3(0, 36, -2), Vector3(6, 13, 6), wall)

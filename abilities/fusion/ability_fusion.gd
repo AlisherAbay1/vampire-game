@@ -10,6 +10,8 @@ const HIGH_RANK_SIZE_SHARE := 0.35
 ## Две силы одной стихии не дают реакции, зато бьют сильнее.
 const RESONANCE := 1.3
 const MIN_COOLDOWN := 1.2
+## Больше этой доли урона слияние здоровьем не вернёт.
+const MAX_LIFE_STEAL := 0.35
 ## Больше стратегий разом не увидеть и не посчитать, лишние усиливают уже взятые.
 const MAX_DELIVERIES := 6
 const RANKS: Array[String] = [
@@ -47,7 +49,7 @@ static func _tuned(legend: AbilityData, path: FusionPath) -> AbilityData:
 	result.title = "%s: %s" % [legend.title, path.title.to_lower()]
 	result.damage *= path.damage / base.damage
 	result.cooldown *= path.cooldown / base.cooldown
-	result.life_steal += path.life_steal
+	result.life_steal = minf(result.life_steal + path.life_steal, MAX_LIFE_STEAL)
 	result.deliveries = []
 	for delivery in legend.deliveries:
 		result.deliveries.append(delivery.amplified(path.size / base.size, delivery.power))
@@ -76,7 +78,9 @@ static func _blend(first: AbilityData, second: AbilityData, path: FusionPath) ->
 	result.is_fusion = true
 	result.damage = maxf(first.damage, second.damage) * path.damage
 	result.cooldown = maxf(maxf(first.cooldown, second.cooldown) * path.cooldown, MIN_COOLDOWN)
-	result.life_steal = maxf(first.life_steal, second.life_steal) + path.life_steal
+	result.life_steal = minf(
+		maxf(first.life_steal, second.life_steal) + path.life_steal, MAX_LIFE_STEAL
+	)
 	_add_statuses(result, first.statuses)
 	_add_statuses(result, second.statuses)
 	var size := path.size

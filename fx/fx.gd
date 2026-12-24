@@ -148,54 +148,15 @@ static func pillar(
 	var mat := FxMaterials.two_color(FxMaterials.BEAM, color, accent, 0.9)
 	mat.set_shader_parameter(&"length_scale", height)
 	var column := MeshInstance3D.new()
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = 1.0
-	mesh.bottom_radius = 1.0
-	mesh.height = height
-	mesh.cap_top = false
-	mesh.cap_bottom = false
-	column.mesh = mesh
+	column.mesh = FxMaterials.tube()
 	column.material_override = mat
 	column.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(column)
 	column.global_position = pos + Vector3.UP * height * 0.5
-	column.scale = Vector3(radius, 1, radius)
+	column.scale = Vector3(radius, height, radius)
 	var tween := column.create_tween()
-	tween.tween_property(column, "scale", Vector3(0.02, 1, 0.02), 0.45).set_ease(Tween.EASE_IN)
+	tween.tween_property(column, "scale", Vector3(0.02, height, 0.02), 0.45).set_ease(Tween.EASE_IN)
 	tween.tween_callback(column.queue_free)
-
-
-static func _flat_quad(parent: Node, pos: Vector3, material: Material) -> MeshInstance3D:
-	var node := MeshInstance3D.new()
-	var mesh := PlaneMesh.new()
-	mesh.size = Vector2(2, 2)
-	node.mesh = mesh
-	node.material_override = material
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(node)
-	node.global_position = pos
-	return node
-
-
-static func _fader(mat: ShaderMaterial) -> Callable:
-	return func(value: float) -> void: mat.set_shader_parameter(&"fade", value)
-
-
-static func _shrinking(p: CPUParticles3D) -> void:
-	var curve := Curve.new()
-	curve.add_point(Vector2(0, 1))
-	curve.add_point(Vector2(1, 0))
-	p.scale_amount_curve = curve
-
-
-static func _play_once(p: CPUParticles3D, parent: Node, pos: Vector3) -> void:
-	p.one_shot = true
-	p.explosiveness = 0.95
-	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(p)
-	p.global_position = pos
-	p.finished.connect(p.queue_free)
-	p.emitting = true
 
 
 ## Кровь из раны: струя по ходу удара и лужа на земле.
@@ -223,13 +184,36 @@ static func splash(parent: Node, pos: Vector3, color: Color, amount := 14) -> vo
 	var p := CPUParticles3D.new()
 	p.mesh = FxMaterials.puff_mesh(0.22, color, 1.3)
 	p.amount = amount
-	p.one_shot = true
-	p.explosiveness = 1.0
 	p.lifetime = 0.6
 	p.direction = Vector3.UP
 	p.spread = 70.0
 	p.initial_velocity_min = 2.0
 	p.initial_velocity_max = 5.0
+	_play_once(p, parent, pos)
+
+
+static func _flat_quad(parent: Node, pos: Vector3, material: Material) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.mesh = FxMaterials.plane()
+	node.material_override = material
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(node)
+	node.global_position = pos
+	return node
+
+
+static func _fader(mat: ShaderMaterial) -> Callable:
+	return func(value: float) -> void: mat.set_shader_parameter(&"fade", value)
+
+
+static func _shrinking(p: CPUParticles3D) -> void:
+	p.scale_amount_curve = FxMaterials.shrink()
+
+
+static func _play_once(p: CPUParticles3D, parent: Node, pos: Vector3) -> void:
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(p)
 	p.global_position = pos
 	p.finished.connect(p.queue_free)

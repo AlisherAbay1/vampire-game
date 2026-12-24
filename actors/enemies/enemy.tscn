@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy.gd" id="1"]
 [ext_resource type="Script" path="res://actors/enemies/animation/monster_model.gd" id="2"]
@@ -15,6 +15,9 @@
 [ext_resource type="Script" path="res://actors/enemies/enemy_mover.gd" id="mover"]
 
 [ext_resource type="Script" path="res://actors/enemies/allegiance.gd" id="side"]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_senses.gd" id="senses"]
+[ext_resource type="Script" path="res://actors/enemies/enemy_wounds.gd" id="wounds"]
 
 [node name="Enemy" type="CharacterBody3D" groups=["enemies"]]
 collision_layer = 4
@@ -45,6 +48,12 @@ script = ExtResource("3")
 
 [node name="Status" type="Node" parent="."]
 script = ExtResource("4")
+
+[node name="Senses" type="Node" parent="."]
+script = ExtResource("senses")
+
+[node name="Wounds" type="Node" parent="."]
+script = ExtResource("wounds")
 
 [node name="Allegiance" type="Node" parent="."]
 script = ExtResource("side")

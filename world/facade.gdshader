@@ -89,7 +89,7 @@ void fragment() {
 			frame = arched(f, 0.045) - window;
 			// Фахверк: балки поверх штукатурки.
 			float beam = 1.0 - boxed(f, vec2(0.05, 0.05), vec2(0.95, 0.95));
-			float cross_beam = step(abs(f.y - 0.16 - abs(f.x - 0.5) * 0.0), 0.02);
+			float cross_beam = step(abs(f.y - 0.16), 0.02);
 			wall = mix(wall, trim_color * 0.35, max(beam, cross_beam));
 		} else if (style == GLASS) {
 			window = boxed(f, vec2(0.06, 0.05), vec2(0.94, 0.95));

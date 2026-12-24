@@ -43,6 +43,11 @@ func is_bat() -> bool:
 	return is_in(&"Bat")
 
 
+## Просит ли игрок превратиться в летучую мышь и может ли.
+func wants_bat() -> bool:
+	return Input.is_action_just_pressed(&"bat") and bat_cooldown_left <= 0.0
+
+
 ## Можно ли сейчас бить и применять силы.
 func leaves_hands_free() -> bool:
 	return not (is_dashing() or is_bat())
@@ -59,7 +64,7 @@ func fall(delta: float, share := 1.0) -> void:
 
 
 func speed_scale() -> float:
-	return _player.buffs.speed_scale() * _player.stats.speed_scale()
+	return _player.buffs.speed_scale() * _player.status.speed_scale() * _player.stats.speed_scale()
 
 
 ## Восстанавливает прыжки и силы на бег по стенам.

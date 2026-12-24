@@ -1,12 +1,12 @@
 class_name BeamAttack
 extends EnemyAttack
-## Луч, который медленно догоняет игрока: от него можно убежать.
+## Луч, который медленно догоняет жертву: от него можно убежать.
 
 @export var duration := 1.6
 @export var width := 0.4
 @export var reach := 30.0
 @export var tick := 0.25
-## Скорость, с которой точка прицела ползёт за игроком.
+## Скорость, с которой точка прицела ползёт за жертвой.
 @export var tracking := 4.5
 
 
@@ -32,7 +32,7 @@ func strike(enemy: Enemy) -> void:
 		var from := _muzzle(enemy)
 		return [from, from + (aim - from).normalized() * reach]
 	beam.on_tick = func(from: Vector3, to: Vector3) -> void:
-		var chest := enemy.target_point()
+		var chest := enemy.senses.target_point()
 		if (
 			Geometry3D.get_closest_point_to_segment(chest, from, to).distance_to(chest)
 			< width + 0.5 + enemy.target.girth()
@@ -50,4 +50,4 @@ func _muzzle(enemy: Enemy) -> Vector3:
 
 
 func _aim_at(enemy: Enemy) -> Vector3:
-	return enemy.target_point()
+	return enemy.senses.target_point()

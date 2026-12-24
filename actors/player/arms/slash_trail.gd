@@ -8,6 +8,13 @@ const FADE_TIME := 0.2
 var _material: ShaderMaterial
 
 
+## След от того, чем бьют: от когтей или от клинка.
+static func of(swing: ArmSwing, weapon: WeaponData) -> SlashTrail:
+	if weapon.is_claws():
+		return claws(swing, weapon.trail_color, 0.95, 0.3)
+	return blade(swing, weapon.trail_color, HeldBlade.REACH, HeldBlade.LENGTH)
+
+
 ## radius: расстояние от глаз до дуги, width: её ширина.
 static func claws(swing: ArmSwing, color: Color, radius: float, width: float) -> SlashTrail:
 	return _create(_arc(swing, radius, width), color, 4)

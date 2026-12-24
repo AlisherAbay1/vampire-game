@@ -98,7 +98,7 @@ func _build_ground() -> MeshInstance3D:
 	disk.mesh = mesh
 	if look == Look.LAVA:
 		var lava := ShaderMaterial.new()
-		lava.shader = CityKit.GROUND_SHADER
+		lava.shader = CityPalette.GROUND_SHADER
 		lava.set_shader_parameter(&"style", CityKit.Ground.LAVA)
 		lava.set_shader_parameter(&"color", color)
 		disk.material_override = lava

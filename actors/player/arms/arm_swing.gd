@@ -31,6 +31,15 @@ func _init(swing: SwingData, side: float) -> void:
 	pivot = Vector3(side * 0.1, -0.1, 0.0)
 
 
+## Тот же удар левой рукой.
+func mirrored() -> ArmSwing:
+	var other: SwingData = data.duplicate()
+	other.roll_degrees = -data.roll_degrees
+	other.from_degrees = -data.from_degrees
+	other.to_degrees = -data.to_degrees
+	return ArmSwing.new(other, -1.0)
+
+
 func strike_start() -> float:
 	return data.duration * WINDUP
 

@@ -10,11 +10,7 @@ uniform float energy = 3.0;
 uniform float length_scale = 10.0;
 uniform float speed = 6.0;
 
-float hash(vec2 p) {
-	p = fract(p * vec2(0.1031, 0.1030));
-	p += dot(p, p.yx + 33.33);
-	return fract((p.x + p.y) * p.x * 57.0);
-}
+#include "res://shaders/hash2.gdshaderinc"
 
 float noise(vec2 p) {
 	vec2 i = floor(p);

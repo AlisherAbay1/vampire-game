@@ -27,9 +27,14 @@ func bind(stats: PlayerStats) -> void:
 		add_child(bar)
 		_bars[kind] = bar
 		_labels[kind] = label
+		_show_level(kind, stats.level(kind))
+	stats.leveled.connect(_show_level)
 
 
 func _process(_delta: float) -> void:
 	for kind: PlayerStats.Kind in _bars:
 		_bars[kind].value = _stats.progress(kind)
-		_labels[kind].text = "%s %d" % [PlayerStats.TITLES[kind], _stats.level(kind)]
+
+
+func _show_level(kind: PlayerStats.Kind, level: int) -> void:
+	_labels[kind].text = "%s %d" % [PlayerStats.TITLES[kind], level]

@@ -70,7 +70,7 @@ func approach(delta: float) -> void:
 		EnemyData.Travel.AIR:
 			dir = _air_direction()
 		EnemyData.Travel.WALLS when _is_target_on_roof() or not _is_near_ground():
-			dir = _enemy.to_target().normalized()
+			dir = _enemy.senses.to_target().normalized()
 			_climbing = true
 		_:
 			dir = _path_direction(delta)
@@ -86,7 +86,7 @@ func hover() -> void:
 		wanted.y = _climb_rate()
 	elif _enemy.data.travel == EnemyData.Travel.WALLS and _enemy.is_on_wall_only():
 		_climbing = true
-		wanted = _enemy.to_target().normalized()
+		wanted = _enemy.senses.to_target().normalized()
 
 
 func is_climbing() -> bool:
@@ -112,12 +112,12 @@ func _path_direction(delta: float) -> Vector3:
 		_agent.target_position = _enemy.target.global_position
 	var dir := _agent.get_next_path_position() - _enemy.global_position
 	dir.y = 0.0
-	return (_enemy.to_target() if dir.length() < 0.05 else dir).normalized()
+	return (_enemy.senses.to_target() if dir.length() < 0.05 else dir).normalized()
 
 
 ## Напрямик к цели, а если впереди стена, сперва вверх через крышу.
 func _air_direction() -> Vector3:
-	var dir := _enemy.to_target().normalized()
+	var dir := _enemy.senses.to_target().normalized()
 	var from := _enemy.center()
 	if not Targeting.is_clear(_enemy.get_world_3d(), from, from + dir * (3.0 + _enemy.data.radius)):
 		return dir * 0.1 + Vector3.UP * 1.3

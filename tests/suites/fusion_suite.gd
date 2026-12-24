@@ -5,6 +5,7 @@ extends TestSuite
 func run() -> void:
 	make_player_immortal()
 	_rules()
+	_limits()
 	_variety()
 	await _every_reaction_works()
 	await _fusions_of_fusions()
@@ -37,6 +38,30 @@ func _rules() -> void:
 	book.fuse(fused.data.id, &"fire")
 	var fed := book.current().level == AbilityData.LEVELS_PER_RANK + 1
 	check("своя часть кормит слияние на любом уровне", fed and book.owned.size() == 2)
+
+
+## Усиления и кража жизни не растут без края, а новая сила не теряется.
+func _limits() -> void:
+	var book := player.abilities
+	var buff := BuffDelivery.new()
+	for i in 20:
+		buff.absorb(BuffDelivery.new())
+	check(
+		"слитые усиления знают меру",
+		buff.speed <= BuffDelivery.MAX_SPEED and buff.damage <= BuffDelivery.MAX_DAMAGE
+	)
+	master(["fire", "frost", "slam", "petals"])
+	for path in FusionPath.all():
+		var thirsty := ability_data("fire").duplicate()
+		thirsty.life_steal = 0.9
+		var data := AbilityFusion.combine(thirsty, ability_data("frost"), path)
+		if data.life_steal > AbilityFusion.MAX_LIFE_STEAL:
+			check("%s: кража жизни знает меру" % path.title, false)
+	# Обе части не в ячейках, а сами ячейки заняты.
+	book.loadout.fill(&"slam")
+	book.select(2)
+	var fused := book.fuse(&"fire", &"frost")
+	check("слияние запасных сил попадает в руки", book.loadout[2] == fused.data.id)
 
 
 ## У каждой пары стихий своя реакция, у каждого пути свой результат.
@@ -173,7 +198,7 @@ func _grimoire() -> void:
 	await wait(0.1)
 	await shot("8_grimoire_sections")
 	check("слитые и обычные в разных разделах", book.get_node("%Cards").get_child_count() == 4)
-	(book.get_node("%Filters").get_child(Grimoire.Filter.FUSED) as Button).pressed.emit()
+	(book.get_node("%Filters").get_child(AbilityShelf.Filter.FUSED) as Button).pressed.emit()
 	await wait(0.1)
 	var grid := book.get_node("%Cards").get_child(1)
 	check("вкладка показывает только слитые", grid.get_child_count() == 1)

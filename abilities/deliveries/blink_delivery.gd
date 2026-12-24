@@ -11,9 +11,8 @@ extends AbilityDelivery
 
 
 func cast(context: CastContext) -> void:
-	var head := context.caster.head
 	var target := Targeting.along_ray(
-		context.caster.get_world_3d(), context.tree(), head.eyes(), head.direction(), reach
+		context.space(), context.tree(), context.eyes(), context.look_direction(), reach
 	)
 	if target == null:
 		var way := context.aim_point(reach * 0.5) - context.position()
@@ -27,7 +26,7 @@ func cast(context: CastContext) -> void:
 
 func _jump(index: int, visited: Array[int], context: CastContext) -> void:
 	# repeat начинает сразу, а первого врага вампир уже навестил.
-	if index == 0:
+	if index == 0 or context.is_caster_busy():
 		return
 	var fresh := Targeting.in_radius(context.tree(), context.position(), jump_reach).filter(
 		func(enemy: Enemy) -> bool: return enemy.get_instance_id() not in visited
@@ -43,9 +42,7 @@ func _visit(enemy: Enemy, visited: Array[int], context: CastContext) -> void:
 	dir = dir.normalized()
 	var behind := dir * (enemy.data.radius + 1.6)
 	# За спиной может оказаться стена, тогда вампир появляется перед врагом.
-	if not Targeting.is_clear(
-		context.caster.get_world_3d(), enemy.center(), enemy.center() + behind * 1.3
-	):
+	if not Targeting.is_clear(context.space(), enemy.center(), enemy.center() + behind * 1.3):
 		behind = -behind
 	_move(context, enemy.global_position + behind)
 	var look := enemy.global_position - context.position()

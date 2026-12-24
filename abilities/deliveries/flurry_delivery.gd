@@ -26,7 +26,7 @@ func _slash(index: int, context: CastContext) -> void:
 		SpellFx.palms(context.world(), center, context.color(), context.accent(), forward)
 	else:
 		SpellFx.slashes(context.world(), center, context.color(), reach * 0.5, 4)
-	context.caster.head.shake(0.12)
+	context.shake(0.12)
 	var share := finisher if index == hits - 1 else 1.0
 	for enemy in Targeting.in_cone(
 		context.tree(), from, forward, reach, deg_to_rad(half_angle_degrees)

@@ -6,6 +6,7 @@ func run() -> void:
 	_check_thirst()
 	await _check_stats()
 	_check_shop()
+	await _check_settings()
 	await _check_banking()
 
 
@@ -55,6 +56,16 @@ func _check_shop() -> void:
 	check("следующий уровень дороже", claws.cost(1) > claws.cost(0))
 	Profile.load_from(TestRunner.TEST_PROFILE)
 	check("покупка сохраняется", Profile.level_of(claws) == 1)
+
+
+func _check_settings() -> void:
+	Profile.set_setting("music", 0.31)
+	var file := ConfigFile.new()
+	file.load(TestRunner.TEST_PROFILE)
+	check("ползунок не пишет файл на каждый шаг", file.get_value("settings", "music") != 0.31)
+	await tree.create_timer(Profile.SAVE_DELAY + 0.2).timeout
+	file.load(TestRunner.TEST_PROFILE)
+	check("но настройка сохраняется", file.get_value("settings", "music") == 0.31)
 
 
 func _check_banking() -> void:

@@ -21,7 +21,7 @@ func cast(context: CastContext) -> void:
 
 func _pulse(_index: int, context: CastContext) -> void:
 	var center := context.position()
-	context.caster.head.shake(shake)
+	context.shake(shake)
 	if look == Look.SLASHES:
 		SpellFx.slashes(context.world(), center + Vector3.UP, context.color(), radius)
 	elif look == Look.DOME:

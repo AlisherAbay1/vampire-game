@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://actors/player/player.gd" id="1"]
 [ext_resource type="Script" path="res://actors/player/arms/first_person_arms.gd" id="2"]
@@ -19,6 +19,8 @@
 [ext_resource type="Script" path="res://actors/player/movement/bat_state.gd" id="17"]
 
 [ext_resource type="Script" path="res://actors/player/necromancer.gd" id="18"]
+
+[ext_resource type="Script" path="res://core/status_component.gd" id="19"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
@@ -46,6 +48,9 @@ script = ExtResource("2")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("8")
+
+[node name="Status" type="Node" parent="."]
+script = ExtResource("19")
 
 [node name="Buffs" type="Node" parent="."]
 script = ExtResource("7")

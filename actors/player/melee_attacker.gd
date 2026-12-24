@@ -79,7 +79,7 @@ func attack() -> void:
 	var swing := weapon.swing_at(_step)
 	_step += 1
 	_idle = 0.0
-	var haste := _player.buffs.speed_scale()
+	var haste := _player.buffs.speed_scale() * _player.status.speed_scale()
 	_timer = weapon.cooldown / haste
 	if swing.lunge > 0.0:
 		_player.velocity += _player.look_forward() * swing.lunge

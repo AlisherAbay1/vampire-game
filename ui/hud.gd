@@ -14,6 +14,7 @@ extends CanvasLayer
 @onready var _hits: HitIndicator = $Hits
 @onready var _thirst: ThirstBar = $Thirst
 @onready var _stats: StatsPanel = $Stats
+@onready var _status: StatusLabel = $Status
 @onready var _bat: Label = $Bat
 @onready var _rite: Label = $Rite
 
@@ -26,6 +27,7 @@ func _ready() -> void:
 	player.abilities.matured.connect(_on_ability_matured)
 	player.damaged.connect(_on_damaged)
 	_thirst.bind(player.thirst)
+	_status.bind(player.status)
 	_stats.bind(player.stats)
 	player.stats.leveled.connect(_on_stat_leveled)
 	player.thirst.mood_changed.connect(_on_mood_changed)

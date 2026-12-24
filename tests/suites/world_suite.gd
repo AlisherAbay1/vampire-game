@@ -2,6 +2,20 @@ extends LocationSuite
 ## Алый город.
 
 
+func run() -> void:
+	await super()
+	_tower_is_solid()
+
+
+## Небоскрёб нельзя пролететь насквозь ни на какой высоте.
+func _tower_is_solid() -> void:
+	var space := player.get_world_3d().direct_space_state
+	for height: float in [10.0, 25.0, 40.0]:
+		var to := Vector3(72, height, -72)
+		var query := PhysicsRayQueryParameters3D.create(to + Vector3.RIGHT * 30.0, to, Layers.WORLD)
+		check("небоскрёб твёрдый на %d м" % height, not space.intersect_ray(query).is_empty())
+
+
 func views() -> Dictionary[String, Array]:
 	return {
 		"boulevard": [Vector3(18, 0, -30), Vector3(0, 14, -108)],

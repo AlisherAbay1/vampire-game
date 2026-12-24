@@ -1,17 +1,16 @@
 class_name MonsterModel
 extends Node3D
 ## Модель существа из assets/models и её движения.
-## Кости двигаются кодом: походка (MonsterGait) даёт основу, поверх неё ложатся удар,
-## взгляд, инерция и отдача от ран.
+## Кости двигаются кодом: походка (MonsterGait) даёт основу, поверх неё ложатся удар
+## (MonsterStrike), взгляд, инерция и отдача от ран. Окраску тела ведёт MonsterSkin.
 
 const HUMAN_HEIGHT := 1.85
-const RECOVER := 0.45
 ## Дальше этих расстояний от камеры кости двигаются через кадр и раз в четыре кадра.
 ## За спиной игрока видна разве что тень, там хватает четверти.
 const FAR := 30.0
 const VERY_FAR := 55.0
 const BEHIND_MARGIN := 5.0
-## Полная высота падения при гибели и время, за которое тело сгорает в пепел.
+## Время, за которое тело сгорает в пепел.
 const ASH_TIME := 0.9
 
 var kneeling := false
@@ -26,25 +25,18 @@ var _size := 1.0
 var _gait: MonsterGait
 var _motion := MonsterMotion.new()
 var _skeleton: Skeleton3D
-var _mesh: MeshInstance3D
+var _skin: MonsterSkin
+var _strike := MonsterStrike.new()
 var _bones := {}
 ## Кости каждого щупальца: основание и кончик.
 var _tentacles: Array[Vector2i] = []
 var _hips_rest := Vector3.ZERO
-var _overlay: StandardMaterial3D
 var _kneel := 0.0
-var _flash := 0.0
 var _frozen := false
-var _aura: ShaderMaterial
 var _hold := 0.0
 var _skipped := 0.0
 ## Соседи считают кости в разные кадры.
 var _turn := randi() % 4
-
-var _attack: Array = []
-var _attack_kind: StringName
-var _attack_time := 0.0
-var _windup := 0.5
 
 ## Пружина отдачи: x наклон назад, y в сторону.
 var _recoil := Vector2.ZERO
@@ -64,7 +56,7 @@ func setup(data: EnemyData) -> void:
 	instance.scale = Vector3.ONE * data.model_scale
 	add_child(instance)
 	_skeleton = instance.find_children("*", "Skeleton3D", true, false)[0]
-	_mesh = instance.find_children("*", "MeshInstance3D", true, false)[0]
+	_skin = MonsterSkin.new(instance.find_children("*", "MeshInstance3D", true, false)[0])
 	_bones.clear()
 	for i in _skeleton.get_bone_count():
 		_bones[_skeleton.get_bone_name(i)] = i
@@ -73,22 +65,15 @@ func setup(data: EnemyData) -> void:
 		var tentacle := "tent%d" % _tentacles.size()
 		_tentacles.append(Vector2i(_bones[tentacle], _bones[tentacle + "b"]))
 	_hips_rest = _skeleton.get_bone_rest(_bones["hips"]).origin
-	_overlay = StandardMaterial3D.new()
-	_overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	CreatureSkin.apply(_mesh)
-	_attack = []
+	_strike.stop()
 
 
 func attack(kind: StringName, windup: float) -> void:
-	_attack = AttackPoses.pick(kind)
-	_attack_kind = kind
-	_attack_time = 0.0
-	_windup = windup
+	_strike.start(kind, windup)
 
 
 func flash() -> void:
-	_flash = 1.0
+	_skin.flash()
 
 
 ## Тело отшатывается от удара. push: сила в мировых координатах.
@@ -105,24 +90,23 @@ func hold_frame(time: float) -> void:
 
 func set_frozen(frozen: bool) -> void:
 	_frozen = frozen
-	_update_overlay()
+	_skin.set_frozen(frozen)
 
 
 ## Светящаяся кромка слуг и околдованных. Прозрачный цвет убирает её.
 func set_aura(color: Color) -> void:
-	_aura = null if color.a == 0.0 else FxMaterials.aura(color)
-	_update_overlay()
+	_skin.set_aura(color)
 
 
 ## Превращает модель в тёмную тень с горящей кромкой.
 func make_shadow(color: Color) -> void:
-	_mesh.material_override = FxMaterials.energy(color, 3.0, 0.25)
+	_skin.make_shadow(color)
 
 
 ## Гибель: тело валится по ходу удара и рассыпается пеплом.
 func fall(time: float) -> Tween:
 	var back := 1.0 if _recoil_speed.x >= 0.0 else -1.0
-	_attack = []
+	_strike.stop()
 	var tween := create_tween()
 	tween.tween_property(self, "rotation:x", 1.5 * back, time).set_ease(Tween.EASE_IN).set_trans(
 		Tween.TRANS_QUAD
@@ -131,16 +115,15 @@ func fall(time: float) -> Tween:
 	tween.tween_property(self, "rotation:x", 1.42 * back, 0.08)
 	tween.tween_property(self, "rotation:x", 1.52 * back, 0.1)
 	tween.tween_interval(0.25)
-	tween.tween_callback(func() -> void: CreatureSkin.burn(_mesh, ASH_TIME))
+	tween.tween_callback(func() -> void: _skin.burn(ASH_TIME))
 	tween.tween_interval(ASH_TIME)
 	return tween
 
 
 ## speed: горизонтальная скорость в м/с.
 func animate(speed: float, delta: float) -> void:
-	if _flash > 0.0:
-		_flash = move_toward(_flash, 0.0, delta * 6.0)
-		_update_overlay()
+	if _skin:
+		_skin.update(delta)
 	if _hold > 0.0:
 		_hold -= delta
 		return
@@ -153,9 +136,7 @@ func animate(speed: float, delta: float) -> void:
 	_skipped = 0.0
 	_advance(speed, delta)
 	var pose := _gait.pose(_motion)
-	if not _attack.is_empty():
-		_attack_time += delta
-		_blend_attack(pose)
+	_strike.blend(pose, delta, _gait.steps_into_blows() and grounded)
 	_add_reactions(pose)
 	if _kneel > 0.0:
 		var weight := smoothstep(0.0, 1.0, _kneel)
@@ -219,20 +200,12 @@ func _add(pose: Dictionary, bone: String, turn: Vector3) -> void:
 func _place_hips() -> void:
 	var hips: int = _bones["hips"]
 	var offset := Vector3.UP * (_gait.lift(_motion) - _gait.kneel_depth() * _kneel)
-	offset += Vector3.FORWARD * _lunge()
+	offset += Vector3.FORWARD * _strike.lunge()
 	_skeleton.set_bone_pose_position(hips, _hips_rest + offset * _size)
 	var squash := _gait.body_scale(_motion)
 	if _gait is HopGait:
 		squash += Vector3(0.2, -0.4, 0.2) * _kneel
 		_skeleton.set_bone_pose_scale(hips, squash)
-
-
-## Тело подаётся назад в замахе и вперёд в ударе.
-func _lunge() -> float:
-	if _attack.is_empty():
-		return 0.0
-	var reach: float = AttackPoses.LUNGE.get(_attack_kind, 0.0)
-	return reach * (_strike_share() * 1.4 - 0.4 * _raise_share()) * _release_share()
 
 
 func _wave_tentacles() -> void:
@@ -242,52 +215,3 @@ func _wave_tentacles() -> void:
 		var turn := Quaternion.from_euler(sway * 0.24)
 		_skeleton.set_bone_pose_rotation(_tentacles[i].x, turn)
 		_skeleton.set_bone_pose_rotation(_tentacles[i].y, turn)
-
-
-func _raise_share() -> float:
-	return smoothstep(0.0, _windup * 0.7, _attack_time)
-
-
-func _strike_share() -> float:
-	return smoothstep(_windup - 0.05, _windup + 0.06, _attack_time)
-
-
-func _release_share() -> float:
-	return 1.0 - smoothstep(_windup + 0.22, _windup + RECOVER, _attack_time)
-
-
-func _blend_attack(pose: Dictionary) -> void:
-	if _attack_time > _windup + RECOVER:
-		_attack = []
-		return
-	var strike := _strike_share()
-	var follow := smoothstep(_windup + 0.04, _windup + 0.24, _attack_time)
-	var weight := _raise_share() * _release_share()
-	# В конце замаха тело чуть дрожит от напряжения.
-	var tremble := sin(_attack_time * 55.0) * 0.02 * _raise_share() * (1.0 - strike)
-	var bones := {}
-	for stage: Dictionary in _attack:
-		bones.merge(stage)
-	for bone: String in bones:
-		var base: Vector3 = pose.get(bone, Vector3.ZERO)
-		var from: Vector3 = _attack[0].get(bone, base)
-		var to: Vector3 = _attack[1].get(bone, base)
-		var after: Vector3 = _attack[2].get(bone, to)
-		var wanted := from.lerp(to, strike).lerp(after, follow) + Vector3.ONE * tremble
-		pose[bone] = base.lerp(wanted, weight)
-	if _gait.steps_into_blows() and grounded:
-		var legs := AttackPoses.legs(_attack_kind)
-		for bone: String in legs:
-			pose[bone] = pose.get(bone, Vector3.ZERO).lerp(legs[bone], strike * weight)
-
-
-func _update_overlay() -> void:
-	if _mesh == null:
-		return
-	if _flash > 0.0:
-		_overlay.albedo_color = Color(1.0, 0.45, 0.4, _flash * 0.38)
-	elif _frozen:
-		_overlay.albedo_color = Color(0.55, 0.85, 1.0, 0.55)
-	else:
-		_overlay.albedo_color = Color.TRANSPARENT
-	_mesh.material_overlay = _overlay if _overlay.albedo_color.a > 0.0 else _aura

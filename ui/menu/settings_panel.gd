@@ -30,5 +30,4 @@ func _ready() -> void:
 
 
 func _on_changed(value: float, key: String) -> void:
-	Profile.settings[key] = value
-	Profile.save()
+	Profile.set_setting(key, value)

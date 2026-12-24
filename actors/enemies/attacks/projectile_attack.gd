@@ -17,7 +17,7 @@ func sound() -> StringName:
 func strike(enemy: Enemy) -> void:
 	var height := 1.1 if ring else enemy.data.height * 0.62
 	var from := enemy.global_position + Vector3.UP * height
-	var aim := (enemy.target_point() - from).normalized()
+	var aim := (enemy.senses.target_point() - from).normalized()
 	for i in count:
 		var dir := aim
 		if ring:

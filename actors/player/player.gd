@@ -12,6 +12,7 @@ const ABSORBED_EXPERIENCE := 0.5
 var _revives := 0
 
 @onready var health: HealthComponent = $Health
+@onready var status: StatusComponent = $Status
 @onready var buffs: BuffComponent = $Buffs
 @onready var stats: PlayerStats = $Stats
 @onready var thirst: BloodThirst = $Thirst
@@ -26,7 +27,8 @@ var _revives := 0
 
 func _ready() -> void:
 	health.setup(health.maximum + Profile.bonus(UpgradeData.Effect.HEALTH))
-	health.depleted.connect(died.emit)
+	health.depleted.connect(_on_depleted)
+	status.ticked.connect(_on_status_tick)
 	melee.swung.connect(head.arms.swing)
 	melee.swung.connect(_on_swung)
 	melee.landed.connect(_on_blow_landed)
@@ -98,9 +100,8 @@ func take_hit(hit: Hit) -> void:
 	if hit.push != Vector3.ZERO:
 		velocity = hit.push
 	head.shake(0.3 + hit.amount * 0.012)
-	for status in hit.statuses:
-		if status.kind == StatusEffect.Kind.SLOW:
-			buffs.apply(&"slowed", status.duration, 1.0 - status.strength)
+	for effect in hit.statuses:
+		status.apply(effect, hit.amount)
 	var angle := 0.0
 	if hit.source != Vector3.INF:
 		var to := global_basis.inverse() * (hit.source - global_position)
@@ -108,8 +109,6 @@ func take_hit(hit: Hit) -> void:
 	damaged.emit(angle)
 	stats.train(PlayerStats.Kind.VITALITY, hit.amount * 0.25)
 	health.damage(hit.amount)
-	if health.current <= 0.0 and _revives > 0:
-		_revive()
 
 
 func _process_actions() -> void:
@@ -153,11 +152,24 @@ func _on_enemy_defeated(enemy: Enemy, absorbed: bool) -> void:
 	abilities.train_equipped(ABSORBED_EXPERIENCE if absorbed else 0.1)
 
 
-## Купленное воскрешение срабатывает вместо смерти.
+## Горение, яд и кровотечение ранят, пока вампира можно достать.
+func _on_status_tick(damage: float, _color: Color) -> void:
+	if not is_invulnerable():
+		health.damage(damage)
+
+
+## Купленное воскрешение срабатывает вместо смерти: о ней тогда никто не узнаёт.
+func _on_depleted() -> void:
+	if _revives > 0:
+		_revive()
+	else:
+		died.emit()
+
+
 func _revive() -> void:
 	_revives -= 1
-	health.current = 1.0
-	health.heal(health.maximum * 0.5)
+	health.restore(health.maximum * 0.5)
+	status.clear()
 	thirst.feed(BloodThirst.MAXIMUM)
 	EventBus.notice.emit("Кровь возвращает тебя к жизни", Color(1.0, 0.2, 0.3))
 	Fx.burst(get_parent(), global_position + Vector3.UP, Color(1.0, 0.1, 0.2), 6.0, 0.8)

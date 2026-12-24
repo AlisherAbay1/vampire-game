@@ -7,9 +7,8 @@ extends AbilityDelivery
 
 
 func cast(context: CastContext) -> void:
-	var head := context.caster.head
 	var enemy := Targeting.along_ray(
-		context.caster.get_world_3d(), context.tree(), head.eyes(), head.direction(), reach
+		context.space(), context.tree(), context.eyes(), context.look_direction(), reach
 	)
 	var from := context.hand()
 	if enemy:

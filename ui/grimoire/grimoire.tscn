@@ -1,7 +1,10 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/grimoire/grimoire.gd" id="1"]
 [ext_resource type="Theme" path="res://ui/theme.tres" id="2"]
+[ext_resource type="Script" path="res://ui/grimoire/ability_shelf.gd" id="3"]
+[ext_resource type="Script" path="res://ui/grimoire/fusion_altar.gd" id="4"]
+[ext_resource type="Script" path="res://ui/grimoire/toggle_row.gd" id="5"]
 
 [node name="Grimoire" type="Control"]
 process_mode = 3
@@ -38,6 +41,7 @@ text = "Гримуар"
 size_flags_horizontal = 3
 unique_name_in_owner = true
 theme_override_constants/separation = 8
+script = ExtResource("5")
 
 [node name="Footer" type="Label" parent="Margin/Rows/Top"]
 theme_override_font_sizes/font_size = 15
@@ -65,6 +69,7 @@ text = "Пока пусто. Ослабь врага и поглоти его (E
 [node name="Cards" type="VBoxContainer" parent="Margin/Rows/Columns/Scroll/List"]
 unique_name_in_owner = true
 theme_override_constants/separation = 8
+script = ExtResource("3")
 
 [node name="Side" type="VBoxContainer" parent="Margin/Rows/Columns"]
 size_flags_horizontal = 3
@@ -94,22 +99,28 @@ custom_minimum_size = Vector2(0, 42)
 
 [node name="Line" type="HSeparator" parent="Margin/Rows/Columns/Side"]
 
-[node name="Formula" type="Label" parent="Margin/Rows/Columns/Side"]
+[node name="Altar" type="VBoxContainer" parent="Margin/Rows/Columns/Side"]
+unique_name_in_owner = true
+theme_override_constants/separation = 7
+script = ExtResource("4")
+
+[node name="Formula" type="Label" parent="Margin/Rows/Columns/Side/Altar"]
 unique_name_in_owner = true
 theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
 
-[node name="Paths" type="HBoxContainer" parent="Margin/Rows/Columns/Side"]
+[node name="Paths" type="HBoxContainer" parent="Margin/Rows/Columns/Side/Altar"]
 unique_name_in_owner = true
 theme_override_constants/separation = 6
+script = ExtResource("5")
 
-[node name="Outcome" type="Label" parent="Margin/Rows/Columns/Side"]
+[node name="Outcome" type="Label" parent="Margin/Rows/Columns/Side/Altar"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 104)
 theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
 
-[node name="Fuse" type="Button" parent="Margin/Rows/Columns/Side"]
+[node name="Fuse" type="Button" parent="Margin/Rows/Columns/Side/Altar"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 theme_override_font_sizes/font_size = 20

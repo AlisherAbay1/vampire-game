@@ -6,11 +6,7 @@ uniform vec3 color : source_color = vec3(0.08, 0.17, 0.09);
 
 varying vec3 leaf;
 
-float hash(vec3 p) {
-	p = fract(p * vec3(0.1031, 0.1030, 0.0973));
-	p += dot(p, p.yxz + 33.33);
-	return fract((p.x + p.y) * p.z);
-}
+#include "res://shaders/hash3.gdshaderinc"
 
 float noise(vec3 p) {
 	vec3 i = floor(p);

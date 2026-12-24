@@ -15,6 +15,17 @@ const COLORS := {
 	Kind.CHARM: Color(1.0, 0.1, 0.35),
 }
 
+const TITLES := {
+	Kind.BURN: "Горение",
+	Kind.POISON: "Яд",
+	Kind.BLEED: "Кровотечение",
+	Kind.FREEZE: "Заморозка",
+	Kind.STUN: "Оглушение",
+	Kind.SLOW: "Замедление",
+	Kind.MIRE: "Трясина",
+	Kind.CHARM: "Очарование",
+}
+
 @export var kind := Kind.BURN
 @export var duration := 3.0
 ## Для горения, яда и кровотечения: доля урона попадания в секунду.
@@ -24,7 +35,3 @@ const COLORS := {
 
 func is_damaging() -> bool:
 	return kind in [Kind.BURN, Kind.POISON, Kind.BLEED]
-
-
-func is_immobilizing() -> bool:
-	return kind in [Kind.FREEZE, Kind.STUN]

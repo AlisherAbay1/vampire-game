@@ -1,18 +1,19 @@
 class_name SpellFx
 ## Разовые эффекты заклинаний и клинков: молнии, лёд, росчерки, поток силы.
 
+const SPARK_SIZE := 0.14
+
 static var _hand: ArrayMesh
 
 
 ## Поток энергии от врага к вампиру.
 static func drain(parent: Node, from: Vector3, target: Node3D, color: Color, time: float) -> void:
+	var mat := FxMaterials.glow(color, 4.0)
 	for i in 10:
 		var orb := MeshInstance3D.new()
-		var mesh := SphereMesh.new()
-		mesh.radius = 0.07
-		mesh.height = 0.14
-		orb.mesh = mesh
-		orb.material_override = FxMaterials.glow(color, 4.0)
+		orb.mesh = FxMaterials.ball()
+		orb.scale = Vector3.ONE * SPARK_SIZE
+		orb.material_override = mat
 		parent.add_child(orb)
 		var start := (
 			from + Vector3(randf_range(-0.4, 0.4), randf_range(-0.5, 0.5), randf_range(-0.4, 0.4))
@@ -23,7 +24,7 @@ static func drain(parent: Node, from: Vector3, target: Node3D, color: Color, tim
 			if is_instance_valid(target):
 				var end := target.global_position + Vector3.UP * 1.0
 				orb.global_position = start.lerp(end, t * 0.85) + bend * sin(t * PI) * 0.6
-				orb.scale = Vector3.ONE * (1.0 - t * 0.7)
+				orb.scale = Vector3.ONE * SPARK_SIZE * (1.0 - t * 0.7)
 		var tween := orb.create_tween()
 		tween.tween_interval(time * 0.6 * i / 10.0)
 		tween.tween_method(move, 0.0, 1.0, time * 0.4)
@@ -72,22 +73,19 @@ static func ice_wave(
 		var distance := randf_range(1.5, reach)
 		var dir := forward.rotated(Vector3.UP, randf_range(-spread, spread))
 		var spike := MeshInstance3D.new()
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = 0.0
-		mesh.bottom_radius = randf_range(0.12, 0.28)
-		mesh.height = randf_range(0.7, 1.9)
-		mesh.radial_segments = 5
-		mesh.rings = 1
-		spike.mesh = mesh
+		var width := randf_range(0.24, 0.56)
+		var height := randf_range(0.7, 1.9)
+		spike.mesh = FxMaterials.spike()
 		spike.material_override = mat
 		parent.add_child(spike)
-		spike.global_position = pos + dir * distance + Vector3.DOWN * mesh.height * 0.5
+		spike.global_position = pos + dir * distance + Vector3.DOWN * height * 0.5
 		spike.rotation = Vector3(randf_range(-0.4, 0.4), randf() * TAU, randf_range(-0.4, 0.4))
+		spike.scale = Vector3(width, height, width)
 		var tween := spike.create_tween()
 		tween.tween_interval(distance * 0.02)
-		tween.tween_property(spike, "position:y", pos.y + mesh.height * 0.4, 0.1)
+		tween.tween_property(spike, "position:y", pos.y + height * 0.4, 0.1)
 		tween.tween_interval(0.7)
-		tween.tween_property(spike, "position:y", pos.y - mesh.height, 0.4)
+		tween.tween_property(spike, "position:y", pos.y - height, 0.4)
 		tween.tween_callback(spike.queue_free)
 
 
@@ -111,9 +109,7 @@ static func streak(
 	parent: Node, from: Vector3, to: Vector3, color: Color, width := 0.05, time := 0.22
 ) -> void:
 	var node := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(width, width, 1.0)
-	node.mesh = mesh
+	node.mesh = FxMaterials.box()
 	var mat := FxMaterials.glow(color, 5.0)
 	node.material_override = mat
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -121,10 +117,10 @@ static func streak(
 	node.global_position = (from + to) * 0.5
 	var dir := to - from
 	node.look_at(to, Vector3.RIGHT if absf(dir.normalized().y) > 0.95 else Vector3.UP)
-	node.scale = Vector3(1.0, 1.0, dir.length())
+	node.scale = Vector3(width, width, dir.length())
 	var tween := node.create_tween()
-	tween.tween_property(node, "scale:x", 0.05, time)
-	tween.parallel().tween_property(node, "scale:y", 0.05, time)
+	tween.tween_property(node, "scale:x", width * 0.05, time)
+	tween.parallel().tween_property(node, "scale:y", width * 0.05, time)
 	tween.tween_callback(node.queue_free)
 
 

@@ -2,6 +2,9 @@ class_name MarketBlock
 extends VillageBlock
 ## Рынок: лавки под навесами и гирлянды фонарей над проходом.
 
+## Навесы: алые и синие.
+const CLOTHS: Array[Color] = [Color(0.42, 0.05, 0.06), Color(0.06, 0.12, 0.34)]
+
 
 func build(kit: CityKit, center: Vector3) -> void:
 	for side: float in [-1.0, 1.0]:
@@ -15,7 +18,8 @@ func build(kit: CityKit, center: Vector3) -> void:
 
 func _stall(kit: CityKit, at: Vector3, side: float) -> void:
 	var wood := SnowProps.timber(kit)
-	var cloth := kit.flat("cloth%d" % (kit.rng.randi() % 2), Color(0.42, 0.05, 0.06), 0.95)
+	var dye := kit.rng.randi() % CLOTHS.size()
+	var cloth := kit.flat("cloth%d" % dye, CLOTHS[dye], 0.95)
 	kit.box(at + Vector3.UP * 0.5, Vector3(3.4, 1.0, 2.0), wood)
 	for x: float in [-1.6, 1.6]:
 		for z: float in [-0.95, 0.95]:

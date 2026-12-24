@@ -15,7 +15,7 @@ func cast(context: CastContext) -> void:
 	for i in count:
 		var turn := (i - (count - 1) * 0.5) * 0.7
 		var place := context.position() + context.forward().rotated(Vector3.UP, turn) * distance
-		var at := Surface.below(context.caster.get_world_3d(), place)
+		var at := Surface.below(context.space(), place)
 		context.caster.necromancer.serve(form, at + Vector3.UP * 0.1, seconds, strength)
 		Fx.shockwave(context.world(), at, context.color(), landing_radius, context.accent())
 		EventBus.impact.emit(at, 0.7)

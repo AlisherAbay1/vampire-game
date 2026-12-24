@@ -2,6 +2,25 @@ extends LocationSuite
 ## Деревня Белой Луны.
 
 
+func run() -> void:
+	await super()
+	await _climb_castle()
+
+
+func _climb_castle() -> void:
+	player.global_position = Vector3(0, 0.2, -90)
+	player.rotation.y = 0.0
+	player.velocity = Vector3.ZERO
+	await wait(0.2)
+	var foot := player.global_position.y
+	Input.action_press(&"move_forward")
+	await wait(2.5)
+	Input.action_release(&"move_forward")
+	var climbed := player.global_position.y - foot
+	check("по лестнице замка можно взойти: %.1f м" % climbed, climbed > 1.0)
+	await shot("0_snow_stairs")
+
+
 func location() -> LocationData:
 	return load("res://world/locations/snow.tres")
 

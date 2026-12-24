@@ -48,6 +48,8 @@ func _can_be_absorbed(data: EnemyData) -> void:
 		await wait(0.3)
 	check("%s: ослаб от когтей" % data.title, enemy.can_be_absorbed())
 	enemy.global_position = front(1.8 + data.radius)
+	# Яд от последнего укуса не должен спорить с лечением.
+	player.status.clear()
 	player.health.restore(50.0)
 	player.absorber.start()
 	await wait(1.0)

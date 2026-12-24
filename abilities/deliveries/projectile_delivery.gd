@@ -28,8 +28,8 @@ func cast(context: CastContext) -> void:
 
 
 func _launch(index: int, context: CastContext) -> void:
-	var from := context.hand()
-	var dir := (context.aim_point() - from).normalized()
+	var line := context.launch_line(size * 1.5)
+	var dir := line[1]
 	if count > 1 and spread_degrees > 0.0:
 		var share := float(index) / (count - 1) - 0.5
 		dir = dir.rotated(Vector3.UP, deg_to_rad(spread_degrees) * share)
@@ -45,7 +45,7 @@ func _launch(index: int, context: CastContext) -> void:
 	projectile.blast_radius = blast_radius
 	projectile.target_mask = Layers.ENEMIES
 	projectile.impact = _on_impact.bind(context)
-	projectile.launch(context.world(), from + dir * size * 1.5)
+	projectile.launch(context.world(), line[0])
 
 
 func _on_impact(point: Vector3, collider: Object, context: CastContext) -> void:

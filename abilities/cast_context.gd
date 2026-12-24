@@ -43,12 +43,38 @@ func forward() -> Vector3:
 	return caster.look_forward()
 
 
+func eyes() -> Vector3:
+	return caster.head.eyes()
+
+
+func look_direction() -> Vector3:
+	return caster.head.direction()
+
+
+func shake(amount: float) -> void:
+	caster.head.shake(amount)
+
+
+func space() -> World3D:
+	return caster.get_world_3d()
+
+
 func hand() -> Vector3:
 	return caster.head.hand_position()
 
 
 func aim_point(reach := 80.0) -> Vector3:
 	return caster.head.aim_point(reach)
+
+
+## Откуда и куда выпускать снаряд: [точка, направление].
+func launch_line(ahead: float) -> Array[Vector3]:
+	return caster.head.launch_line(ahead)
+
+
+## Вампир занят и сам двигаться не может: пьёт жертву или летит мышью.
+func is_caster_busy() -> bool:
+	return caster.absorber.is_absorbing() or caster.motor.is_bat()
 
 
 ## Наносит врагу долю урона способности вместе со всеми её эффектами.
@@ -67,11 +93,15 @@ func strike_area(point: Vector3, radius: float, share := 1.0, push := 6.0) -> vo
 		strike(enemy, share, (enemy.center() - point).normalized() * push)
 
 
-## Повторяет действие count раз с промежутком. Прекращается вместе с игроком.
+## Повторяет действие count раз с промежутком. Прекращается с гибелью игрока.
 func repeat(count: int, interval: float, action: Callable) -> void:
 	var tween := caster.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	for i in count:
-		tween.tween_callback(action.bind(i))
+		tween.tween_callback(
+			func() -> void:
+				if not caster.is_dead():
+					action.call(i)
+		)
 		tween.tween_interval(interval)
 
 

@@ -9,19 +9,7 @@ uniform float fade = 1.0;
 uniform float lines = 1.0;
 uniform float energy = 1.5;
 
-float hash(vec2 p) {
-	p = fract(p * vec2(0.1031, 0.1030));
-	p += dot(p, p.yx + 33.33);
-	return fract((p.x + p.y) * p.x * 57.0);
-}
-
-float noise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-		mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0)), f.x), f.y);
-}
+#include "res://shaders/noise2.gdshaderinc"
 
 void fragment() {
 	float behind = head - UV.x;

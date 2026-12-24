@@ -25,6 +25,12 @@ func _ready() -> void:
 	EventBus.boss_appeared.connect(func(new_boss: Boss) -> void: boss = new_boss)
 
 
+## Закрыли окно посреди забега: добыча всё равно остаётся у игрока.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		finish()
+
+
 func kills_to_boss() -> int:
 	return maxi(_next_boss - kills, 0)
 

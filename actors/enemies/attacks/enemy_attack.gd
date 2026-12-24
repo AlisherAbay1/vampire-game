@@ -9,7 +9,7 @@ extends Resource
 @export var cooldown := 1.2
 ## Чем больше, тем чаще враг выбирает эту атаку из подходящих.
 @export var weight := 1.0
-## Поза из MonsterModel.ATTACKS.
+## Имя приёма из actors/enemies/animation/moves.
 @export var pose: StringName = &"swing"
 @export var statuses: Array[StatusEffect] = []
 
@@ -23,7 +23,7 @@ func reaches_roofs() -> bool:
 	return false
 
 
-## Нужно ли видеть игрока, чтобы бить.
+## Нужно ли видеть жертву, чтобы бить.
 func needs_sight() -> bool:
 	return true
 
@@ -37,7 +37,7 @@ func sound() -> StringName:
 	return &"heavy_swing"
 
 
-## Начало замаха: здесь можно предупредить игрока.
+## Начало замаха: здесь можно предупредить жертву.
 func prepare(_enemy: Enemy) -> void:
 	pass
 

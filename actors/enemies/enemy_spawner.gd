@@ -32,6 +32,7 @@ var active := true
 var roster: Array[EnemyData] = []
 var bosses: Array[BossData] = []
 
+var _dice := RandomNumberGenerator.new()
 var _elapsed := 0.0
 var _timer := 0.0
 var _roof_time := 0.0
@@ -103,7 +104,7 @@ func _is_roof_hunt() -> bool:
 func _recall_stranded() -> void:
 	for enemy in Targeting.all(get_tree()):
 		var stuck := not enemy.data.reaches_roofs() and enemy is not Boss
-		if stuck and enemy.states.is_in(&"Chase") and not enemy.sees_target():
+		if stuck and enemy.states.is_in(&"Chase") and not enemy.senses.sees_target():
 			enemy.remove_from_group(&"enemies")
 			enemy.queue_free()
 			return
@@ -119,7 +120,7 @@ func _random_type() -> EnemyData:
 	var weights := PackedFloat32Array()
 	for data: EnemyData in unlocked:
 		weights.append(data.spawn_weight)
-	return unlocked[RandomNumberGenerator.new().rand_weighted(weights)]
+	return unlocked[_dice.rand_weighted(weights)]
 
 
 ## Боссы идут в случайном порядке и не повторяются, пока не выйдут все.

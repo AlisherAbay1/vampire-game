@@ -6,6 +6,7 @@ const EYES := 1.68
 const FALLEN := 0.35
 const BASE_FOV := 78.0
 const DASH_FOV := 100.0
+const HAND := Vector3(-0.25, -0.2, -0.7)
 
 @export var sensitivity := 0.0025
 
@@ -70,7 +71,18 @@ func direction() -> Vector3:
 
 ## Откуда вылетают снаряды: левая ладонь.
 func hand_position() -> Vector3:
-	return global_position + global_basis * Vector3(-0.25, -0.2, -0.7)
+	return global_position + global_basis * HAND
+
+
+## Откуда и куда летит снаряд: [точка, направление]. ahead: на сколько он больше ладони.
+## Вплотную к стене или врагу ладонь уже за ними, поэтому снаряд выходит из глаз.
+func launch_line(ahead: float) -> Array[Vector3]:
+	var free := absf(HAND.z) + ahead
+	if eyes().distance_to(aim_point(free)) < free - 0.01:
+		return [eyes(), direction()]
+	var hand := hand_position()
+	var dir := (aim_point() - hand).normalized()
+	return [hand + dir * ahead, dir]
 
 
 ## Точка в мире под прицелом.

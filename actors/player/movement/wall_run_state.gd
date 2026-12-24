@@ -34,6 +34,8 @@ func physics_update(delta: float) -> void:
 	var wall := motor.wall_towards(-_normal, 1.3)
 	if Input.is_action_just_pressed(&"jump"):
 		_jump_off()
+	elif motor.wants_bat():
+		motor.transition(&"Bat")
 	elif wall.is_empty():
 		_vault()
 	elif motor.wall_time_left <= 0.0 or player.move_input().y > -0.3 or player.is_on_floor():

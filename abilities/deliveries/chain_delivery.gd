@@ -11,9 +11,8 @@ extends AbilityDelivery
 
 func cast(context: CastContext) -> void:
 	var from := context.hand()
-	var head := context.caster.head
 	var current := Targeting.along_ray(
-		context.caster.get_world_3d(), context.tree(), head.eyes(), head.direction(), reach
+		context.space(), context.tree(), context.eyes(), context.look_direction(), reach
 	)
 	if current == null:
 		SpellFx.bolt(context.world(), from, context.aim_point(reach), context.color())

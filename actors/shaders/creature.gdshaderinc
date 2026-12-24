@@ -17,60 +17,48 @@ uniform float metallic = 0.0;
 // Дальше этого расстояния рельеф не виден и не считается.
 uniform float detail_distance = 26.0;
 
-float hash(vec3 p) {
-	p = fract(p * vec3(0.1031, 0.1030, 0.0973));
-	p += dot(p, p.yxz + 33.33);
-	return fract((p.x + p.y) * p.z);
-}
+#include "res://shaders/noise3.gdshaderinc"
 
-float noise(vec3 p) {
-	p += 40.0;
-	vec3 i = floor(p);
-	vec3 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	float a = mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x),
-		mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y);
-	float b = mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x),
-		mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y);
-	return mix(a, b, f.z);
+float mottle(vec3 p) {
+	return noise(p + 40.0);
 }
 
 float ridge(vec3 p) {
-	return 1.0 - abs(noise(p) * 2.0 - 1.0);
+	return 1.0 - abs(mottle(p) * 2.0 - 1.0);
 }
 
 // Высота рельефа в точке, в условных единицах.
 float relief(vec3 p) {
 	if (style == SKIN) {
 		float folds = pow(ridge(p * vec3(16.0, 30.0, 16.0)), 5.0);
-		float veins = pow(ridge(p * 11.0 + noise(p * 24.0) * 0.6), 14.0);
-		return noise(p * 130.0) * 0.35 + folds * 0.7 + veins * 0.5;
+		float veins = pow(ridge(p * 11.0 + mottle(p * 24.0) * 0.6), 14.0);
+		return mottle(p * 130.0) * 0.35 + folds * 0.7 + veins * 0.5;
 	}
 	if (style == CLOTH) {
 		float weave = sin(p.x * 620.0) * sin(p.y * 620.0 + p.z * 420.0);
-		return weave * 0.18 + noise(p * vec3(60.0, 9.0, 60.0)) * 0.9 + noise(p * 16.0) * 0.8;
+		return weave * 0.18 + mottle(p * vec3(60.0, 9.0, 60.0)) * 0.9 + mottle(p * 16.0) * 0.8;
 	}
 	if (style == LEATHER) {
-		return pow(ridge(p * 70.0), 3.0) * -0.8 + noise(p * 26.0) * 0.8;
+		return pow(ridge(p * 70.0), 3.0) * -0.8 + mottle(p * 26.0) * 0.8;
 	}
 	if (style == METAL) {
-		float dents = noise(p * 20.0) * 1.0;
+		float dents = mottle(p * 20.0) * 1.0;
 		float scratches = pow(ridge(p * vec3(24.0, 160.0, 90.0)), 12.0);
-		return dents - scratches * 0.7 + noise(p * 170.0) * 0.12;
+		return dents - scratches * 0.7 + mottle(p * 170.0) * 0.12;
 	}
 	if (style == BONE) {
-		return noise(p * vec3(90.0, 14.0, 90.0)) - pow(ridge(p * 28.0), 16.0) * 1.2;
+		return mottle(p * vec3(90.0, 14.0, 90.0)) - pow(ridge(p * 28.0), 16.0) * 1.2;
 	}
 	if (style == STONE) {
-		return noise(p * 22.0) * 1.4 + noise(p * 60.0) * 0.7 - pow(ridge(p * 9.0), 14.0) * 2.0;
+		return mottle(p * 22.0) * 1.4 + mottle(p * 60.0) * 0.7 - pow(ridge(p * 9.0), 14.0) * 2.0;
 	}
-	return noise(p * 14.0) * 0.6 + pow(ridge(p * 8.0), 10.0) * 0.5;
+	return mottle(p * 14.0) * 0.6 + pow(ridge(p * 8.0), 10.0) * 0.5;
 }
 
 void fragment() {
 	vec3 p = vec3(UV, UV2.x);
 #ifdef ASH
-	float grain = noise(p * 16.0) * 0.6 + noise(p * 45.0) * 0.4;
+	float grain = mottle(p * 16.0) * 0.6 + mottle(p * 45.0) * 0.4;
 	if (grain < burnt) {
 		discard;
 	}
@@ -93,7 +81,7 @@ void fragment() {
 		vec3 push = sign(area) * (slope_x * across + slope_y * along);
 		NORMAL = normalize(abs(area) * NORMAL - push * 0.0035 * detail);
 	}
-	float large = noise(p * 5.0) * 0.6 + noise(p * 13.0) * 0.4;
+	float large = mottle(p * 5.0) * 0.6 + mottle(p * 13.0) * 0.4;
 	float rough = roughness;
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float rim = pow(1.0 - facing, 3.0);

@@ -36,8 +36,7 @@ static func _stones(structure: Structure) -> void:
 	var block := Vector3(size.x / columns, size.y / rows, size.z)
 	for row in rows:
 		for column in columns:
-			var mesh := BoxMesh.new()
-			mesh.size = (
+			var extents := (
 				block
 				* Vector3(randf_range(0.94, 1.1), randf_range(0.94, 1.08), randf_range(0.85, 1.2))
 			)
@@ -45,7 +44,7 @@ static func _stones(structure: Structure) -> void:
 			var at := Vector3(
 				(column - (columns - 1) * 0.5) * block.x + shift, (row + 0.5) * block.y, 0
 			)
-			_part(structure, mesh, material, at, Vector3(0, 0, 0) + _jitter(0.07))
+			_part(structure, FxMaterials.box(), material, at, _jitter(0.07)).scale = extents
 
 
 ## Частокол из острых шипов вдоль всей длины.
@@ -53,26 +52,25 @@ static func _spikes(structure: Structure, material: Material, width: float, lean
 	var size := structure.size
 	var count := maxi(int(size.x * size.z * 2.4), 5)
 	for i in count:
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = 0.0
-		mesh.bottom_radius = width * randf_range(0.8, 1.5)
-		mesh.height = size.y * randf_range(0.7, 1.15)
-		mesh.radial_segments = 6
-		mesh.rings = 1
+		var girth := width * randf_range(1.6, 3.0)
+		var height := size.y * randf_range(0.7, 1.15)
 		var across := randf_range(-0.42, 0.42) * size.z
 		var along := (float(i) / maxi(count - 1, 1) - 0.5) * size.x * 0.95
-		_part(structure, mesh, material, Vector3(along, mesh.height * 0.46, across), _jitter(lean))
+		var place := Vector3(along, height * 0.46, across)
+		var part := _part(structure, FxMaterials.spike(), material, place, _jitter(lean))
+		part.scale = Vector3(girth, height, girth)
 
 
 static func _part(
 	structure: Structure, mesh: Mesh, material: Material, at: Vector3, angles: Vector3
-) -> void:
+) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
 	part.mesh = mesh
 	part.material_override = material
 	part.position = at
 	part.rotation = angles
 	structure.add_child(part)
+	return part
 
 
 static func _jitter(amount: float) -> Vector3:

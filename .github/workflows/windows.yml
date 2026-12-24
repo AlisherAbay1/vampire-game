@@ -23,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pipx run --spec gdtoolkit==4.8.0 gdlint $(git ls-files '*.gd')
+      - run: pipx run --spec gdtoolkit==4.8.0 gdformat --check -l 100 $(git ls-files '*.gd')
 
   build:
     needs: lint

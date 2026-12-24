@@ -7,49 +7,15 @@ extends RefCounted
 enum Facade { FLATS, GLASS, GOTHIC, BRICK }
 enum Ground { ASPHALT, TILES, COBBLES, GRASS, SNOW, ICE, BASALT, LAVA }
 
-const FACADE_SHADER := preload("res://world/facade.gdshader")
-const FOLIAGE_SHADER := preload("res://world/foliage.gdshader")
-const PAINT_SHADER := preload("res://world/paint.gdshader")
-const GROUND_SHADER := preload("res://world/ground.gdshader")
-## Стены по стилям: в каждом несколько цветов, чтобы дома не повторялись.
-const WALLS: Dictionary[Facade, Array] = {
-	Facade.FLATS:
-	[
-		Color(0.24, 0.17, 0.2),
-		Color(0.3, 0.17, 0.14),
-		Color(0.17, 0.2, 0.28),
-		Color(0.27, 0.24, 0.2),
-		Color(0.16, 0.22, 0.21)
-	],
-	Facade.GLASS: [Color(0.07, 0.08, 0.13), Color(0.1, 0.07, 0.14), Color(0.06, 0.1, 0.12)],
-	Facade.GOTHIC: [Color(0.3, 0.27, 0.3), Color(0.24, 0.2, 0.25), Color(0.36, 0.29, 0.24)],
-	Facade.BRICK: [Color(0.3, 0.13, 0.1), Color(0.24, 0.16, 0.13)],
-}
-const WINDOW_LIGHT: Dictionary[Facade, Color] = {
-	Facade.FLATS: Color(1.0, 0.72, 0.38),
-	Facade.GLASS: Color(0.55, 0.75, 1.0),
-	Facade.GOTHIC: Color(1.0, 0.5, 0.2),
-	Facade.BRICK: Color(1.0, 0.6, 0.15),
-}
 const ROUND_MESHES: Array[String] = ["sphere", "cylinder", "cone"]
-const LIT_SHARE: Dictionary[Facade, float] = {
-	Facade.FLATS: 0.3, Facade.GLASS: 0.24, Facade.GOTHIC: 0.4, Facade.BRICK: 0.35
-}
-
 ## Дальше этого от середины квартала круглые детали рисуются проще.
 const DETAIL_DISTANCE := 52.0
 const DETAIL_MARGIN := 4.0
-const PAINT := "paint"
-## Столько цветов вмещает paint.gdshader.
-const PALETTE_SIZE := 128
 
 var rng: RandomNumberGenerator
 
 var _parent: Node3D
-var _materials: Dictionary[String, Material] = {}
-## Имя одноцветного материала -> отделка и номер цвета, как их ждёт шейдер.
-var _paints: Dictionary[String, Color] = {}
-var _palette := PackedColorArray()
+var _palette := CityPalette.new()
 var _meshes: Dictionary[String, Mesh] = {}
 ## "сетка|материал" -> Array[Transform3D]
 var _batches := {}
@@ -72,10 +38,7 @@ func begin() -> void:
 
 func finish() -> void:
 	_parent.add_child(_body)
-	if _materials.has(PAINT):
-		var colors := _palette.duplicate()
-		colors.resize(PALETTE_SIZE)
-		_materials[PAINT].set_shader_parameter(&"palette", colors)
+	_palette.commit()
 	for key: String in _batches:
 		var mesh := key.get_slice("|", 0)
 		var material := key.get_slice("|", 1)
@@ -92,16 +55,16 @@ func _build_batch(key: String, mesh: String, material: String) -> MultiMeshInsta
 	var transforms: Array = _batches[key]
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
-	multi.use_custom_data = material == PAINT
+	multi.use_custom_data = material == CityPalette.PAINT
 	multi.mesh = _mesh(mesh)
 	multi.instance_count = transforms.size()
 	for i in transforms.size():
 		multi.set_instance_transform(i, transforms[i])
-		if material == PAINT:
-			multi.set_instance_custom_data(i, _paints[_names[key][i]])
+		if material == CityPalette.PAINT:
+			multi.set_instance_custom_data(i, _palette.finish(_names[key][i]))
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = multi
-	node.material_override = _materials[material]
+	node.material_override = _palette.material(material)
 	_parent.add_child(node)
 	return node
 
@@ -193,63 +156,31 @@ func light(at: Vector3, color: Color, energy: float, reach: float) -> void:
 
 
 func flat(name: String, color: Color, roughness := 0.8, metallic := 0.0) -> String:
-	return _paint(name, color, Color(roughness, metallic, 0.0))
+	return _palette.flat(name, color, roughness, metallic)
 
 
 func glow(name: String, color: Color, energy := 4.0) -> String:
-	return _paint(name, color, Color(1.0, 0.0, energy))
+	return _palette.glow(name, color, energy)
 
 
 func facade(style: Facade, index: int) -> String:
-	var name := "facade%d_%d" % [style, index]
-	if not _materials.has(name):
-		var material := ShaderMaterial.new()
-		material.shader = FACADE_SHADER
-		material.set_shader_parameter(&"style", style)
-		material.set_shader_parameter(&"wall_color", WALLS[style][index])
-		material.set_shader_parameter(&"light_color", WINDOW_LIGHT[style])
-		material.set_shader_parameter(&"lit_share", LIT_SHARE[style])
-		_materials[name] = material
-	return name
+	return _palette.facade(style, index)
 
 
 func random_facade(style: Facade) -> String:
-	return facade(style, rng.randi() % WALLS[style].size())
+	return facade(style, rng.randi() % CityPalette.WALLS[style].size())
 
 
 func foliage(name: String, color: Color) -> String:
-	if not _materials.has(name):
-		var material := ShaderMaterial.new()
-		material.shader = FOLIAGE_SHADER
-		material.set_shader_parameter(&"color", color)
-		_materials[name] = material
-	return name
+	return _palette.foliage(name, color)
 
 
 func ground(name: String, style: Ground, color: Color) -> String:
-	if not _materials.has(name):
-		var material := ShaderMaterial.new()
-		material.shader = GROUND_SHADER
-		material.set_shader_parameter(&"style", style)
-		material.set_shader_parameter(&"color", color)
-		_materials[name] = material
-	return name
-
-
-func _paint(name: String, color: Color, finish: Color) -> String:
-	if not _paints.has(name):
-		assert(_palette.size() < PALETTE_SIZE, "Палитра в paint.gdshader кончилась")
-		_paints[name] = Color(finish.r, finish.g, finish.b, _palette.size())
-		_palette.append(color)
-	if not _materials.has(PAINT):
-		var material := ShaderMaterial.new()
-		material.shader = PAINT_SHADER
-		_materials[PAINT] = material
-	return name
+	return _palette.ground(name, style, color)
 
 
 func _put(mesh: String, at: Vector3, size: Vector3, material: String, angles: Vector3) -> void:
-	var key := mesh + "|" + (PAINT if _paints.has(material) else material)
+	var key := mesh + "|" + _palette.batch(material)
 	if not _batches.has(key):
 		_batches[key] = []
 		_names[key] = []

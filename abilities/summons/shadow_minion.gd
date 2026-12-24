@@ -38,11 +38,11 @@ func _physics_process(delta: float) -> void:
 	var speed := 0.0
 	if enemy:
 		var to := enemy.global_position - global_position
-		to.y = 0.0
 		_model.rotation.y = atan2(-to.x, -to.z)
-		if to.length() > REACH + enemy.data.radius:
+		if enemy.gap_to(global_position) > REACH:
+			# К летунам и на крыши тень поднимается сама.
 			speed = SPEED
-			global_position += to.normalized() * SPEED * delta
+			global_position = global_position.move_toward(enemy.global_position, SPEED * delta)
 		elif _cooldown <= 0.0:
 			_cooldown = ATTACK_TIME
 			_model.attack(&"swing", 0.2)

@@ -9,11 +9,7 @@ uniform float energy = 2.5;
 uniform float points = 5.0;
 uniform float seed = 0.0;
 
-float hash(vec2 p) {
-	p = fract(p * vec2(0.1031, 0.1030));
-	p += dot(p, p.yx + 33.33);
-	return fract((p.x + p.y) * p.x * 57.0);
-}
+#include "res://shaders/hash2.gdshaderinc"
 
 float line(float distance_to, float width) {
 	return smoothstep(width, width * 0.25, abs(distance_to));

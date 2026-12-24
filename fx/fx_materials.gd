@@ -11,6 +11,11 @@ const MAX_MESHES := 200
 static var _auras: Dictionary[Color, ShaderMaterial] = {}
 static var _soft_texture: GradientTexture2D
 static var _ball: SphereMesh
+static var _spike: CylinderMesh
+static var _tube: CylinderMesh
+static var _plane: PlaneMesh
+static var _box: BoxMesh
+static var _shrink: Curve
 ## Сетки частиц по виду и цвету: одинаковые вспышки не создают их заново.
 static var _meshes: Dictionary[Array, Mesh] = {}
 
@@ -94,6 +99,53 @@ static func ball() -> SphereMesh:
 		_ball.radial_segments = 24
 		_ball.rings = 12
 	return _ball
+
+
+## Общий шип: основание единичного диаметра, единичная высота.
+static func spike() -> CylinderMesh:
+	if _spike == null:
+		_spike = CylinderMesh.new()
+		_spike.top_radius = 0.0
+		_spike.bottom_radius = 0.5
+		_spike.height = 1.0
+		_spike.radial_segments = 6
+		_spike.rings = 1
+	return _spike
+
+
+## Общая труба без крышек: единичный радиус и единичная высота.
+static func tube() -> CylinderMesh:
+	if _tube == null:
+		_tube = CylinderMesh.new()
+		_tube.top_radius = 1.0
+		_tube.bottom_radius = 1.0
+		_tube.height = 1.0
+		_tube.cap_top = false
+		_tube.cap_bottom = false
+	return _tube
+
+
+## Общий лежачий квадрат, от середины до края единица.
+static func plane() -> PlaneMesh:
+	if _plane == null:
+		_plane = PlaneMesh.new()
+		_plane.size = Vector2(2, 2)
+	return _plane
+
+
+static func box() -> BoxMesh:
+	if _box == null:
+		_box = BoxMesh.new()
+	return _box
+
+
+## Частица тает от полного размера до нуля.
+static func shrink() -> Curve:
+	if _shrink == null:
+		_shrink = Curve.new()
+		_shrink.add_point(Vector2(0, 1))
+		_shrink.add_point(Vector2(1, 0))
+	return _shrink
 
 
 ## Летящая искра.

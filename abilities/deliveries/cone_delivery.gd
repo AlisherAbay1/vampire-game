@@ -27,9 +27,9 @@ func cast(context: CastContext) -> void:
 			context.accent(),
 			1.1,
 			0.45,
-			context.caster.head.direction()
+			context.look_direction()
 		)
-		context.caster.head.shake(0.4)
+		context.shake(0.4)
 	for enemy in Targeting.in_cone(context.tree(), from, forward, reach, half_angle):
 		context.strike(enemy, 1.0, forward * push)
 
