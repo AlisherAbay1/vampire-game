@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/queen2.glb" id="2"]
@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://abilities/data/life_sphere.tres" id="9"]
 [ext_resource type="Resource" path="res://abilities/data/ice_age.tres" id="10"]
 [ext_resource type="Script" path="res://abilities/ability_data.gd" id="11"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/drift_attack.gd" id="12"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/cage_attack.gd" id="13"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("4")
@@ -69,6 +71,87 @@ cooldown = 1.2
 pose = &"roar"
 landing_radius = 5.5
 
+[sub_resource type="Resource" id="r101"]
+script = ExtResource("4")
+kind = 5
+duration = 2.5
+strength = 0.5
+
+[sub_resource type="Resource" id="r102"]
+script = ExtResource("3")
+max_distance = 7.4
+damage = 32.5
+windup = 0.5
+cooldown = 1.6
+weight = 1.0
+pose = &"slam"
+shockwave = true
+statuses = Array[ExtResource("4")]([SubResource("r101")])
+
+[sub_resource type="Resource" id="r103"]
+script = ExtResource("3")
+max_distance = 6.9
+damage = 20.8
+windup = 0.28
+cooldown = 1.3
+weight = 1.0
+pose = &"claws"
+followup = SubResource("r102")
+
+[sub_resource type="Resource" id="r104"]
+script = ExtResource("3")
+max_distance = 5.4
+damage = 20.8
+windup = 0.42
+cooldown = 1.3
+weight = 2.2
+pose = &"claws"
+followup = SubResource("r103")
+
+[sub_resource type="Resource" id="r105"]
+script = ExtResource("4")
+kind = 5
+duration = 2.5
+strength = 0.5
+
+[sub_resource type="Resource" id="r106"]
+script = ExtResource("12")
+min_distance = 3.0
+max_distance = 30.0
+damage = 10.0
+windup = 0.7
+cooldown = 2.0
+recharge = 8.0
+weight = 1.2
+pose = &"cast"
+statuses = Array[ExtResource("4")]([SubResource("r105")])
+look = 6
+count = 3
+radius = 3.2
+speed = 5.5
+
+[sub_resource type="Resource" id="r107"]
+script = ExtResource("4")
+kind = 5
+duration = 2.5
+strength = 0.5
+
+[sub_resource type="Resource" id="r108"]
+script = ExtResource("13")
+min_distance = 3.0
+max_distance = 30.0
+damage = 15.0
+windup = 0.7
+cooldown = 2.0
+recharge = 8.0
+weight = 1.2
+pose = &"cast"
+statuses = Array[ExtResource("4")]([SubResource("r107")])
+count = 14
+rings = 2
+shape = 11
+size = 0.32
+
 [resource]
 script = ExtResource("1")
 id = &"stage_2"
@@ -77,9 +160,9 @@ model = ExtResource("2")
 color = Color(0.45, 0.85, 1, 1)
 height = 5.0
 radius = 1.0
-health = 1900.0
-speed = 5.6
-attacks = Array[ExtResource("8")]([SubResource("r2"), SubResource("r4"), SubResource("r5"), SubResource("r6")])
+health = 6600.0
+speed = 6.3
+attacks = Array[ExtResource("8")]([SubResource("r2"), SubResource("r4"), SubResource("r5"), SubResource("r6"), SubResource("r104"), SubResource("r106"), SubResource("r108")])
 abilities = Array[ExtResource("11")]([ExtResource("9"), ExtResource("10")])
 unlock_kills = 0
 spawn_weight = 1.0

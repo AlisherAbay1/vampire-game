@@ -6,6 +6,10 @@ extends Node
 const ROOF_HEIGHT := 4.5
 ## Сколько секунд на крыше проходит, прежде чем за ним придут те, кто умеет лазать и летать.
 const ROOF_PATIENCE := 3.0
+## Каждый следующий босс крепче и бьёт сильнее: вампир к нему тоже вырос.
+const BOSS_TOUGHNESS_STEP := 1.0
+const BOSS_MIGHT := 1.15
+const BOSS_MIGHT_STEP := 0.3
 
 @export var enemy_scene: PackedScene
 @export var boss_scene: PackedScene
@@ -74,7 +78,8 @@ func spawn(data: EnemyData, at: Vector3) -> Enemy:
 func spawn_boss(data: BossData, at: Vector3) -> Boss:
 	var boss: Boss = boss_scene.instantiate()
 	boss.boss_data = data
-	boss.toughness = 1.0 + 0.6 * _bosses_spawned
+	boss.toughness = 1.0 + BOSS_TOUGHNESS_STEP * _bosses_spawned
+	boss.might = BOSS_MIGHT + BOSS_MIGHT_STEP * _bosses_spawned
 	_bosses_spawned += 1
 	boss.position = at
 	get_parent().add_child(boss)

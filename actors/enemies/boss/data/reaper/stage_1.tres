@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/reaper_1.glb" id="2"]
@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
 [ext_resource type="Resource" path="res://abilities/data/reaper_scythe.tres" id="9"]
 [ext_resource type="Resource" path="res://abilities/data/soul_harvest.tres" id="10"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/cage_attack.gd" id="11"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/drift_attack.gd" id="12"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -52,6 +54,74 @@ speed = 12.0
 shape = 5
 homing = 2.0
 
+[sub_resource type="Resource" id="r101"]
+script = ExtResource("3")
+kind = 2
+duration = 4.0
+strength = 0.2
+
+[sub_resource type="Resource" id="r102"]
+script = ExtResource("4")
+max_distance = 7.6
+damage = 35.0
+windup = 0.5
+cooldown = 1.6
+weight = 1.0
+pose = &"slam"
+shockwave = true
+statuses = Array[ExtResource("3")]([SubResource("r101")])
+
+[sub_resource type="Resource" id="r103"]
+script = ExtResource("4")
+max_distance = 7.1
+damage = 22.400000000000002
+windup = 0.28
+cooldown = 1.3
+weight = 1.0
+pose = &"stab"
+followup = SubResource("r102")
+
+[sub_resource type="Resource" id="r104"]
+script = ExtResource("4")
+max_distance = 5.6
+damage = 22.400000000000002
+windup = 0.42
+cooldown = 1.3
+weight = 2.2
+pose = &"swing"
+followup = SubResource("r103")
+
+[sub_resource type="Resource" id="r105"]
+script = ExtResource("11")
+min_distance = 3.0
+max_distance = 30.0
+damage = 14.0
+windup = 0.7
+cooldown = 2.0
+recharge = 8.0
+weight = 1.2
+pose = &"cast"
+count = 10
+shape = 5
+size = 0.32
+speed = 14.0
+
+[sub_resource type="Resource" id="r106"]
+script = ExtResource("12")
+min_distance = 3.0
+max_distance = 30.0
+damage = 10.0
+windup = 0.7
+cooldown = 2.0
+recharge = 9.0
+weight = 1.2
+pose = &"cast"
+look = 8
+count = 3
+radius = 2.8
+speed = 5.5
+pull = 7.0
+
 [resource]
 script = ExtResource("1")
 id = &"reaper_1"
@@ -62,11 +132,11 @@ gait = 1
 color = Color(0.35, 0.75, 1, 1)
 height = 4.0
 radius = 0.85
-health = 1500.0
-speed = 5.6
+health = 5200.0
+speed = 6.3
 travel = 2
 flight_height = 0.6
-attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r3"), SubResource("r4")])
+attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r104"), SubResource("r105"), SubResource("r106")])
 blood_color = Color(0.35, 0.75, 1, 1)
 abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10")])
 blood = 120.0

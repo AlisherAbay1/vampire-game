@@ -24,6 +24,10 @@ static func ground(zone: Zone) -> MeshInstance3D:
 			lava.set_shader_parameter(&"style", CityKit.Ground.LAVA)
 			lava.set_shader_parameter(&"color", zone.color)
 			disk.material_override = lava
+		Zone.Look.BEER:
+			var beer := FxMaterials.two_color(SWAMP, BeerFx.AMBER, BeerFx.FOAM, 1.0)
+			beer.set_shader_parameter(&"radius", zone.radius)
+			disk.material_override = beer
 		Zone.Look.SWAMP:
 			var mud := FxMaterials.two_color(SWAMP, zone.color, zone.accent, 1.0)
 			mud.set_shader_parameter(&"radius", zone.radius)
@@ -98,6 +102,10 @@ static func particles(zone: Zone) -> Array[CPUParticles3D]:
 			var reek := _spread(zone, Puffs.smoke_mesh(2.2, accent, 0.3), radius * 2.5, 2.4)
 			reek.gravity = Vector3.UP * 0.4
 			result = [reek, _motes(zone, accent)]
+		Zone.Look.BEER:
+			var froth := _spread(zone, Puffs.smoke_mesh(0.7, BeerFx.FOAM, 0.8), radius * 5.0, 1.4)
+			froth.gravity = Vector3.UP * 0.3
+			result = [froth]
 		Zone.Look.BLIZZARD:
 			result = _snow(zone)
 		_:

@@ -46,6 +46,8 @@ static func body(projectile: Projectile) -> Node3D:
 			node = _imp(size, color, accent)
 		Projectile.Shape.SHURIKEN:
 			node = _shuriken(size, color, accent)
+		Projectile.Shape.KEG:
+			node = _tumbling(BeerFx.keg(), size * 2.4)
 		_:
 			node = _sphere(projectile)
 	return node
@@ -177,6 +179,16 @@ static func _spinning(mesh: Mesh, size: float, speed: Vector3) -> Node3D:
 	return holder
 
 
+## Готовая вещь, которая кувыркается в полёте.
+static func _tumbling(thing: Node3D, size: float) -> Node3D:
+	var holder := Node3D.new()
+	holder.add_child(thing)
+	thing.scale = Vector3.ONE * size
+	var tween := thing.create_tween().set_loops()
+	tween.tween_property(thing, "rotation", Vector3(7, 0, 2), 1.0).as_relative()
+	return holder
+
+
 static func _part(mesh: Mesh, material: Material, size := 1.0) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
@@ -198,7 +210,7 @@ static func ribbon_share(projectile: Projectile) -> float:
 			return 0.0
 		Projectile.Shape.BONE:
 			return 0.12
-		Projectile.Shape.ROCK, Projectile.Shape.BAT, Projectile.Shape.IMP:
+		Projectile.Shape.ROCK, Projectile.Shape.BAT, Projectile.Shape.IMP, Projectile.Shape.KEG:
 			return 0.0
 		Projectile.Shape.BLADE, Projectile.Shape.SKULL:
 			return 0.0
@@ -217,6 +229,8 @@ static func trail(projectile: Projectile) -> CPUParticles3D:
 	match projectile.shape:
 		Projectile.Shape.KERNEL, Projectile.Shape.BLADE, Projectile.Shape.BONE:
 			pass
+		Projectile.Shape.KEG:
+			trace = Puffs.trail(FxShapes.drop(BeerFx.AMBER), 14, 0.5, size * 0.5)
 		Projectile.Shape.PETAL:
 			trace = _litter(FxShapes.petal(color), size * 1.6)
 		Projectile.Shape.FEATHER:

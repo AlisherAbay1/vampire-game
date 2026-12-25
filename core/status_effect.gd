@@ -33,5 +33,10 @@ const TITLES := {
 @export var strength := 0.2
 
 
+## Держит ли на месте.
+func is_holding() -> bool:
+	return kind in [Kind.FREEZE, Kind.STUN]
+
+
 func is_damaging() -> bool:
 	return kind in [Kind.BURN, Kind.POISON, Kind.BLEED]

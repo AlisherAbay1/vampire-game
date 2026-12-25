@@ -291,6 +291,14 @@ static func aura(color: Color) -> ShaderMaterial:
 	return _auras[color]
 
 
+## Крупная вещь растворяется у самых глаз, чтобы не закрыть собой весь вид.
+static func clear_of_eyes(mat: StandardMaterial3D) -> StandardMaterial3D:
+	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+	mat.distance_fade_min_distance = 1.0
+	mat.distance_fade_max_distance = 3.5
+	return mat
+
+
 static func wet(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color

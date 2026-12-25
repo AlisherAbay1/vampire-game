@@ -18,6 +18,7 @@ enum Shape {
 	BONE,
 	IMP,
 	SHURIKEN,
+	KEG,
 }
 
 const HOMING_REACH := 30.0

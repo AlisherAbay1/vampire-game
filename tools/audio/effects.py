@@ -165,6 +165,23 @@ def corn(v):
     return reverb(mix(*pops), 0.7, 0.15)
 
 
+def splash(v):
+    """Плеск: глухой шлепок и россыпь пузырей."""
+    s = 0.7
+    wet = moving_band(noise(s, 410 + v), [2600, 900, 400], 0.8) * env(s, 0.004, 0.16)
+    rng = np.random.RandomState(420 + v)
+    drops = [(sine(sweep([f, f * 2.2], 0.07), 0.07) * env(0.07, 0.004, 0.02), rng.uniform(0.05, 0.5), 0.3) for f in rng.uniform(300, 900, 12)]
+    return reverb(mix((wet, 0, 1.4), *drops), 0.6, 0.15)
+
+
+def beer(v):
+    """Открытая бочка и глотки: шипение пены и пять больших глотков."""
+    s = 2.4
+    fizz = band(noise(s, 430 + v), 3500, 9000) * env(s, 0.05, 0.9) * 0.25
+    gulps = [(sine(sweep([170, 330, 120], 0.2), 0.2) * env(0.2, 0.02, 0.07) + band(noise(0.2, 440 + i), 200, 900) * env(0.2, 0.02, 0.04) * 0.6, 0.6 + 0.34 * i, 1.0) for i in range(5)]
+    return mix((fizz, 0, 1), (splash(v), 0.3, 0.4), *gulps)
+
+
 def lightning(v):
     s = 0.9
     rng = np.random.RandomState(270 + v)
@@ -258,7 +275,7 @@ EFFECTS = {
     "explosion": (explosion, 2, 0.9), "player_hurt": (player_hurt, 3, 0.75), "player_death": (player_death, 1, 0.9),
     "absorb": (absorb, 1, 0.75), "new_power": (new_power, 1, 0.55), "level_up": (level_up, 1, 0.45),
     "cast_magic": (cast_magic, 2, 0.5), "cast_blade": (cast_blade, 2, 0.55), "cast_body": (cast_body, 2, 0.6),
-    "fire": (fire, 2, 0.6), "ice": (ice, 2, 0.6), "corn": (corn, 2, 0.6), "lightning": (lightning, 2, 0.7), "earth": (earth, 2, 0.8),
+    "fire": (fire, 2, 0.6), "ice": (ice, 2, 0.6), "corn": (corn, 2, 0.6), "beer": (beer, 1, 0.8), "splash": (splash, 2, 0.55), "lightning": (lightning, 2, 0.7), "earth": (earth, 2, 0.8),
     "wind": (wind, 1, 0.6), "blood_magic": (blood_magic, 2, 0.6), "dash": (dash, 2, 0.55), "bat": (bat, 1, 0.6),
     "step": (step, 4, 0.3), "jump": (jump, 1, 0.35), "land": (land, 1, 0.55), "heartbeat": (heartbeat, 1, 0.7),
     "frenzy": (frenzy, 1, 0.8), "shot": (shot, 2, 0.4), "chain": (chain, 1, 0.55),

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/boss3.glb" id="2"]
@@ -12,6 +12,9 @@
 [ext_resource type="Resource" path="res://abilities/data/blood.tres" id="10"]
 [ext_resource type="Resource" path="res://abilities/data/bat_swarm.tres" id="11"]
 [ext_resource type="Script" path="res://abilities/ability_data.gd" id="12"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="13"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/sweep_attack.gd" id="14"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/drift_attack.gd" id="15"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -66,6 +69,73 @@ cooldown = 1.0
 pose = &"slam"
 landing_radius = 7.0
 
+[sub_resource type="Resource" id="r101"]
+script = ExtResource("13")
+kind = 2
+duration = 4.0
+strength = 0.2
+
+[sub_resource type="Resource" id="r102"]
+script = ExtResource("3")
+max_distance = 8.8
+damage = 45.0
+windup = 0.5
+cooldown = 1.6
+weight = 1.0
+pose = &"slam"
+shockwave = true
+statuses = Array[ExtResource("13")]([SubResource("r101")])
+
+[sub_resource type="Resource" id="r103"]
+script = ExtResource("3")
+max_distance = 8.3
+damage = 28.8
+windup = 0.28
+cooldown = 1.3
+weight = 1.0
+pose = &"claws"
+followup = SubResource("r102")
+
+[sub_resource type="Resource" id="r104"]
+script = ExtResource("3")
+max_distance = 6.8
+damage = 28.8
+windup = 0.42
+cooldown = 1.3
+weight = 2.2
+pose = &"claws"
+followup = SubResource("r103")
+
+[sub_resource type="Resource" id="r105"]
+script = ExtResource("14")
+min_distance = 1.0
+max_distance = 26.0
+damage = 13.0
+windup = 0.7
+cooldown = 2.0
+recharge = 10.0
+weight = 1.2
+pose = &"cast"
+rays = 4
+duration = 4.5
+width = 0.45
+
+[sub_resource type="Resource" id="r106"]
+script = ExtResource("15")
+min_distance = 3.0
+max_distance = 30.0
+damage = 12.0
+windup = 0.7
+cooldown = 2.0
+recharge = 9.0
+weight = 1.2
+pose = &"cast"
+count = 4
+look = 1
+radius = 2.8
+speed = 5.5
+pull = 9.0
+
 [resource]
 script = ExtResource("1")
 id = &"stage_3"
@@ -74,9 +144,9 @@ model = ExtResource("2")
 color = Color(1, 0.1, 0.22, 1)
 height = 6.8
 radius = 1.2
-health = 2400.0
-speed = 5.0
-attacks = Array[ExtResource("9")]([SubResource("r1"), SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r5")])
+health = 8400.0
+speed = 5.6
+attacks = Array[ExtResource("9")]([SubResource("r1"), SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r5"), SubResource("r104"), SubResource("r105"), SubResource("r106")])
 abilities = Array[ExtResource("12")]([ExtResource("10"), ExtResource("11")])
 unlock_kills = 0
 spawn_weight = 1.0

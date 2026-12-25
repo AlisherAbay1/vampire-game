@@ -2,6 +2,8 @@ class_name EnemyAttack
 extends Resource
 ## Базовая атака врага: когда годится и что делает после замаха.
 
+## Коронный приём объявляет себя на экране.
+@export var title := ""
 @export var min_distance := 0.0
 @export var max_distance := 2.0
 @export var damage := 8.0
@@ -15,10 +17,17 @@ extends Resource
 ## Имя приёма из actors/enemies/animation/moves.
 @export var pose: StringName = &"swing"
 @export var statuses: Array[StatusEffect] = []
+## Следующий удар серии: идёт сразу, если жертва не отошла.
+@export var followup: EnemyAttack
 
 
 func fits(distance: float) -> bool:
 	return distance >= min_distance and distance <= max_distance
+
+
+## Есть ли сейчас смысл в этой атаке.
+func is_wanted(_enemy: Enemy) -> bool:
+	return true
 
 
 ## Достаёт ли того, кто забрался на крышу.
@@ -55,5 +64,5 @@ func strike(_enemy: Enemy) -> void:
 
 
 func hit(enemy: Enemy, share := 1.0) -> Hit:
-	var amount := damage * share * enemy.allegiance.damage_scale()
+	var amount := damage * share * enemy.strength() * enemy.allegiance.damage_scale()
 	return Hit.new(amount, Vector3.ZERO, enemy.global_position).with_statuses(statuses)

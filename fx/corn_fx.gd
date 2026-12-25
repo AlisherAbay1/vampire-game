@@ -47,7 +47,7 @@ static func popcorn_mesh() -> ArrayMesh:
 		for i in 7:
 			var out := Vector3(cos(i * 2.4), sin(i * 1.7), sin(i * 2.4)) * 0.3
 			_ball(puff, out, Vector3.ONE * (0.55 + 0.1 * (i % 3)))
-		puff.set_material(FxMaterials.glow(POPPED, 0.6))
+		puff.set_material(FxMaterials.clear_of_eyes(FxMaterials.glow(POPPED, 0.6)))
 		_popped = puff.commit()
 	return _popped
 

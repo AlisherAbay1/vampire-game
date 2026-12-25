@@ -1,10 +1,10 @@
 class_name Zone
 extends Node3D
 ## Длительная область на земле: туман, воронка, храм клинков, тяжесть,
-## лава, смерч, вьюга, трясина, руки мертвецов, пламя или вихревой шар.
+## лава, смерч, вьюга, трясина, руки мертвецов, пламя, вихревой шар или разлитое пиво.
 ## Здесь срок и удары, внешность собирает ZoneLook.
 
-enum Look { MIST, VORTEX, BLADES, WEIGHT, LAVA, TORNADO, BLIZZARD, SWAMP, HANDS, FLAMES, GALE }
+enum Look {MIST, VORTEX, BLADES, WEIGHT, LAVA, TORNADO, BLIZZARD, SWAMP, HANDS, FLAMES, GALE, BEER}
 
 var radius := 5.0
 var duration := 4.0

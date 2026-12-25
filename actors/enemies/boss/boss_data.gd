@@ -4,3 +4,5 @@ extends Resource
 
 @export var id: StringName
 @export var stages: Array[EnemyData] = []
+## Коронный приём каждой стадии.
+@export var signatures: Array[EnemyAttack] = []

@@ -11,6 +11,8 @@ const MIRE_DEPTH := 0.4
 
 ## Множитель здоровья: растёт по ходу игры.
 var toughness := 1.0
+## Множитель урона, у боссов растёт от раза к разу.
+var might := 1.0
 ## На кого охотится. Выбирает Allegiance.
 var target: Actor
 var attack_cooldown := 0.0
@@ -112,6 +114,20 @@ func take_hit(hit: Hit) -> void:
 
 func is_vulnerable() -> bool:
 	return is_alive()
+
+
+## Сколько урона дойдёт до здоровья. Обычный враг принимает всё.
+func soften(amount: float) -> float:
+	return amount
+
+
+## Во сколько раз короче паузы между ударами.
+func tempo() -> float:
+	return 1.0
+
+
+func strength() -> float:
+	return might
 
 
 ## При такой доле здоровья враг слабеет.

@@ -9,13 +9,18 @@ const TICK := 0.5
 
 ## 1 значит полную длительность контроля, у боссов меньше.
 var control_scale := 1.0
+## Сколько секунд после оглушения и заморозки держится иммунитет к ним.
+var control_rest := 0.0
 
 ## Kind -> {time, power}
 var _active := {}
 var _tick_timer := TICK
+var _rest_left := 0.0
 
 
 func _physics_process(delta: float) -> void:
+	if not is_immobilized():
+		_rest_left -= delta
 	if _active.is_empty():
 		return
 	var expired := false
@@ -33,6 +38,10 @@ func _physics_process(delta: float) -> void:
 
 
 func apply(effect: StatusEffect, hit_damage: float) -> void:
+	if effect.is_holding():
+		if _rest_left > 0.0:
+			return
+		_rest_left = control_rest
 	var time := effect.duration
 	var power := effect.strength
 	if effect.is_damaging():
@@ -47,6 +56,11 @@ func apply(effect: StatusEffect, hit_damage: float) -> void:
 func clear() -> void:
 	_active.clear()
 	changed.emit()
+
+
+## Начинает передышку: какое-то время существо нельзя сковать.
+func rest() -> void:
+	_rest_left = control_rest
 
 
 func has(kind: StatusEffect.Kind) -> bool:

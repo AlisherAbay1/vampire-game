@@ -20,7 +20,7 @@ func take(hit: Hit) -> void:
 	_body.model.flinch(hit.push, hit.amount / maxf(_body.health.maximum, 1.0) * 6.0)
 	Fx.blood(_body.get_parent(), _place(hit), hit.push, data.blood_color, 0.6 + data.radius)
 	EventBus.enemy_hurt.emit(_body, hit)
-	_lose_health(hit.amount)
+	_lose_health(_body.soften(hit.amount))
 
 
 ## Место раны: на поверхности тела со стороны удара.
@@ -66,4 +66,4 @@ func _split() -> void:
 func _on_status_tick(damage: float, color: Color) -> void:
 	if _body.is_vulnerable() and not _body.can_be_absorbed():
 		Fx.burst(_body.get_parent(), _body.center(), color, _body.data.radius + 0.4)
-		_lose_health(damage)
+		_lose_health(_body.soften(damage))

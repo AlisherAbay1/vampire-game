@@ -3,7 +3,7 @@ extends Node3D
 ## Опасное место на земле: круг предупреждает, затем туда бьёт атака.
 
 ## Что вырывается из круга вместе с ударом.
-enum Look { BURST, LIGHTNING, SPIKES, CORN, POPCORN }
+enum Look { BURST, LIGHTNING, SPIKES, CORN, POPCORN, BEER }
 
 var radius := 2.0
 var delay := 0.8
@@ -76,3 +76,5 @@ func _erupt() -> void:
 			CornFx.stalks(get_parent(), global_position, radius)
 		Look.POPCORN:
 			CornFx.popcorn(get_parent(), global_position, radius)
+		Look.BEER:
+			BeerFx.splash(get_parent(), global_position + Vector3.UP * 0.5, radius)

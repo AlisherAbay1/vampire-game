@@ -80,6 +80,6 @@ func pick_attack(distance: float) -> EnemyAttack:
 func _can_use(attack: EnemyAttack, distance: float) -> bool:
 	if _body.allegiance.fights_monsters() and not attack.suits_thralls():
 		return false
-	if attack in _spent or not attack.fits(distance):
+	if attack in _spent or not attack.fits(distance) or not attack.is_wanted(_body):
 		return false
 	return not attack.needs_sight() or sees_target()

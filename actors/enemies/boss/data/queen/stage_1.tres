@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/queen1.glb" id="2"]
@@ -10,6 +10,9 @@
 [ext_resource type="Resource" path="res://abilities/data/life_sphere.tres" id="8"]
 [ext_resource type="Resource" path="res://abilities/data/ice_age.tres" id="9"]
 [ext_resource type="Script" path="res://abilities/ability_data.gd" id="10"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/cage_attack.gd" id="11"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/barrage_attack.gd" id="12"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/blink_attack.gd" id="13"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("4")
@@ -59,6 +62,58 @@ radius = 2.2
 delay = 0.9
 look = 0
 
+[sub_resource type="Resource" id="r101"]
+script = ExtResource("4")
+kind = 5
+duration = 2.5
+strength = 0.5
+
+[sub_resource type="Resource" id="r102"]
+script = ExtResource("11")
+min_distance = 3.0
+max_distance = 30.0
+damage = 13.0
+windup = 0.7
+cooldown = 2.0
+recharge = 7.0
+weight = 1.2
+pose = &"cast"
+statuses = Array[ExtResource("4")]([SubResource("r101")])
+count = 12
+shape = 11
+size = 0.3
+
+[sub_resource type="Resource" id="r103"]
+script = ExtResource("4")
+kind = 5
+duration = 2.5
+strength = 0.5
+
+[sub_resource type="Resource" id="r104"]
+script = ExtResource("12")
+min_distance = 3.0
+max_distance = 30.0
+damage = 20.0
+windup = 0.7
+cooldown = 2.0
+recharge = 6.0
+weight = 1.2
+pose = &"cast"
+statuses = Array[ExtResource("4")]([SubResource("r103")])
+count = 9
+look = 2
+
+[sub_resource type="Resource" id="r105"]
+script = ExtResource("13")
+min_distance = 1.0
+max_distance = 9.0
+windup = 0.35
+cooldown = 1.0
+recharge = 6.0
+weight = 1.4
+pose = &"spin"
+gap = 7.0
+
 [resource]
 script = ExtResource("1")
 id = &"stage_1"
@@ -67,9 +122,9 @@ model = ExtResource("2")
 color = Color(0.45, 0.85, 1, 1)
 height = 3.8
 radius = 0.8
-health = 1400.0
-speed = 4.2
-attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r4"), SubResource("r5")])
+health = 4900.0
+speed = 4.7
+attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r4"), SubResource("r5"), SubResource("r102"), SubResource("r104"), SubResource("r105")])
 abilities = Array[ExtResource("10")]([ExtResource("8"), ExtResource("9")])
 unlock_kills = 0
 spawn_weight = 1.0

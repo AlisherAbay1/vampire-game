@@ -1,12 +1,154 @@
-[gd_resource type="Resource" script_class="BossData" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="BossData" load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/boss/boss_data.gd" id="1"]
 [ext_resource type="Resource" path="res://actors/enemies/boss/data/pharaoh/stage_1.tres" id="2"]
 [ext_resource type="Resource" path="res://actors/enemies/boss/data/pharaoh/stage_2.tres" id="3"]
 [ext_resource type="Resource" path="res://actors/enemies/boss/data/pharaoh/stage_3.tres" id="4"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/chorus_attack.gd" id="7"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/drift_attack.gd" id="8"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/pool_attack.gd" id="9"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="10"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/cage_attack.gd" id="11"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/rift_attack.gd" id="12"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/sweep_attack.gd" id="13"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/area_attack.gd" id="14"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="15"]
+
+[sub_resource type="Resource" id="r101"]
+script = ExtResource("8")
+damage = 11.0
+count = 5
+spread_degrees = 300.0
+radius = 2.6
+pull = 6.0
+
+[sub_resource type="Resource" id="r102"]
+script = ExtResource("10")
+kind = 6
+duration = 1.5
+strength = 1.0
+
+[sub_resource type="Resource" id="r103"]
+script = ExtResource("9")
+damage = 7.0
+statuses = Array[ExtResource("10")]([SubResource("r102")])
+look = 7
+accent = Color(0.8, 0.6, 0.2, 1)
+count = 5
+scatter = 6.0
+radius = 3.2
+
+[sub_resource type="Resource" id="r104"]
+script = ExtResource("11")
+damage = 14.0
+count = 14
+shape = 2
+size = 0.3
+
+[sub_resource type="Resource" id="r105"]
+script = ExtResource("7")
+title = "Проклятие песков!"
+max_distance = 60.0
+windup = 1.3
+cooldown = 3.0
+pose = &"roar"
+parts = Array[ExtResource("6")]([SubResource("r101"), SubResource("r103"), SubResource("r104")])
+gap = 0.6
+
+[sub_resource type="Resource" id="r106"]
+script = ExtResource("10")
+kind = 2
+duration = 4.0
+strength = 0.2
+
+[sub_resource type="Resource" id="r107"]
+script = ExtResource("11")
+damage = 17.0
+statuses = Array[ExtResource("10")]([SubResource("r106")])
+count = 14
+rings = 3
+shape = 1
+size = 0.45
+
+[sub_resource type="Resource" id="r108"]
+script = ExtResource("12")
+damage = 32.0
+rays = 9
+spread_degrees = 320.0
+steps = 9
+
+[sub_resource type="Resource" id="r109"]
+script = ExtResource("7")
+title = "Суд мёртвых!"
+max_distance = 60.0
+windup = 1.3
+cooldown = 3.0
+pose = &"roar"
+parts = Array[ExtResource("6")]([SubResource("r107"), SubResource("r108")])
+gap = 0.6
+
+[sub_resource type="Resource" id="r110"]
+script = ExtResource("10")
+kind = 0
+duration = 3.0
+strength = 0.22
+
+[sub_resource type="Resource" id="r111"]
+script = ExtResource("13")
+damage = 15.0
+statuses = Array[ExtResource("10")]([SubResource("r110")])
+rays = 6
+duration = 5.5
+turns = 0.11
+reach = 26.0
+width = 0.5
+
+[sub_resource type="Resource" id="r112"]
+script = ExtResource("10")
+kind = 0
+duration = 3.0
+strength = 0.22
+
+[sub_resource type="Resource" id="r113"]
+script = ExtResource("14")
+damage = 36.0
+statuses = Array[ExtResource("10")]([SubResource("r112")])
+count = 18
+scatter = 13.0
+radius = 3.0
+look = 0
+warn_early = false
+
+[sub_resource type="Resource" id="r114"]
+script = ExtResource("10")
+kind = 0
+duration = 3.0
+strength = 0.22
+
+[sub_resource type="Resource" id="r115"]
+script = ExtResource("15")
+damage = 17.0
+statuses = Array[ExtResource("10")]([SubResource("r114")])
+count = 26
+ring = true
+speed = 12.0
+volleys = 3
+volley_gap = 0.6
+
+[sub_resource type="Resource" id="r116"]
+script = ExtResource("7")
+title = "Гнев солнца!"
+max_distance = 60.0
+windup = 1.3
+cooldown = 3.0
+pose = &"roar"
+parts = Array[ExtResource("6")]([SubResource("r111"), SubResource("r113"), SubResource("r115")])
+gap = 0.9
 
 [resource]
 script = ExtResource("1")
 id = &"pharaoh"
 stages = Array[ExtResource("5")]([ExtResource("2"), ExtResource("3"), ExtResource("4")])
+signatures = Array[ExtResource("6")]([SubResource("r105"), SubResource("r109"), SubResource("r116")])
