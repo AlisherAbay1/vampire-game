@@ -10,9 +10,7 @@ static var _stains: Array[BloodStain] = []
 
 static func spill(parent: Node3D, near: Vector3, color: Color, amount: float) -> void:
 	var stain := BloodStain.new()
-	var mesh := PlaneMesh.new()
-	mesh.size = Vector2.ONE * randf_range(0.7, 1.3) * (0.7 + amount)
-	stain.mesh = mesh
+	stain.mesh = FxMaterials.plane()
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://fx/shaders/blood_stain.gdshader")
 	mat.set_shader_parameter(&"tint", color)
@@ -23,6 +21,7 @@ static func spill(parent: Node3D, near: Vector3, color: Color, amount: float) ->
 	var floor_point := Surface.below(parent.get_world_3d(), near)
 	stain.global_position = floor_point + Vector3.UP * randf_range(0.02, 0.05)
 	stain.rotation.y = randf() * TAU
+	stain.scale = Vector3.ONE * randf_range(0.35, 0.65) * (0.7 + amount)
 	stain._spread(mat)
 	_stains.append(stain)
 	if _stains.size() > LIMIT:

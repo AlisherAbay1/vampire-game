@@ -24,6 +24,10 @@ enum Shape {
 const HOMING_REACH := 30.0
 
 const GROW_TIME := 0.22
+## Рой светит вместе: больше огней разом глаз не различит, а видеокарта считает каждый.
+const MAX_LIGHTS := 8
+
+static var _lights := 0
 
 var velocity := Vector3.ZERO
 var gravity := 0.0
@@ -70,12 +74,14 @@ func _ready() -> void:
 		add_child(trail)
 	_turn_forward()
 	# Мелочь летит десятками, свет у каждой вещи лишний.
-	if size < 0.2:
+	if size < 0.2 or _lights >= MAX_LIGHTS:
 		return
+	_lights += 1
 	var light := OmniLight3D.new()
 	light.light_color = color
 	light.light_energy = 2.0
 	light.omni_range = 6.0
+	light.tree_exited.connect(func() -> void: _lights -= 1)
 	add_child(light)
 
 

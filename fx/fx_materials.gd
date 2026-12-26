@@ -12,7 +12,7 @@ const FIREBALL := preload("res://fx/shaders/fireball.gdshader")
 const VOID := preload("res://fx/shaders/void_orb.gdshader")
 const SWIRL := preload("res://fx/shaders/swirl.gdshader")
 const ARC := preload("res://fx/shaders/arc.gdshader")
-const MAX_MESHES := 300
+const MAX_MESHES := 900
 ## Ближе этого к камере крупные предметы эффектов не ставятся.
 const VIEW_GAP := 1.5
 
@@ -276,7 +276,8 @@ static func sheet(color: Color, energy: float) -> StandardMaterial3D:
 
 static func _remember(key: Array, mesh: Mesh) -> Mesh:
 	if _meshes.size() >= MAX_MESHES:
-		_meshes.clear()
+		# Уходит самая старая: сброс всех разом заставил бы строить их заново посреди боя.
+		_meshes.erase(_meshes.keys()[0])
 	_meshes[key] = mesh
 	return mesh
 

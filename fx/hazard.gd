@@ -24,32 +24,25 @@ func place(parent: Node, at: Vector3) -> void:
 
 
 func _ready() -> void:
-	var ring := MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = radius * 0.93
-	torus.outer_radius = radius
-	ring.mesh = torus
-	ring.scale.y = 0.3
-	ring.material_override = FxMaterials.glow(color, 3.0)
-	add_child(ring)
-	_fill = MeshInstance3D.new()
-	var disk := CylinderMesh.new()
-	disk.top_radius = radius
-	disk.bottom_radius = radius
-	disk.height = 0.02
-	_fill.mesh = disk
-	_fill.material_override = FxMaterials.glow(Color(color, 0.3), 0.8)
-	_fill.scale = Vector3(0.05, 1, 0.05)
-	add_child(_fill)
+	var ring := Fx.prop(self, _ring_mesh(color), null, Vector3.ZERO)
+	ring.position = Vector3.ZERO
+	ring.scale = Vector3(radius, radius * 0.3, radius)
+	_fill = Fx.prop(self, _disk_mesh(color), null, Vector3.ZERO)
+	_fill.position = Vector3.ZERO
+	_fill_up(0.05)
 
 
 func _physics_process(delta: float) -> void:
 	_time += delta
 	var share := clampf(_time / delay, 0.05, 1.0)
-	_fill.scale = Vector3(share, 1, share)
+	_fill_up(share)
 	if _time >= delay:
 		_strike()
 		queue_free()
+
+
+func _fill_up(share: float) -> void:
+	_fill.scale = Vector3(share * radius, 1.0, share * radius)
 
 
 func _strike() -> void:
@@ -78,3 +71,30 @@ func _erupt() -> void:
 			CornFx.popcorn(get_parent(), global_position, radius)
 		Look.BEER:
 			BeerFx.splash(get_parent(), global_position + Vector3.UP * 0.5, radius)
+
+
+## Кругов бывает полсотни разом, поэтому сетка и краска у одноцветных общие.
+static func _ring_mesh(tint: Color) -> Mesh:
+	return FxMaterials.cached(
+		[&"hazard_ring", tint],
+		func() -> Mesh:
+			var torus := TorusMesh.new()
+			torus.inner_radius = 0.93
+			torus.outer_radius = 1.0
+			torus.ring_segments = 6
+			torus.material = FxMaterials.glow(tint, 3.0)
+			return torus
+	)
+
+
+static func _disk_mesh(tint: Color) -> Mesh:
+	return FxMaterials.cached(
+		[&"hazard_disk", tint],
+		func() -> Mesh:
+			var disk := CylinderMesh.new()
+			disk.top_radius = 1.0
+			disk.bottom_radius = 1.0
+			disk.height = 0.02
+			disk.material = FxMaterials.glow(Color(tint, 0.3), 0.8)
+			return disk
+	)

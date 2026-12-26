@@ -12,6 +12,7 @@ static var _cob: ArrayMesh
 static var _popped: ArrayMesh
 static var _stalk: ArrayMesh
 static var _seed: SphereMesh
+static var _fluff: SphereMesh
 
 
 ## Початок остриём вверх, единичной высоты: зёрна рядами и обёртка из листьев.
@@ -46,8 +47,11 @@ static func popcorn_mesh() -> ArrayMesh:
 		puff.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for i in 7:
 			var out := Vector3(cos(i * 2.4), sin(i * 1.7), sin(i * 2.4)) * 0.3
-			_ball(puff, out, Vector3.ONE * (0.55 + 0.1 * (i % 3)))
-		puff.set_material(FxMaterials.clear_of_eyes(FxMaterials.glow(POPPED, 0.6)))
+			_puff(puff, out, Vector3.ONE * (0.55 + 0.1 * (i % 3)))
+		var white := FxMaterials.clear_of_eyes(FxMaterials.glow(POPPED, 0.6))
+		# Хлопья непрозрачны: сотни прозрачных слоёв друг за другом видеокарта рисует долго.
+		white.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
+		puff.set_material(white)
 		_popped = puff.commit()
 	return _popped
 
@@ -92,6 +96,7 @@ static func popcorn(parent: Node, pos: Vector3, radius: float) -> void:
 	flakes.scale_amount_min = 0.2
 	flakes.scale_amount_max = 0.5
 	flakes.scale_amount_curve = FxMaterials.shrink()
+	flakes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(flakes)
 	flakes.global_position = pos + Vector3.UP * 0.4
 	flakes.emitting = true
@@ -166,3 +171,12 @@ static func _grain(surface: SurfaceTool, at: Vector3, extents: Vector3) -> void:
 		_seed.radial_segments = 6
 		_seed.rings = 3
 	surface.append_from(_seed, 0, Transform3D(Basis.from_scale(extents), at))
+
+
+## Хлопьев в залпе десятки, и каждое мельче ладони: граней хватает немногих.
+static func _puff(surface: SurfaceTool, at: Vector3, extents: Vector3) -> void:
+	if _fluff == null:
+		_fluff = SphereMesh.new()
+		_fluff.radial_segments = 9
+		_fluff.rings = 4
+	surface.append_from(_fluff, 0, Transform3D(Basis.from_scale(extents), at))

@@ -6,6 +6,19 @@ const RUN := "res://main.tscn"
 
 var location: LocationData = load("res://world/locations/city.tres")
 
+var _rehearsal: Rehearsal
+
+
+## Вход из меню: перед первым забегом в этом месте идёт репетиция эффектов.
+func enter(place: LocationData) -> void:
+	if is_instance_valid(_rehearsal):
+		return
+	if Rehearsal.is_needed(place):
+		_rehearsal = Rehearsal.create(place)
+		get_tree().root.add_child(_rehearsal)
+	else:
+		start_run(place)
+
 
 func start_run(place: LocationData) -> void:
 	location = place

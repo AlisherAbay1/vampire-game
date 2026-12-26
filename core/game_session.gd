@@ -48,6 +48,11 @@ func finish() -> void:
 	Profile.finish_run(Router.location.id, blood, kills)
 
 
+## Партия не считается: добыча и рекорд не сохранятся.
+func discard() -> void:
+	_finished = true
+
+
 func _on_enemy_defeated(enemy: Enemy, was_absorbed: bool) -> void:
 	kills += 1
 	blood += ceili(enemy.data.blood * (0.4 if was_absorbed else 0.2))

@@ -280,44 +280,60 @@ static func _litter(mesh: Mesh, size: float) -> CPUParticles3D:
 	return p
 
 
-static func _rock(size: float) -> SphereMesh:
-	var rock := SphereMesh.new()
-	rock.radius = size
-	rock.height = size * 1.7
-	rock.radial_segments = 7
-	rock.rings = 4
-	return rock
+static func _rock(size: float) -> Mesh:
+	return FxMaterials.cached(
+		[&"boulder", size],
+		func() -> Mesh:
+			var rock := SphereMesh.new()
+			rock.radius = size
+			rock.height = size * 1.7
+			rock.radial_segments = 7
+			rock.rings = 4
+			return rock
+	)
 
 
 ## Глиняная птица: тело и расправленные крылья.
-static func _bird(size: float) -> ArrayMesh:
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_append_ball(surface, size, Vector3.ZERO, Vector3(0.7, 0.6, 1.5))
-	_append_ball(surface, size, Vector3(0, 0.25, -0.75), Vector3(0.45, 0.45, 0.55))
-	for side: float in [-1.0, 1.0]:
-		_append_ball(surface, size, Vector3(0.85 * side, 0.25, 0.1), Vector3(1.5, 0.12, 0.7))
-	return surface.commit()
+static func _bird(size: float) -> Mesh:
+	return FxMaterials.cached(
+		[&"bird", size],
+		func() -> Mesh:
+			var surface := SurfaceTool.new()
+			surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+			_append_ball(surface, size, Vector3.ZERO, Vector3(0.7, 0.6, 1.5))
+			_append_ball(surface, size, Vector3(0, 0.25, -0.75), Vector3(0.45, 0.45, 0.55))
+			for side: float in [-1.0, 1.0]:
+				_append_ball(
+					surface, size, Vector3(0.85 * side, 0.25, 0.1), Vector3(1.5, 0.12, 0.7)
+				)
+			return surface.commit()
+	)
 
 
 ## Череп с глазницами и челюстью.
-static func skull(size: float, color: Color) -> ArrayMesh:
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_append_ball(surface, size, Vector3(0, 0.2, 0.1), Vector3(1.6, 1.6, 1.8))
-	_append_ball(surface, size, Vector3(0, -0.45, -0.35), Vector3(1.0, 0.7, 1.0))
-	surface.set_material(FxMaterials.bone(color))
-	var mesh := surface.commit()
-	var holes := SurfaceTool.new()
-	holes.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for side: float in [-1.0, 1.0]:
-		_append_ball(holes, size, Vector3(0.36 * side, 0.16, -0.62), Vector3(0.5, 0.46, 0.36))
-	_append_ball(holes, size, Vector3(0, -0.16, -0.72), Vector3(0.18, 0.26, 0.2))
-	for tooth in 4:
-		var at := Vector3((tooth - 1.5) * 0.2, -0.5, -0.83)
-		_append_ball(holes, size, at, Vector3(0.05, 0.3, 0.1))
-	holes.set_material(FxMaterials.dark())
-	return holes.commit(mesh)
+static func skull(size: float, color: Color) -> Mesh:
+	return FxMaterials.cached(
+		[&"skull", size, color],
+		func() -> Mesh:
+			var surface := SurfaceTool.new()
+			surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+			_append_ball(surface, size, Vector3(0, 0.2, 0.1), Vector3(1.6, 1.6, 1.8))
+			_append_ball(surface, size, Vector3(0, -0.45, -0.35), Vector3(1.0, 0.7, 1.0))
+			surface.set_material(FxMaterials.bone(color))
+			var mesh := surface.commit()
+			var holes := SurfaceTool.new()
+			holes.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for side: float in [-1.0, 1.0]:
+				_append_ball(
+					holes, size, Vector3(0.36 * side, 0.16, -0.62), Vector3(0.5, 0.46, 0.36)
+				)
+			_append_ball(holes, size, Vector3(0, -0.16, -0.72), Vector3(0.18, 0.26, 0.2))
+			for tooth in 4:
+				var at := Vector3((tooth - 1.5) * 0.2, -0.5, -0.83)
+				_append_ball(holes, size, at, Vector3(0.05, 0.3, 0.1))
+			holes.set_material(FxMaterials.dark())
+			return holes.commit(mesh)
+	)
 
 
 static func _append_ball(surface: SurfaceTool, size: float, at: Vector3, extents: Vector3) -> void:

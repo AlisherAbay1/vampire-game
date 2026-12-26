@@ -13,6 +13,9 @@ const CROSSFADE := 1.6
 const SILENCE := -60.0
 const NOWHERE := Vector3.INF
 
+## Пока идёт репетиция эффектов, играет только музыка.
+var hushed := false
+
 var _effects: Dictionary[StringName, Array] = {}
 var _voices: Array[AudioStreamPlayer3D] = []
 var _flat_voices: Array[AudioStreamPlayer] = []
@@ -35,6 +38,8 @@ func _ready() -> void:
 
 ## Без места звук слышен одинаково отовсюду: свои удары, меню, сердце.
 func play(effect: StringName, at := NOWHERE, pitch := 1.0, volume_db := 0.0) -> void:
+	if hushed:
+		return
 	var variants: Array = _effects.get(effect, [])
 	var now := Time.get_ticks_msec()
 	if variants.is_empty() or now - _last_played.get(effect, -REPEAT_MS) < REPEAT_MS:

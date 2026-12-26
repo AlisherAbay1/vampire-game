@@ -15,19 +15,13 @@ static func mug() -> Node3D:
 	_part(holder, _barrel(0.34, 0.34, 0.8), beer, Vector3.UP * 0.45)
 	var iron := _metal(IRON.lightened(0.25))
 	for height: float in [0.06, 0.74]:
-		var band := TorusMesh.new()
-		band.inner_radius = 0.31
-		band.outer_radius = 0.39
-		_part(holder, band, iron, Vector3.UP * height)
+		_part(holder, _hoop(0.31, 0.39), iron, Vector3.UP * height)
 	for i in 8:
 		var out := Vector3(cos(TAU * i / 8), 0, sin(TAU * i / 8)) * 0.345
 		var rib := _part(holder, FxMaterials.box(), iron, out + Vector3.UP * 0.4)
 		rib.scale = Vector3(0.05, 0.68, 0.05)
 		rib.rotation.y = -TAU * i / 8
-	var ring := TorusMesh.new()
-	ring.inner_radius = 0.17
-	ring.outer_radius = 0.26
-	var handle := _part(holder, ring, iron, Vector3(0.5, 0.42, 0))
+	var handle := _part(holder, _hoop(0.17, 0.26), iron, Vector3(0.5, 0.42, 0))
 	handle.rotation.x = PI * 0.5
 	handle.scale = Vector3(1.0, 1.0, 1.25)
 	var froth := _solid(FOAM, 0.9, 0.3)
@@ -85,14 +79,31 @@ static func _metal(color: Color) -> StandardMaterial3D:
 	return iron
 
 
-static func _barrel(top: float, bottom: float, height: float) -> CylinderMesh:
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = top
-	mesh.bottom_radius = bottom
-	mesh.height = height
-	mesh.radial_segments = 16
-	mesh.rings = 1
-	return mesh
+static func _barrel(top: float, bottom: float, height: float) -> Mesh:
+	return FxMaterials.cached(
+		[&"barrel", top, bottom, height],
+		func() -> Mesh:
+			var mesh := CylinderMesh.new()
+			mesh.top_radius = top
+			mesh.bottom_radius = bottom
+			mesh.height = height
+			mesh.radial_segments = 16
+			mesh.rings = 1
+			return mesh
+	)
+
+
+static func _hoop(inner: float, outer: float) -> Mesh:
+	return FxMaterials.cached(
+		[&"hoop", inner, outer],
+		func() -> Mesh:
+			var hoop := TorusMesh.new()
+			hoop.inner_radius = inner
+			hoop.outer_radius = outer
+			hoop.rings = 32
+			hoop.ring_segments = 10
+			return hoop
+	)
 
 
 static func _part(parent: Node3D, mesh: Mesh, material: Material, at: Vector3) -> MeshInstance3D:
