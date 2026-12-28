@@ -91,20 +91,10 @@ func _every_manner_hurts() -> void:
 		_sweep()
 
 
-## Большинство творений работает само. Лезвия и лучи ведут взглядом, а тропу прокладывают
-## ногами, поэтому после первых секунд вампир смотрит по сторонам и ходит сквозь врагов.
+## Вампир стоит и смотрит в одну точку. Сила, которая ждёт от него бега или взмахов взглядом,
+## в игре выглядела бы пустышкой.
 func _reaches(crowd: Array[Enemy]) -> bool:
-	var home := player.global_position
-	for i in 80:
-		if crowd.any(_is_hurt):
-			return true
-		if i > 25:
-			player.rotation.y = sin(i * 0.3) * 0.3
-			player.global_position = (
-				home + Vector3(cos(i * 0.2) * 2.0, 0, -6.0 + sin(i * 0.2) * 3.0)
-			)
-		await wait(0.1)
-	return false
+	return await wait_until(func() -> bool: return crowd.any(_is_hurt), 4.0)
 
 
 ## Прицел чуть выше врага не уносит творение в конец улицы.

@@ -10,16 +10,16 @@ work = ExtResource("3")
 kin = 0
 size = 3.0
 reach = 16.0
-amount = 5
+amount = 7
 duration = 9.0
-blows = 9.6
+blows = 11.9
 leaps = false
 
 [resource]
 script = ExtResource("1")
 id = &"orbit"
 noun = "Спутники"
-description = "Сгустки обеих сил кружат вокруг тебя, сами срываются на врагов и вырастают снова."
+description = "Сгустки обеих сил дают залп, а потом кружат вокруг тебя, сами срываются на врагов и вырастают снова."
 pairs = Array[String](["SHOT SHOT"])
 gesture = 1
 delivery = SubResource("r1")

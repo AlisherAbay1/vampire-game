@@ -1,12 +1,18 @@
 class_name ScorchWork
 extends Working
 ## Роспись: взгляд вампира чертит по земле раскалённую черту, и она взрывается
-## вся, от первой точки до последней.
+## вся, от первой точки до последней. Перо само выписывает петли вокруг взгляда,
+## поэтому узор ложится, даже если вампир смотрит в одну точку.
 
 const DRAW_TIME := 1.7
 const STEP := 0.9
 const ERUPT_GAP := 0.05
+const ERUPT_REST := 0.25
 const MOST := 60
+## Размах петель и сколько их в секунду. Вглубь перо ходит чаще, чем вбок: выходит узел.
+const SWAY := 2.8
+const LOOPS := 0.9
+const DEPTH := 1.5
 
 var _points: PackedVector3Array = []
 var _lines: Array[MeshInstance3D] = []
@@ -15,7 +21,7 @@ var _pen: MeshInstance3D
 
 
 func _begin() -> void:
-	_pen = rod(1)
+	_pen = rod(1, 2.0)
 
 
 func _work(_delta: float) -> void:
@@ -32,8 +38,12 @@ func _work(_delta: float) -> void:
 
 
 func _draw() -> void:
-	var at := ground(context.aim_point(spec.reach)) + Vector3.UP * 0.08
-	span(_pen, context.hand(), at, 0.07)
+	var turn := age * LOOPS * TAU
+	var loop := (
+		context.forward().cross(Vector3.UP) * sin(turn) + context.forward() * sin(turn * DEPTH)
+	)
+	var at := ground(context.landing_point(spec.reach) + loop * SWAY) + Vector3.UP * 0.08
+	span(_pen, context.hand(), at, 0.1)
 	if _points.is_empty():
 		_points.append(at)
 		return
@@ -45,7 +55,7 @@ func _draw() -> void:
 			return
 		var next := ground(last.move_toward(at, STEP * (i + 1))) + Vector3.UP * 0.08
 		var line := rod(_points.size(), 2.0)
-		span(line, _points[-1], next, 0.28)
+		span(line, _points[-1], next, 0.36)
 		if _points.size() % 3 == 0:
 			NovaFx.ground_mark(world(), next, color(), 1.2, DRAW_TIME + 1.0, 0.0)
 		_lines.append(line)
@@ -62,6 +72,6 @@ func _erupt(index: int) -> void:
 	if index % 2 == 0:
 		spark(at + Vector3.UP * 0.8, spec.size * 0.7, index / 2)
 	for enemy in foes(at, spec.size):
-		graze(enemy, 1.0, Vector3.UP * 5.0, 0.12)
+		graze(enemy, 1.0, Vector3.UP * 5.0, ERUPT_REST)
 	if index % 6 == 0:
 		EventBus.impact.emit(at, 0.35)

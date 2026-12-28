@@ -12,14 +12,14 @@ size = 2.4
 reach = 24.0
 amount = 1
 duration = 6.0
-blows = 1.7
+blows = 4.3
 leaps = false
 
 [resource]
 script = ExtResource("1")
 id = &"scorch"
 noun = "Роспись"
-description = "Взгляд чертит по земле черту, и она взрывается от первой точки до последней."
+description = "Взгляд чертит по земле раскалённый узор, и он взрывается от первой точки до последней."
 pairs = Array[String](["RAY FIELD", "RAY BLADE"])
 gesture = 0
 delivery = SubResource("r1")

@@ -1,7 +1,7 @@
 class_name TrailWork
 extends Working
-## Тропа: вампир ускоряется, а земля под его ногами остаётся гореть.
-## Замкнёшь круг, и всё внутри него взорвётся.
+## Тропа: по взгляду убегает горящая дорожка, вампир ускоряется, и земля под его ногами
+## тоже остаётся гореть. Замкнёшь круг, и всё внутри него взорвётся.
 
 const STEP := 1.3
 const LIFE := 4.0
@@ -9,6 +9,9 @@ const SPEED_UP := 1.45
 const TICK := 0.35
 ## Сколько шагов должно пройти, прежде чем тропа может замкнуться.
 const LOOP := 7
+## Дорожка вперёд: сколько следов и как быстро бежит.
+const THROWN := 9
+const THROW_GAP := 0.05
 
 
 class Print:
@@ -17,22 +20,29 @@ class Print:
 	var mark: Node3D
 
 
+## Следы самого вампира. Из них складывается круг.
 var _prints: Array[Print] = []
+## Следы дорожки, брошенной вперёд. Пройти вдоль неё не значит замкнуть круг.
+var _thrown: Array[Print] = []
+var _next_thrown := 1
+var _from := Vector3.ZERO
+var _way := Vector3.FORWARD
 var _tick := 0.0
 var _count := 0
 
 
 func _begin() -> void:
+	_from = context.position()
+	_way = context.forward()
 	if not context.is_remote():
 		context.caster.buffs.apply(context.ability.id, spec.duration, SPEED_UP, 1.0)
 
 
 func _work(delta: float) -> void:
-	for step in _prints:
-		step.left -= delta
-		step.mark.scale = Vector3.ONE * clampf(step.left * 2.0, 0.01, 1.0)
-	while not _prints.is_empty() and _prints[0].left <= 0.0:
-		_prints.pop_front().mark.queue_free()
+	_fade(_prints, delta)
+	_fade(_thrown, delta)
+	while _next_thrown <= THROWN and age >= _next_thrown * THROW_GAP:
+		_throw()
 	var here := ground(context.position())
 	if _prints.is_empty() or _prints[-1].at.distance_to(here) > STEP:
 		_leave(here)
@@ -42,7 +52,35 @@ func _work(delta: float) -> void:
 		_burn()
 
 
+func _fade(steps: Array[Print], delta: float) -> void:
+	for step in steps:
+		step.left -= delta
+		step.mark.scale = Vector3.ONE * clampf(step.left * 2.0, 0.01, 1.0)
+	while not steps.is_empty() and steps[0].left <= 0.0:
+		steps.pop_front().mark.queue_free()
+
+
+## Ещё один след дорожки. Стена её обрывает.
+func _throw() -> void:
+	var at := _from + _way * STEP * _next_thrown
+	_next_thrown += 1
+	if is_walled(_from + Vector3.UP, at + Vector3.UP):
+		_next_thrown = THROWN + 1
+		return
+	var step := _print(ground(at))
+	_thrown.append(step)
+	spark(step.at + Vector3.UP * 0.6, 1.3, _count)
+
+
 func _leave(at: Vector3) -> void:
+	_prints.append(_print(at))
+	for i in _prints.size() - LOOP:
+		if _prints[i].at.distance_to(at) < STEP * 1.1:
+			_close(i)
+			return
+
+
+func _print(at: Vector3) -> Print:
 	var step := Print.new()
 	step.at = at
 	step.mark = Node3D.new()
@@ -55,16 +93,12 @@ func _leave(at: Vector3) -> void:
 	var tongue := token(0.22, _count)
 	tongue.position.y = 0.35
 	step.mark.add_child(tongue)
-	_prints.append(step)
-	for i in _prints.size() - LOOP:
-		if _prints[i].at.distance_to(at) < STEP * 1.1:
-			_close(i)
-			return
+	return step
 
 
 func _burn() -> void:
 	for enemy in Targeting.all(get_tree()):
-		for step in _prints:
+		for step: Print in _prints + _thrown:
 			if enemy.gap_to(step.at) < spec.size and graze(enemy, 0.8, Vector3.ZERO, TICK):
 				spark(step.at + Vector3.UP * 0.6, 1.0, _count)
 				break
@@ -92,5 +126,5 @@ func _close(first: int) -> void:
 
 
 func _finish() -> void:
-	for step in _prints:
+	for step: Print in _prints + _thrown:
 		spark(step.at + Vector3.UP * 0.4, 0.8, _count)
