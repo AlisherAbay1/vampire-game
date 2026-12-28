@@ -14,9 +14,11 @@ var ability: AbilityInstance
 func display(new_ability: AbilityInstance, chosen: bool, legendary: bool) -> void:
 	ability = new_ability
 	var data := ability.data
-	var kind: String = (
-		"слияние %d ранга" % maxi(data.rank, 1) if data.is_fusion else SCHOOLS[data.school]
-	)
+	var kind: String = SCHOOLS[data.school]
+	if data.is_fusion:
+		kind = "слияние %d ранга" % maxi(data.rank, 1)
+	elif data.is_trophy:
+		kind = "сила босса"
 	var growth := "готова к слиянию" if ability.is_mature() else _level_text()
 	text = "%s%s\n%s, %s" % ["★ " if legendary else "", data.title, kind, growth]
 	_add_growth_bar()

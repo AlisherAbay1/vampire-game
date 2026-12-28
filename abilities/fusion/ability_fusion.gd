@@ -58,8 +58,9 @@ static func _tuned(legend: AbilityData, path: FusionPath) -> AbilityData:
 
 
 ## Существо, оружие и превращение всегда главнее заклинания: «Жаба вечного льда».
+## А среди заклинаний главнее то, что отнято у босса: «Гнездо вечного льда».
 static func _blend(one: AbilityData, other: AbilityData, path: FusionPath) -> AbilityData:
-	var swapped := FusionBond.has_vessel(other) and not FusionBond.has_vessel(one)
+	var swapped := _seniority(other) > _seniority(one)
 	var first := other if swapped else one
 	var second := one if swapped else other
 	var result := _outline(first, second, path)
@@ -71,6 +72,10 @@ static func _blend(one: AbilityData, other: AbilityData, path: FusionPath) -> Ab
 	if path != FusionPath.default():
 		result.title += ": %s" % path.title.to_lower()
 	return result
+
+
+static func _seniority(ability: AbilityData) -> int:
+	return 2 if FusionBond.has_vessel(ability) else int(ability.is_trophy)
 
 
 ## Имя, цвета, числа и эффекты, пока без стратегий.

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=28 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/hydra_2.glb" id="2"]
@@ -8,9 +8,6 @@
 [ext_resource type="Script" path="res://actors/enemies/attacks/charge_attack.gd" id="6"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/pool_attack.gd" id="7"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="8"]
-[ext_resource type="Script" path="res://abilities/ability_data.gd" id="9"]
-[ext_resource type="Resource" path="res://abilities/data/swamp.tres" id="10"]
-[ext_resource type="Resource" path="res://abilities/data/water_dragon.tres" id="11"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/sweep_attack.gd" id="12"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/drift_attack.gd" id="13"]
 
@@ -178,6 +175,5 @@ speed = 6.0
 travel = 1
 attacks = Array[ExtResource("8")]([SubResource("r2"), SubResource("r3"), SubResource("r5"), SubResource("r6"), SubResource("r104"), SubResource("r106"), SubResource("r108")])
 blood_color = Color(0.4, 0.8, 0.1, 1)
-abilities = Array[ExtResource("9")]([ExtResource("10"), ExtResource("11")])
-blood = 120.0
+blood = 300.0
 spawn_weight = 1.0

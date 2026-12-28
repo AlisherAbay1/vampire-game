@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BossData" load_steps=39 format=3]
+[gd_resource type="Resource" script_class="BossData" load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/boss/boss_data.gd" id="1"]
 [ext_resource type="Resource" path="res://actors/enemies/boss/data/corn/stage_1.tres" id="2"]
@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://actors/enemies/attacks/wall_attack.gd" id="18"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/spiral_attack.gd" id="19"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/rings_attack.gd" id="20"]
+[ext_resource type="Resource" path="res://abilities/data/harvest.tres" id="trophy"]
 
 [sub_resource type="Resource" id="r101"]
 script = ExtResource("8")
@@ -184,7 +185,7 @@ title = "Попкорновый вихрь!"
 script = ExtResource("12")
 kind = 0
 duration = 2.0
-strength = 5.0
+strength = 0.12
 
 [sub_resource type="Resource" id="m4"]
 script = ExtResource("20")
@@ -210,3 +211,4 @@ id = &"corn"
 stages = Array[ExtResource("5")]([ExtResource("2"), ExtResource("3"), ExtResource("4")])
 signatures = Array[ExtResource("6")]([SubResource("r104"), SubResource("r109"), SubResource("r114")])
 masteries = Array[ExtResource("6")]([SubResource("m1"), SubResource("m2"), SubResource("m4")])
+trophy = ExtResource("trophy")

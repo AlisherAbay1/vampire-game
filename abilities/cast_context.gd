@@ -159,7 +159,7 @@ func strike(enemy: Enemy, share := 1.0, push := Vector3.ZERO) -> void:
 	var before := enemy.health.current
 	var was_weak := enemy.can_be_absorbed()
 	var statuses := _touch.temper(enemy, ability.statuses) if _touch else ability.statuses
-	enemy.take_hit(Hit.new(amount, push, position()).with_statuses(statuses))
+	enemy.take_hit(caster.stats.blow(enemy, amount, push, position()).with_statuses(statuses))
 	source.train(maxf(before - enemy.health.current, 0.0) / enemy.health.maximum)
 	if _touch:
 		_touch.land(enemy, amount, enemy.is_dead() or enemy.can_be_absorbed() != was_weak)

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=31 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/corn_1.glb" id="2"]
@@ -8,9 +8,6 @@
 [ext_resource type="Script" path="res://actors/enemies/attacks/boulder_attack.gd" id="6"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/rift_attack.gd" id="7"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="8"]
-[ext_resource type="Script" path="res://abilities/ability_data.gd" id="9"]
-[ext_resource type="Resource" path="res://abilities/data/corn_volley.tres" id="10"]
-[ext_resource type="Resource" path="res://abilities/data/corn_bomb.tres" id="11"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/drink_attack.gd" id="12"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/barrage_attack.gd" id="13"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/cage_attack.gd" id="14"]
@@ -204,6 +201,5 @@ radius = 0.9
 health = 7500.0
 speed = 6.0
 attacks = Array[ExtResource("8")]([SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r6"), SubResource("r104"), SubResource("r106"), SubResource("r108"), SubResource("r109"), SubResource("r110")])
-abilities = Array[ExtResource("9")]([ExtResource("10"), ExtResource("11")])
-blood = 120.0
+blood = 300.0
 spawn_weight = 1.0

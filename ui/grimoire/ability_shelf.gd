@@ -5,13 +5,14 @@ extends VBoxContainer
 signal picked(id: StringName)
 
 ## Какие карточки показаны.
-enum Filter { ALL, PLAIN, FUSED, READY }
+enum Filter { ALL, PLAIN, FUSED, READY, TROPHY }
 
 const TITLES: Dictionary[Filter, String] = {
 	Filter.ALL: "Все",
 	Filter.PLAIN: "Обычные",
 	Filter.FUSED: "Слитые",
 	Filter.READY: "Готовы к слиянию",
+	Filter.TROPHY: "От боссов",
 }
 const CARD_SIZE := Vector2(196, 70)
 const COLUMNS := 3
@@ -53,6 +54,7 @@ func _rebuild() -> void:
 	_empty.visible = _inventory.owned.is_empty()
 	match _filter:
 		Filter.ALL:
+			_add_section("Силы боссов", _abilities_in(Filter.TROPHY))
 			_add_section("Слитые способности", _abilities_in(Filter.FUSED))
 			_add_section("Обычные способности", _abilities_in(Filter.PLAIN))
 		_:
@@ -71,11 +73,13 @@ func _abilities_in(filter: Filter) -> Array[AbilityInstance]:
 func _fits(ability: AbilityInstance, filter: Filter) -> bool:
 	match filter:
 		Filter.PLAIN:
-			return not ability.data.is_fusion
+			return not ability.data.is_fusion and not ability.data.is_trophy
 		Filter.FUSED:
 			return ability.data.is_fusion
 		Filter.READY:
 			return ability.is_mature()
+		Filter.TROPHY:
+			return ability.data.is_trophy and not ability.data.is_fusion
 	return true
 
 

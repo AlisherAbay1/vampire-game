@@ -8,3 +8,5 @@ extends Resource
 @export var signatures: Array[EnemyAttack] = []
 ## Приёмы мастерства. Первый босс забега их не знает, каждый следующий приходит ещё с одним.
 @export var masteries: Array[EnemyAttack] = []
+## Сила, которую отдаёт только этот босс.
+@export var trophy: AbilityData

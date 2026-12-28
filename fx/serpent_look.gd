@@ -2,12 +2,10 @@ class_name SerpentLook
 ## Из чего сделан дракон: шкура, морда и то, что с него сыплется.
 
 
-static func skin(serpent: Serpent) -> ShaderMaterial:
-	var color := serpent.color
-	var accent := serpent.accent
-	match serpent.matter:
-		Matter.Kind.WATER, Matter.Kind.BLOOD:
-			var clear := 1.0 if serpent.matter == Matter.Kind.WATER else 0.0
+static func skin(matter: Matter.Kind, color: Color, accent: Color) -> ShaderMaterial:
+	match matter:
+		Matter.Kind.WATER, Matter.Kind.BLOOD, Matter.Kind.POISON:
+			var clear := 1.0 if matter == Matter.Kind.WATER else 0.0
 			var water := FxMaterials.water(color, accent, clear, 0.0)
 			water.set_shader_parameter(&"grain", Vector2(26.0, 4.0))
 			return water

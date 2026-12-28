@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/upgrade_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"feast"
+title = "Пир палача"
+description = "Враги слабеют раньше: на 5% здоровья за уровень."
+effect = 12
+tier = 1
+amount = 0.05
+max_level = 4
+base_cost = 400
+cost_growth = 1.8

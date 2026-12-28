@@ -18,11 +18,13 @@ extends CanvasLayer
 @onready var _lives: Label = $Lives
 @onready var _bat: Label = $Bat
 @onready var _rite: Label = $Rite
+@onready var _trophy: TrophyBanner = $Trophy
 
 
 func _ready() -> void:
 	_health.bind(player.health)
 	player.absorber.fed.connect(_health.show_gain)
+	player.fortitude.shield_changed.connect(_health.show_shield)
 	_blood.bind(player)
 	_abilities.bind(player.abilities)
 	player.abilities.gained.connect(_on_ability_gained)
@@ -47,7 +49,7 @@ func _process(_delta: float) -> void:
 	_hint.visible = target != null
 	if target:
 		_hint.text = "E: поглотить босса" if target is Boss else "E: поглотить"
-	_bat.text = "%s     %s" % [_evasion_state(), _bat_state()]
+	_bat.text = "     ".join([_evasion_state(), _bat_state()] + player.last_drop.state())
 	_show_rite()
 
 
@@ -59,7 +61,7 @@ func _show_lives(left: int) -> void:
 func _refresh_score() -> void:
 	var countdown := "До босса: %d" % session.kills_to_boss()
 	if session.is_boss_fight():
-		countdown = "Босс вышел на охоту"
+		countdown = "Босс рядом"
 	_score.text = (
 		"Кровь: %s    Побеждено: %s    Поглощено: %s    %s"
 		% [
@@ -72,6 +74,9 @@ func _refresh_score() -> void:
 
 
 func _on_ability_gained(ability: AbilityInstance) -> void:
+	if ability.data.is_trophy and not ability.data.is_fusion:
+		_trophy.display(ability)
+		return
 	var message := "Новая сила: %s" % ability.data.title
 	if ability.level > 1:
 		message = "%s: уровень %d" % [ability.data.title, ability.level]
@@ -115,8 +120,10 @@ func _on_mood_changed(mood: BloodThirst.Mood) -> void:
 
 
 func _evasion_state() -> String:
-	var rest := player.evasion.rest_left
-	return "Ctrl: уклонение" if rest <= 0.0 else "Уклонение через %.1f с" % rest
+	var charges := player.evasion.charges()
+	if charges == 0:
+		return "Уклонение через %.1f с" % player.evasion.rest_left
+	return "Ctrl: уклонение" if charges == 1 else "Ctrl: уклонение, запас %d" % charges
 
 
 func _bat_state() -> String:

@@ -10,13 +10,12 @@ const FUNNEL := 2.6
 
 ## Лава и трясина меняют землю, остальные области только подсвечивают её.
 static func ground(zone: Zone) -> MeshInstance3D:
-	var disk := MeshInstance3D.new()
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = zone.radius
-	mesh.bottom_radius = zone.radius
-	mesh.height = 0.03
-	disk.mesh = mesh
-	disk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	match zone.look:
+		Zone.Look.BEER:
+			return puddle(zone.radius, BeerFx.AMBER, BeerFx.FOAM)
+		Zone.Look.SWAMP:
+			return puddle(zone.radius, zone.color, zone.accent)
+	var disk := _disk(zone.radius)
 	match zone.look:
 		Zone.Look.LAVA:
 			var lava := ShaderMaterial.new()
@@ -24,16 +23,28 @@ static func ground(zone: Zone) -> MeshInstance3D:
 			lava.set_shader_parameter(&"style", CityKit.Ground.LAVA)
 			lava.set_shader_parameter(&"color", zone.color)
 			disk.material_override = lava
-		Zone.Look.BEER:
-			var beer := FxMaterials.two_color(SWAMP, BeerFx.AMBER, BeerFx.FOAM, 1.0)
-			beer.set_shader_parameter(&"radius", zone.radius)
-			disk.material_override = beer
-		Zone.Look.SWAMP:
-			var mud := FxMaterials.two_color(SWAMP, zone.color, zone.accent, 1.0)
-			mud.set_shader_parameter(&"radius", zone.radius)
-			disk.material_override = mud
 		_:
 			disk.material_override = FxMaterials.glow(Color(zone.color, 0.12), 0.7)
+	return disk
+
+
+## Густая жижа, которая пузырится на земле.
+static func puddle(radius: float, color: Color, accent: Color) -> MeshInstance3D:
+	var disk := _disk(radius)
+	var mud := FxMaterials.two_color(SWAMP, color, accent, 1.0)
+	mud.set_shader_parameter(&"radius", radius)
+	disk.material_override = mud
+	return disk
+
+
+static func _disk(radius: float) -> MeshInstance3D:
+	var disk := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = 0.03
+	disk.mesh = mesh
+	disk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return disk
 
 

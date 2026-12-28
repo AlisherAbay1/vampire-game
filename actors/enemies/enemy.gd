@@ -224,7 +224,7 @@ func _calm_down(delta: float) -> void:
 
 ## При такой доле здоровья враг слабеет.
 func weak_share() -> float:
-	return WEAK_SHARE
+	return WEAK_SHARE + Profile.bonus(UpgradeData.Effect.FEAST)
 
 
 ## Гибель без награды: слуга отслужил своё.
@@ -286,6 +286,16 @@ func exhaust() -> void:
 ## Чем сильнее жертва, тем сытнее: культист лечит немного, а дракон впятеро больше.
 func nourishment() -> float:
 	return NOURISHMENT * sqrt(data.health)
+
+
+## Способность, которую вампир отнимет вместе с кровью, или null.
+func gift(inventory: AbilityInventory) -> AbilityData:
+	return data.pick_ability(inventory)
+
+
+## На сколько уровней она вырастет от одной жертвы.
+func gift_levels() -> int:
+	return 1
 
 
 func start_absorption() -> void:

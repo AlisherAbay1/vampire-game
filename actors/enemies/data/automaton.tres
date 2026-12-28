@@ -52,7 +52,7 @@ look = 0
 script = ExtResource("5")
 kind = 0
 duration = 2.0
-strength = 5.0
+strength = 0.12
 
 [sub_resource type="Resource" id="r4"]
 script = ExtResource("6")

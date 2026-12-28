@@ -21,6 +21,8 @@ const COLORS := {
 }
 const MAX_LEVEL := 50
 const HEALTH_PER_LEVEL := 8.0
+## Во сколько раз сильнее удар в открытую жилу.
+const CRITICAL_SCALE := 3.0
 
 @export var first_step := 12.0
 @export var step_growth := 1.16
@@ -77,6 +79,16 @@ func jump_scale() -> float:
 
 func spell_scale() -> float:
 	return 1.0 + _levels[Kind.SORCERY] * 0.06 + Profile.bonus(UpgradeData.Effect.SPELLS)
+
+
+## Удар вампира по врагу. Босс и открытая жила получают больше.
+func blow(enemy: Enemy, amount: float, push: Vector3, from: Vector3) -> Hit:
+	if enemy is Boss:
+		amount *= 1.0 + Profile.bonus(UpgradeData.Effect.BOSS_HUNTER)
+	var is_critical := randf() < Profile.bonus(UpgradeData.Effect.CRITICAL)
+	var hit := Hit.new(amount * (CRITICAL_SCALE if is_critical else 1.0), push, from)
+	hit.is_critical = is_critical
+	return hit
 
 
 ## Во сколько раз быстрее перезаряжаются способности.

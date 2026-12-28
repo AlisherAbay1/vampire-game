@@ -30,11 +30,12 @@ var _body: SerpentBody
 
 func _ready() -> void:
 	_path.append(global_position)
-	_head = SerpentLook.head(accent, SerpentLook.skin(self))
+	var hide := SerpentLook.skin(matter, color, accent)
+	_head = SerpentLook.head(accent, hide)
 	_head.scale = Vector3.ONE * size
 	add_child(_head)
 	_body = SerpentBody.new()
-	_body.material_override = SerpentLook.skin(self)
+	_body.material_override = hide
 	add_child(_body)
 	add_child(SerpentLook.trail(self))
 	var light := OmniLight3D.new()

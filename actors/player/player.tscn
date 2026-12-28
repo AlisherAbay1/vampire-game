@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://actors/player/player.gd" id="1"]
 [ext_resource type="Script" path="res://actors/player/arms/first_person_arms.gd" id="2"]
@@ -26,6 +26,8 @@
 [ext_resource type="Script" path="res://actors/player/power_channels.gd" id="22"]
 [ext_resource type="Script" path="res://actors/player/fortitude.gd" id="30"]
 [ext_resource type="Script" path="res://actors/player/evasion.gd" id="31"]
+[ext_resource type="Script" path="res://actors/player/last_drop.gd" id="32"]
+[ext_resource type="Script" path="res://actors/player/hunt_frenzy.gd" id="33"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
@@ -80,6 +82,12 @@ script = ExtResource("22")
 
 [node name="SecondLife" type="Node" parent="."]
 script = ExtResource("20")
+
+[node name="LastDrop" type="Node" parent="."]
+script = ExtResource("32")
+
+[node name="HuntFrenzy" type="Node" parent="."]
+script = ExtResource("33")
 
 [node name="Motor" type="Node" parent="." node_paths=PackedStringArray("initial")]
 script = ExtResource("4")

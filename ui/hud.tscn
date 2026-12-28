@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1"]
 [ext_resource type="Script" path="res://ui/health_bar.gd" id="2"]
@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://ui/blood_overlay.gd" id="11"]
 [ext_resource type="Shader" path="res://ui/blood_overlay.gdshader" id="12"]
 [ext_resource type="Script" path="res://ui/status_label.gd" id="13"]
+[ext_resource type="Script" path="res://ui/trophy_banner.gd" id="14"]
 
 [sub_resource type="ShaderMaterial" id="blood"]
 shader = ExtResource("12")
@@ -111,7 +112,7 @@ offset_bottom = 0
 mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 15
 
 [node name="Traits" type="Label" parent="Boss"]
 anchor_top = 1.0
@@ -256,7 +257,7 @@ script = ExtResource("10")
 visible = false
 offset_left = 344
 offset_top = 26
-offset_right = 644
+offset_right = 520
 offset_bottom = 52
 mouse_filter = 2
 theme = ExtResource("8")
@@ -285,3 +286,38 @@ offset_bottom = -102
 mouse_filter = 2
 theme = ExtResource("8")
 theme_override_font_sizes/font_size = 18
+
+[node name="Trophy" type="VBoxContainer" parent="."]
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -380
+offset_top = 234
+offset_right = 380
+offset_bottom = 340
+mouse_filter = 2
+theme = ExtResource("8")
+theme_override_constants/separation = 0
+alignment = 0
+script = ExtResource("14")
+
+[node name="Heading" type="Label" parent="Trophy"]
+layout_mode = 2
+mouse_filter = 2
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 18
+
+[node name="Title" type="Label" parent="Trophy"]
+layout_mode = 2
+mouse_filter = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 30
+
+[node name="Story" type="Label" parent="Trophy"]
+layout_mode = 2
+mouse_filter = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 17

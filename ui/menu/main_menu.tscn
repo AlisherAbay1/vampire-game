@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/menu/main_menu.gd" id="1"]
 [ext_resource type="Theme" path="res://ui/theme.tres" id="2"]
 [ext_resource type="Script" path="res://ui/menu/settings_panel.gd" id="3"]
+[ext_resource type="Script" path="res://ui/toggle_row.gd" id="4"]
 
 [sub_resource type="Gradient" id="gradient"]
 colors = PackedColorArray(0.02, 0, 0.03, 1, 0.2, 0.01, 0.05, 1)
@@ -55,9 +56,17 @@ text = "Выбери, где охотиться"
 unique_name_in_owner = true
 theme_override_constants/separation = 24
 
-[node name="ShopHint" type="Label" parent="Margin/Rows"]
+[node name="ShopHeader" type="HBoxContainer" parent="Margin/Rows"]
+theme_override_constants/separation = 24
+
+[node name="ShopHint" type="Label" parent="Margin/Rows/ShopHeader"]
 theme_override_font_sizes/font_size = 16
 text = "Улучшения за кровь остаются навсегда"
+
+[node name="Tiers" type="HBoxContainer" parent="Margin/Rows/ShopHeader"]
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+script = ExtResource("4")
 
 [node name="Shop" type="GridContainer" parent="Margin/Rows"]
 unique_name_in_owner = true

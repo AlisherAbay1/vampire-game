@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=29 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/pharaoh_3.glb" id="2"]
@@ -9,9 +9,6 @@
 [ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="7"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/leap_attack.gd" id="8"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="9"]
-[ext_resource type="Script" path="res://abilities/ability_data.gd" id="10"]
-[ext_resource type="Resource" path="res://abilities/data/sand_coffin.tres" id="11"]
-[ext_resource type="Resource" path="res://abilities/data/time_stop.tres" id="12"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/sweep_attack.gd" id="13"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/barrage_attack.gd" id="14"]
 
@@ -183,6 +180,5 @@ speed = 6.5
 travel = 1
 attacks = Array[ExtResource("9")]([SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r5"), SubResource("r6"), SubResource("r104"), SubResource("r106"), SubResource("r108")])
 blood_color = Color(0.9, 0.7, 0.3, 1)
-abilities = Array[ExtResource("10")]([ExtResource("11"), ExtResource("12")])
-blood = 120.0
+blood = 300.0
 spawn_weight = 1.0

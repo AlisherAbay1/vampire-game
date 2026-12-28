@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/work_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://abilities/trophies/harvest.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+work = ExtResource("4")
+kin = 2
+size = 6.0
+reach = 16.0
+amount = 12
+duration = 7.0
+blows = 40.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("5")
+kind = 5
+duration = 2.0
+strength = 0.35
+
+[resource]
+script = ExtResource("1")
+id = &"harvest"
+title = "Поле барона"
+description = "Из земли встаёт кукурузное поле и само обстреливает врагов початками. Погибшие среди стеблей прорастают новыми. Под конец весь урожай взрывается попкорном."
+school = 0
+element = 3
+matter = 15
+color = Color(1, 0.76, 0.12, 1)
+accent = Color(1, 0.95, 0.78, 1)
+gesture = 1
+sound = &"corn"
+damage = 36.0
+cooldown = 16.0
+life_steal = 0.0
+noun = "Поле"
+essence = "попкорна"
+is_trophy = true
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+statuses = Array[ExtResource("5")]([SubResource("r2")])

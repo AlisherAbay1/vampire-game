@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=28 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/clock_3.glb" id="2"]
@@ -9,9 +9,6 @@
 [ext_resource type="Script" path="res://actors/enemies/attacks/area_attack.gd" id="7"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/beam_attack.gd" id="8"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="9"]
-[ext_resource type="Script" path="res://abilities/ability_data.gd" id="10"]
-[ext_resource type="Resource" path="res://abilities/data/time_stop.tres" id="11"]
-[ext_resource type="Resource" path="res://abilities/data/thousand_birds.tres" id="12"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/sweep_attack.gd" id="13"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/cage_attack.gd" id="14"]
 
@@ -176,6 +173,5 @@ health = 10800.0
 speed = 5.4
 attacks = Array[ExtResource("9")]([SubResource("r2"), SubResource("r4"), SubResource("r5"), SubResource("r6"), SubResource("r7"), SubResource("r104"), SubResource("r105"), SubResource("r106")])
 blood_color = Color(0.35, 0.25, 0.12, 1)
-abilities = Array[ExtResource("10")]([ExtResource("11"), ExtResource("12")])
-blood = 120.0
+blood = 300.0
 spawn_weight = 1.0

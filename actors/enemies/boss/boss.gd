@@ -18,6 +18,11 @@ const BREATH := 1.0
 ## Насколько вырастает с каждым рангом и сколько рангов это длится.
 const GROWTH := 0.05
 const GROWING_RANKS := 5
+## Сколько уровней даёт сила первого босса и на сколько больше каждый следующий.
+const TROPHY_LEVELS := 3
+const TROPHY_LEVELS_PER_RANK := 2
+## На сколько больше крови в каждом следующем боссе.
+const BLOOD_PER_RANK := 0.35
 
 @export var boss_data: BossData
 
@@ -128,6 +133,16 @@ func nourishment() -> float:
 	return INF
 
 
+## Босс отдаёт не случайную способность, а собственную силу.
+func gift(_inventory: AbilityInventory) -> AbilityData:
+	return boss_data.trophy
+
+
+## Чем опытнее босс, тем больше силы в нём накопилось.
+func gift_levels() -> int:
+	return TROPHY_LEVELS + rank * TROPHY_LEVELS_PER_RANK
+
+
 func exhaust() -> void:
 	status.clear()
 	states.transition(&"Transform" if stage < stage_count() - 1 else &"Weakened")
@@ -137,6 +152,7 @@ func exhaust() -> void:
 func _seasoned(plain: EnemyData) -> EnemyData:
 	var better: EnemyData = plain.duplicate()
 	better.attacks = plain.attacks + boss_data.masteries.slice(0, rank)
+	better.blood *= 1.0 + BLOOD_PER_RANK * rank
 	better.model_scale *= 1.0 + GROWTH * mini(rank, GROWING_RANKS)
 	return better
 

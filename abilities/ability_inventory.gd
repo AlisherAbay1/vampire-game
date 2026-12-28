@@ -17,6 +17,8 @@ var loadout: Array[StringName] = []
 var selected := 0
 ## Скорость перезарядки, её задаёт владелец.
 var recharge := 1.0
+## На сколько уровней выше первого начинает каждая новая способность.
+var head_start := 0
 
 
 func _init() -> void:
@@ -29,32 +31,32 @@ func _physics_process(delta: float) -> void:
 		ability.tick(delta, recharge)
 
 
-## Новая способность занимает свободную ячейку, уже известная растёт в уровне.
-func learn(data: AbilityData) -> AbilityInstance:
+## Новая способность занимает свободную ячейку, уже известная вырастает на levels уровней.
+func learn(data: AbilityData, levels := 1) -> AbilityInstance:
 	var ability: AbilityInstance = owned.get(data.id)
 	if ability:
 		var grew := not ability.is_mature()
-		ability.level_up()
+		ability.level_up(levels)
 		if grew and ability.is_mature():
 			matured.emit(ability)
 	else:
-		ability = AbilityInstance.new(data)
+		ability = AbilityInstance.new(data, levels + head_start)
 		_own(ability)
 	gained.emit(ability)
 	changed.emit()
 	return ability
 
 
-## Вспоминает случайные способности, которых ещё нет.
-func learn_random(count: int) -> void:
+## Вспоминает случайные способности, которых ещё нет: обычные или силы боссов.
+func learn_random(count: int, trophies := false, levels := 1) -> void:
 	var files := Array(ResourceLoader.list_directory(LIBRARY))
 	files.shuffle()
 	for file: String in files:
 		if count <= 0:
 			return
 		var ability: AbilityData = load(LIBRARY + file)
-		if not knows(ability.id):
-			learn(ability)
+		if not knows(ability.id) and ability.is_trophy == trophies:
+			learn(ability, levels)
 			count -= 1
 
 
@@ -183,8 +185,20 @@ func _on_leveled(ability: AbilityInstance) -> void:
 
 func _equip(id: StringName) -> void:
 	var free := loadout.find(&"")
+	if free < 0 and id not in loadout and owned[id].data.is_trophy:
+		# Сила босса важнее самой слабой из тех, что под рукой.
+		free = _weakest_slot()
+		loadout[free] = &""
 	if free < 0 or id in loadout:
 		return
 	loadout[free] = id
 	if in_slot(selected) == null:
 		selected = free
+
+
+func _weakest_slot() -> int:
+	var weakest := 0
+	for slot in SLOTS:
+		if in_slot(slot).level < in_slot(weakest).level:
+			weakest = slot
+	return weakest

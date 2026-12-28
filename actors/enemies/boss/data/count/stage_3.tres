@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=27 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/boss3.glb" id="2"]
@@ -9,9 +9,6 @@
 [ext_resource type="Resource" path="res://actors/enemies/data/runner.tres" id="7"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/leap_attack.gd" id="8"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="9"]
-[ext_resource type="Resource" path="res://abilities/data/blood.tres" id="10"]
-[ext_resource type="Resource" path="res://abilities/data/bat_swarm.tres" id="11"]
-[ext_resource type="Script" path="res://abilities/ability_data.gd" id="12"]
 [ext_resource type="Script" path="res://core/status_effect.gd" id="13"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/sweep_attack.gd" id="14"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/drift_attack.gd" id="15"]
@@ -147,9 +144,8 @@ radius = 1.2
 health = 8400.0
 speed = 5.6
 attacks = Array[ExtResource("9")]([SubResource("r1"), SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r5"), SubResource("r104"), SubResource("r105"), SubResource("r106")])
-abilities = Array[ExtResource("12")]([ExtResource("10"), ExtResource("11")])
 unlock_kills = 0
 spawn_weight = 1.0
-blood = 120.0
+blood = 300.0
 travel = 2
 flight_height = 0.4

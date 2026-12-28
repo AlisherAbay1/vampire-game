@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=22 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/shogun2.glb" id="2"]
@@ -6,9 +6,6 @@
 [ext_resource type="Script" path="res://actors/enemies/attacks/leap_attack.gd" id="4"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/area_attack.gd" id="5"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="6"]
-[ext_resource type="Resource" path="res://abilities/data/blade_shrine.tres" id="7"]
-[ext_resource type="Resource" path="res://abilities/data/three_worlds.tres" id="8"]
-[ext_resource type="Script" path="res://abilities/ability_data.gd" id="9"]
 [ext_resource type="Script" path="res://core/status_effect.gd" id="10"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/rift_attack.gd" id="11"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/wave_attack.gd" id="12"]
@@ -120,8 +117,7 @@ radius = 1.15
 health = 7400.0
 speed = 5.6
 attacks = Array[ExtResource("6")]([SubResource("r1"), SubResource("r2"), SubResource("r3"), SubResource("r104"), SubResource("r105"), SubResource("r106")])
-abilities = Array[ExtResource("9")]([ExtResource("7"), ExtResource("8")])
 unlock_kills = 0
 spawn_weight = 1.0
-blood = 120.0
+blood = 300.0
 travel = 1

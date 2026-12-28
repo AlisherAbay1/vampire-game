@@ -35,6 +35,8 @@ const DAMAGE_PER_LEVEL := 0.25
 ## Из чего складывается имя слияния: «Клык» + «чёрного пламени».
 @export var noun := ""
 @export var essence := ""
+## Сила босса: никто, кроме него, её не отдаст. В слиянии с обычной силой остаётся собой.
+@export var is_trophy := false
 @export var is_fusion := false
 ## Сколько раз сливали: 0 у обычных, 1 у первого слияния.
 @export var rank := 0

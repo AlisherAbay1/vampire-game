@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/upgrade_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"hunt_frenzy"
+title = "Азарт охоты"
+description = "Каждые 40 побед 8 секунд ярости. Дальше ярость приходит чаще."
+effect = 23
+tier = 1
+amount = 1.0
+max_level = 4
+base_cost = 1000
+cost_growth = 1.8

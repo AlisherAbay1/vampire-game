@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/bomber.glb" id="2"]
@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://abilities/data/clay_birds.tres" id="10"]
 [ext_resource type="Resource" path="res://abilities/data/corpse_blast.tres" id="11"]
 [ext_resource type="Script" path="res://actors/enemies/habits/death_blast_habit.gd" id="12"]
+[ext_resource type="Resource" path="res://abilities/data/corn_bomb.tres" id="own_corn_bomb"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -31,7 +32,7 @@ overshoot = 1.0
 script = ExtResource("4")
 kind = 0
 duration = 2.0
-strength = 5.0
+strength = 0.12
 
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("5")
@@ -68,7 +69,7 @@ health = 320.0
 speed = 6.4
 attacks = Array[ExtResource("7")]([SubResource("r1"), SubResource("r3"), SubResource("r4")])
 habits = Array[GDScript]([ExtResource("12")])
-abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("own_corn_bomb")])
 bonus_health = 14.0
 blood = 22.0
 unlock_kills = 110

@@ -8,6 +8,8 @@ var source := Vector3.INF
 var statuses: Array[StatusEffect] = []
 ## Кто бил. К мигу попадания его может уже не быть.
 var author: Node
+## Попал в жилу: урон втрое больше.
+var is_critical := false
 ## Каким приёмом: у всех клинков одного приёма номер общий, 0 значит сам по себе.
 var blow := 0
 

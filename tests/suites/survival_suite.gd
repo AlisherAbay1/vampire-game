@@ -16,11 +16,21 @@ func run() -> void:
 func _mild_statuses() -> void:
 	for file in ResourceLoader.list_directory("res://actors/enemies/data/"):
 		var data: EnemyData = load("res://actors/enemies/data/" + file)
-		for attack in data.attacks:
-			for effect in attack.statuses:
-				if effect.is_damaging():
-					var share := effect.strength * effect.duration
-					check("%s: яд слабее удара (%.2f)" % [data.title, share], share < 1.1)
+		_are_mild(data.title, data.attacks)
+	for location in LocationData.all():
+		for boss in location.bosses:
+			for stage in boss.stages:
+				_are_mild(stage.title, stage.attacks)
+			_are_mild("%s: коронные приёмы" % boss.id, boss.signatures)
+			_are_mild("%s: мастерство" % boss.id, boss.masteries)
+
+
+func _are_mild(title: String, attacks: Array[EnemyAttack]) -> void:
+	for attack in attacks:
+		for effect in attack.statuses:
+			if effect.is_damaging():
+				var share := effect.strength * effect.duration
+				check("%s: яд слабее удара (%.2f)" % [title, share], share < 1.1)
 
 
 func _statuses() -> void:

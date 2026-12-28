@@ -118,7 +118,7 @@ func spawn_first_boss(data: BossData, at: Vector3) -> Boss:
 ## Способности строят стены, уносят и толкают героя: каждая начинает с чистого места.
 func reset_stage(place: Vector3) -> void:
 	for child in player.get_parent().get_children():
-		if child is Structure:
+		if child is Structure or child is Working:
 			child.queue_free()
 	player.global_position = place
 	player.rotation.y = 0.0

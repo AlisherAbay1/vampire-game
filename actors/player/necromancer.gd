@@ -11,6 +11,9 @@ const MAX_SOULS := 16
 ## Во сколько раз слуга бьёт сильнее, чем при жизни: у монстров больше здоровья, чем у вампира.
 const THRALL_POWER := 1.5
 
+## Насколько сильнее слуги за каждый уровень власти над мёртвыми.
+const POWER_PER_RANK := 0.2
+
 ## Через него слуги приходят в мир. Назначает Run.
 var spawner: EnemySpawner
 ## Сколько секунд ещё можно воскрешать.
@@ -44,7 +47,7 @@ func open_rite(
 ) -> void:
 	_essences = essences
 	rite_left = seconds
-	_limit = limit
+	_limit = limit + int(Profile.bonus(UpgradeData.Effect.DEAD_LORD))
 	_service = service
 	_strength = strength
 	_reveal_souls(true)
@@ -89,7 +92,8 @@ func raise_nearest() -> Enemy:
 ## Существо сразу встаёт на сторону вампира.
 func serve(data: EnemyData, at: Vector3, seconds: float, strength: float) -> Enemy:
 	var thrall := spawner.spawn(data, at)
-	thrall.allegiance.enthrall(seconds, strength * THRALL_POWER)
+	var power := 1.0 + Profile.bonus(UpgradeData.Effect.DEAD_LORD) * POWER_PER_RANK
+	thrall.allegiance.enthrall(seconds, strength * THRALL_POWER * power)
 	thrall.rise_from_ground()
 	raised.emit(thrall)
 	return thrall

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=26 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/shogun3.glb" id="2"]
@@ -8,9 +8,6 @@
 [ext_resource type="Script" path="res://actors/enemies/attacks/summon_attack.gd" id="6"]
 [ext_resource type="Resource" path="res://actors/enemies/data/ronin.tres" id="7"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="8"]
-[ext_resource type="Resource" path="res://abilities/data/blade_shrine.tres" id="9"]
-[ext_resource type="Resource" path="res://abilities/data/three_worlds.tres" id="10"]
-[ext_resource type="Script" path="res://abilities/ability_data.gd" id="11"]
 [ext_resource type="Script" path="res://core/status_effect.gd" id="12"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/cage_attack.gd" id="13"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/drift_attack.gd" id="14"]
@@ -150,8 +147,7 @@ radius = 1.2
 health = 9400.0
 speed = 6.0
 attacks = Array[ExtResource("8")]([SubResource("r1"), SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r5"), SubResource("r104"), SubResource("r105"), SubResource("r106")])
-abilities = Array[ExtResource("11")]([ExtResource("9"), ExtResource("10")])
 unlock_kills = 0
 spawn_weight = 1.0
-blood = 120.0
+blood = 300.0
 travel = 1

@@ -30,7 +30,9 @@ func _works(data: AbilityData) -> void:
 	await wait(0.16)
 	await shot("3_ability_%s" % data.id)
 	var hurt := func() -> bool: return enemy.health.current < before
-	check("%s: наносит урон" % data.title, await wait_until(hurt, 4.0))
+	var work := data.deliveries[0] as WorkDelivery
+	var patience := work.duration + 1.0 if work else 4.0
+	check("%s: наносит урон" % data.title, await wait_until(hurt, patience))
 	var ability := player.abilities.current()
 	for delivery in data.deliveries:
 		if delivery is DashDelivery and delivery.count > 1:

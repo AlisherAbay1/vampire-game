@@ -7,6 +7,7 @@ const GAIN_TIME := 1.8
 ## Только что полученное здоровье, пока оно показано рядом с числами.
 var _gain := 0.0
 var _current := 0.0
+var _shield := 0.0
 var _tween: Tween
 
 @onready var _label: Label = $Label
@@ -37,6 +38,12 @@ func show_gain(amount: float) -> void:
 	_refresh()
 
 
+## Кровавый панцирь поверх здоровья.
+func show_shield(amount: float) -> void:
+	_shield = amount
+	_refresh()
+
+
 func _forget_gain() -> void:
 	_gain = 0.0
 	_refresh()
@@ -44,5 +51,7 @@ func _forget_gain() -> void:
 
 func _refresh() -> void:
 	_label.text = "%d / %d" % [ceili(_current), int(max_value)]
+	if _shield >= 1.0:
+		_label.text += "   щит %d" % roundi(_shield)
 	if _gain > 0.0:
 		_label.text += "   +%d" % roundi(_gain)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/upgrade_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"boss_hunter"
+title = "Охотник на боссов"
+description = "Урон по боссам и кровь с них больше на 15%."
+effect = 17
+tier = 1
+amount = 0.15
+max_level = 5
+base_cost = 600
+cost_growth = 1.7

@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/work_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://abilities/trophies/world_cut.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+work = ExtResource("4")
+kin = 7
+size = 5.0
+reach = 32.0
+amount = 3
+duration = 4.5
+blows = 11.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("5")
+kind = 4
+duration = 0.9
+strength = 0.0
+
+[resource]
+script = ExtResource("1")
+id = &"world_cut"
+title = "Рассечение мира"
+description = "Один взмах режет всё, что ты видишь, даже за стенами. Миг тишины, и разрезанное распадается, а сами разрезы ещё висят в воздухе и ранят."
+school = 1
+element = 7
+matter = 0
+color = Color(0.72, 0.85, 1, 1)
+accent = Color(1, 0.25, 0.3, 1)
+gesture = 3
+sound = &"cast_blade"
+damage = 135.0
+cooldown = 16.0
+life_steal = 0.0
+noun = "Рассечение"
+essence = "сёгуна"
+is_trophy = true
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+statuses = Array[ExtResource("5")]([SubResource("r2")])

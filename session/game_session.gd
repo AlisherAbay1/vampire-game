@@ -79,7 +79,7 @@ func _on_boss_appeared(new_boss: Boss) -> void:
 
 func _on_enemy_defeated(enemy: Enemy, was_absorbed: bool) -> void:
 	kills += 1
-	blood += ceili(enemy.data.blood * (0.4 if was_absorbed else 0.2))
+	blood += ceili(enemy.data.blood * (0.4 if was_absorbed else 0.2) * _greed(enemy))
 	if was_absorbed:
 		absorbed += 1
 	if enemy == boss:
@@ -87,6 +87,12 @@ func _on_enemy_defeated(enemy: Enemy, was_absorbed: bool) -> void:
 	elif not is_boss_fight():
 		_count_to_boss()
 	score_changed.emit()
+
+
+## Во сколько раз больше крови приносит победа благодаря купленному.
+func _greed(enemy: Enemy) -> float:
+	var greed := 1.0 + Profile.bonus(UpgradeData.Effect.RICH_BLOOD)
+	return greed + Profile.bonus(UpgradeData.Effect.BOSS_HUNTER) if enemy is Boss else greed
 
 
 ## Отсчёт до следующего босса начинается только теперь.

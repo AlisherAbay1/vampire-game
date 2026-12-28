@@ -7,6 +7,7 @@ const IMPACT_REACH := 26.0
 const HURT_VOICE_CHANCE := 0.4
 const DEEP_VOICE_RADIUS := 0.6
 const TICKS := 60
+const CRITICAL_COLOR := Color(1.0, 0.85, 0.35)
 
 @export var player: Player
 
@@ -43,7 +44,10 @@ static func voice_pitch(data: EnemyData) -> float:
 	return clampf(2.0 / data.height, 0.55, 1.35)
 
 
-func _on_enemy_hurt(enemy: Enemy, _hit: Hit) -> void:
+func _on_enemy_hurt(enemy: Enemy, hit: Hit) -> void:
+	if hit.is_critical:
+		Slash.flurry(enemy.get_parent(), enemy.center(), CRITICAL_COLOR, 1.4, 2)
+		Sound.play(&"hit_heavy", enemy.center(), 1.4)
 	if randf() < HURT_VOICE_CHANCE:
 		var voice := &"big_hurt" if enemy.data.radius >= DEEP_VOICE_RADIUS else &"enemy_hurt"
 		Sound.play(voice, enemy.center(), voice_pitch(enemy.data))

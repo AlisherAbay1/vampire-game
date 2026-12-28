@@ -45,8 +45,13 @@ func start() -> void:
 		cooldown_left = data.cooldown
 
 
-func level_up() -> void:
-	level = mini(level + 1, data.level_cap())
+## Время отмоталось: перезарядки как не бывало.
+func refresh() -> void:
+	cooldown_left = 0.0
+
+
+func level_up(count := 1) -> void:
+	level = mini(level + count, data.level_cap())
 
 
 ## Способность растёт от применения.

@@ -34,7 +34,7 @@ crowd_limit = 10
 script = ExtResource("5")
 kind = 1
 duration = 2.0
-strength = 5.0
+strength = 0.12
 
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("6")
@@ -75,7 +75,7 @@ shape = 2
 script = ExtResource("5")
 kind = 1
 duration = 3.0
-strength = 6.0
+strength = 0.15
 
 [sub_resource type="Resource" id="r6"]
 script = ExtResource("8")

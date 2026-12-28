@@ -244,6 +244,9 @@ func _show_bosses() -> void:
 func _boss_moves(data: BossData, stage: int) -> Array[EnemyAttack]:
 	var moves: Array[EnemyAttack] = data.stages[stage].attacks.duplicate()
 	moves.append(data.signatures[stage])
+	# Приёмы мастерства выучат боссы следующих рангов, но увидеть их надо сейчас.
+	if stage == 0:
+		moves.append_array(data.masteries)
 	return moves
 
 

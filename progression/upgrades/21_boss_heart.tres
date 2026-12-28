@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/upgrade_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"boss_heart"
+title = "Сердце босса"
+description = "Забег начинается со случайной силой босса, 3 уровня за покупку."
+effect = 20
+tier = 1
+amount = 3.0
+max_level = 4
+base_cost = 2000
+cost_growth = 1.6

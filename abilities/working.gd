@@ -1,7 +1,8 @@
 class_name Working
 extends Node3D
-## Творение: то, чем становится слияние двух заклинаний. Живёт своей жизнью и со своей повадкой,
-## а не повторяет исходные силы. Наследник описывает одно такое поведение, числа берёт из spec.
+## Творение: сила, которая живёт в мире своей жизнью и со своей повадкой. Им становится слияние
+## двух заклинаний (abilities/fusion/works) и сила, отнятая у босса (abilities/trophies).
+## Наследник описывает одно такое поведение, числа берёт из spec.
 
 ## Чаще этого одно творение не бьёт одного и того же врага.
 const REST := 0.3
@@ -24,6 +25,8 @@ var bearer: Node3D
 
 ## Враг -> когда его снова можно ударить.
 var _rests: Dictionary[int, float] = {}
+## Где погибли враги с прошлой проверки. Копится, только если творению это важно (mourn).
+var _graves: PackedVector3Array = []
 
 
 func _ready() -> void:
@@ -158,6 +161,29 @@ func lamp(at: Node3D, reach := 9.0) -> void:
 	light.light_energy = 1.6
 	light.omni_range = reach
 	at.add_child(light)
+
+
+# --- Гибель врагов ---
+
+
+## С этой минуты творение замечает, где погибают враги.
+func mourn() -> void:
+	EventBus.enemy_defeated.connect(_on_enemy_defeated)
+
+
+## Места свежих смертей рядом с точкой. Каждая смерть достаётся творению один раз.
+## Смерть внутри чужого удара ждёт следующего шага, иначе взрывы звали бы друг друга без конца.
+func fresh_graves(at: Vector3, radius: float) -> PackedVector3Array:
+	var near: PackedVector3Array = []
+	for grave in _graves:
+		if grave.distance_to(at) <= radius:
+			near.append(grave)
+	_graves.clear()
+	return near
+
+
+func _on_enemy_defeated(enemy: Enemy, _absorbed: bool) -> void:
+	_graves.append(enemy.global_position)
 
 
 # --- Удары ---

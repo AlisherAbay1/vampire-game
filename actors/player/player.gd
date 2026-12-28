@@ -25,12 +25,15 @@ const ABSORBED_EXPERIENCE := 0.5
 @onready var abilities: AbilityInventory = $Abilities
 @onready var caster: AbilityCaster = $Caster
 @onready var second_life: SecondLife = $SecondLife
+@onready var last_drop: LastDrop = $LastDrop
 @onready var head: PlayerHead = $Head
 
 
 func _ready() -> void:
 	health.setup(health.maximum + Profile.bonus(UpgradeData.Effect.HEALTH))
 	health.depleted.connect(_on_depleted)
+	# Не в самом сигнале: лечение посреди раны сбило бы её счёт.
+	health.changed.connect(last_drop.check.unbind(2), CONNECT_DEFERRED)
 	status.ticked.connect(_on_status_tick)
 	melee.swung.connect(head.arms.swing)
 	melee.swung.connect(_on_swung)
@@ -46,7 +49,7 @@ func _ready() -> void:
 	motor.jumped.connect(stats.train.bind(PlayerStats.Kind.AGILITY, 1.0))
 	motor.landed.connect(_on_landed)
 	EventBus.enemy_defeated.connect(_on_enemy_defeated)
-	abilities.learn_random(int(Profile.bonus(UpgradeData.Effect.START_ABILITIES)))
+	_remember_past_lives()
 	motor.start()
 	thirst.start()
 
@@ -102,7 +105,13 @@ func visual_lag() -> Vector3:
 
 ## Во время поглощения, рывка и сразу после воскрешения вампира не достать.
 func is_invulnerable() -> bool:
-	return is_dead() or absorber.is_absorbing() or motor.is_dashing() or second_life.is_sheltered()
+	return (
+		is_dead()
+		or absorber.is_absorbing()
+		or motor.is_dashing()
+		or second_life.is_sheltered()
+		or last_drop.is_sheltered()
+	)
 
 
 func look_forward() -> Vector3:
@@ -134,6 +143,15 @@ func take_hit(hit: Hit) -> void:
 	stats.train(PlayerStats.Kind.VITALITY, wound * 0.25)
 	health.damage(wound)
 	EventBus.player_wounded.emit(hit)
+
+
+## Чем вампир начинает забег благодаря купленному.
+func _remember_past_lives() -> void:
+	abilities.head_start = int(Profile.bonus(UpgradeData.Effect.HEAD_START))
+	var heart := int(Profile.bonus(UpgradeData.Effect.BOSS_HEART))
+	if heart > 0:
+		abilities.learn_random(1, true, heart)
+	abilities.learn_random(int(Profile.bonus(UpgradeData.Effect.START_ABILITIES)))
 
 
 func _process_actions() -> void:

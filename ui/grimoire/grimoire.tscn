@@ -4,7 +4,7 @@
 [ext_resource type="Theme" path="res://ui/theme.tres" id="2"]
 [ext_resource type="Script" path="res://ui/grimoire/ability_shelf.gd" id="3"]
 [ext_resource type="Script" path="res://ui/grimoire/fusion_altar.gd" id="4"]
-[ext_resource type="Script" path="res://ui/grimoire/toggle_row.gd" id="5"]
+[ext_resource type="Script" path="res://ui/toggle_row.gd" id="5"]
 [ext_resource type="Script" path="res://ui/grimoire/scroll_text.gd" id="6"]
 
 [node name="Grimoire" type="Control"]

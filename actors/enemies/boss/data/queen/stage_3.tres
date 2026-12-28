@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=30 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/queen3.glb" id="2"]
@@ -10,9 +10,6 @@
 [ext_resource type="Script" path="res://actors/enemies/attacks/summon_attack.gd" id="8"]
 [ext_resource type="Resource" path="res://actors/enemies/data/runner.tres" id="9"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="10"]
-[ext_resource type="Resource" path="res://abilities/data/life_sphere.tres" id="11"]
-[ext_resource type="Resource" path="res://abilities/data/ice_age.tres" id="12"]
-[ext_resource type="Script" path="res://abilities/ability_data.gd" id="13"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/rift_attack.gd" id="14"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/sweep_attack.gd" id="15"]
 
@@ -169,10 +166,9 @@ radius = 1.2
 health = 9100.0
 speed = 5.8
 attacks = Array[ExtResource("10")]([SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r5"), SubResource("r6"), SubResource("r104"), SubResource("r106"), SubResource("r108")])
-abilities = Array[ExtResource("13")]([ExtResource("11"), ExtResource("12")])
 unlock_kills = 0
 spawn_weight = 1.0
-blood = 120.0
+blood = 300.0
 travel = 2
 flight_height = 0.6
 gait = 5

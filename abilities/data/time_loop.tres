@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/work_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://abilities/trophies/time_loop.gd" id="4"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+work = ExtResource("4")
+kin = 3
+size = 3.0
+reach = 22.0
+amount = 14
+duration = 6.0
+blows = 6.0
+
+[resource]
+script = ExtResource("1")
+id = &"time_loop"
+title = "Петля времени"
+description = "Через шесть секунд время отматывается: враги снова там, где стояли, и все раны ложатся на них ещё раз. К тебе возвращаются здоровье и перезарядки."
+school = 0
+element = 8
+matter = 0
+color = Color(1, 0.78, 0.3, 1)
+accent = Color(0.45, 0.9, 1, 1)
+gesture = 1
+sound = &"cast_magic"
+damage = 190.0
+cooldown = 24.0
+life_steal = 0.0
+noun = "Петля"
+essence = "часов"
+is_trophy = true
+deliveries = Array[ExtResource("3")]([SubResource("r1")])

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BossData" load_steps=34 format=3]
+[gd_resource type="Resource" script_class="BossData" load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/boss/boss_data.gd" id="1"]
 [ext_resource type="Resource" path="res://actors/enemies/boss/data/shogun/stage_1.tres" id="2"]
@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://actors/enemies/attacks/wall_attack.gd" id="15"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/clone_attack.gd" id="16"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/rings_attack.gd" id="17"]
+[ext_resource type="Resource" path="res://abilities/data/world_cut.tres" id="trophy"]
 
 [sub_resource type="Resource" id="r101"]
 script = ExtResource("8")
@@ -118,7 +119,7 @@ gap = 0.8
 script = ExtResource("14")
 kind = 2
 duration = 2.0
-strength = 5.0
+strength = 0.12
 
 [sub_resource type="Resource" id="m2"]
 script = ExtResource("15")
@@ -161,7 +162,7 @@ title = "Тени сёгуна!"
 script = ExtResource("14")
 kind = 0
 duration = 2.0
-strength = 5.0
+strength = 0.12
 
 [sub_resource type="Resource" id="m5"]
 script = ExtResource("17")
@@ -187,3 +188,4 @@ id = &"shogun"
 stages = Array[ExtResource("5")]([ExtResource("2"), ExtResource("3"), ExtResource("4")])
 signatures = Array[ExtResource("6")]([SubResource("r103"), SubResource("r107"), SubResource("r111")])
 masteries = Array[ExtResource("6")]([SubResource("m2"), SubResource("m3"), SubResource("m5")])
+trophy = ExtResource("trophy")

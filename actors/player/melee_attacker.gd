@@ -131,9 +131,9 @@ func _hit(enemy: Enemy, swing: SwingData, push: Vector3, share: float) -> void:
 		_context.strike(enemy, swing.power * share, push)
 	else:
 		var amount := claw_damage() * swing.power * share
-		enemy.take_hit(Hit.new(amount, push, _player.global_position))
+		enemy.take_hit(_player.stats.blow(enemy, amount, push, _player.global_position))
 		_player.stats.train(PlayerStats.Kind.CLAWS, 1.0)
-	_player.health.heal(weapon.heal_on_hit + Profile.bonus(UpgradeData.Effect.LIFE_STEAL))
+	_player.fortitude.feed(weapon.heal_on_hit + Profile.bonus(UpgradeData.Effect.LIFE_STEAL))
 	_player.thirst.feed(BLOOD_PER_HIT)
 	enemy.model.hold_frame(_hold_time(swing))
 

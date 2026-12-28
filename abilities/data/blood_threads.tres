@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/work_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="3"]
+[ext_resource type="Script" path="res://abilities/trophies/blood_threads.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+work = ExtResource("4")
+kin = 1
+size = 4.5
+reach = 20.0
+amount = 12
+duration = 5.5
+blows = 29.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("5")
+kind = 5
+duration = 1.0
+strength = 0.4
+
+[resource]
+script = ExtResource("1")
+id = &"blood_threads"
+title = "Нити графа"
+description = "Нити крови связывают всех врагов вокруг и пьют их. Ранишь одного, больно всем. Под конец стягивают связанных в один узел, и он лопается."
+school = 0
+element = 5
+matter = 0
+color = Color(0.95, 0.05, 0.12, 1)
+accent = Color(1, 0.4, 0.35, 1)
+gesture = 4
+sound = &"blood_magic"
+damage = 46.0
+cooldown = 16.0
+life_steal = 0.15
+noun = "Нити"
+essence = "графской крови"
+is_trophy = true
+deliveries = Array[ExtResource("3")]([SubResource("r1")])
+statuses = Array[ExtResource("5")]([SubResource("r2")])

@@ -12,13 +12,14 @@ func run() -> void:
 
 func _every_ability_is_reachable() -> void:
 	var owners := _bestiary()
+	var trophies: Array[AbilityData] = []
 	for id: String in PLACES:
 		for boss in place(id).bosses:
-			owners.append_array(boss.stages)
+			trophies.append(boss.trophy)
 	for file in ResourceLoader.list_directory("res://abilities/data/"):
 		var ability: AbilityData = load("res://abilities/data/" + file)
 		var found := owners.any(func(data: EnemyData) -> bool: return ability in data.abilities)
-		check("%s: есть у кого забрать" % ability.title, found)
+		check("%s: есть у кого забрать" % ability.title, found or ability in trophies)
 
 
 ## Все, кто встречается хотя бы в одной локации.

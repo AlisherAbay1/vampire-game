@@ -65,7 +65,7 @@ static func stalks(parent: Node, pos: Vector3, radius: float) -> void:
 			continue
 		var stalk := MeshInstance3D.new()
 		var size := randf_range(1.0, 1.5)
-		stalk.mesh = _stalk_mesh()
+		stalk.mesh = stalk_mesh()
 		parent.add_child(stalk)
 		stalk.global_position = at
 		stalk.rotation = Vector3(randf_range(-0.2, 0.2), randf() * TAU, randf_range(-0.2, 0.2))
@@ -103,7 +103,8 @@ static func popcorn(parent: Node, pos: Vector3, radius: float) -> void:
 	flakes.finished.connect(flakes.queue_free)
 
 
-static func _stalk_mesh() -> ArrayMesh:
+## Стебель с тремя початками, корнем в начале координат.
+static func stalk_mesh() -> ArrayMesh:
 	if _stalk == null:
 		var green := SurfaceTool.new()
 		green.begin(Mesh.PRIMITIVE_TRIANGLES)

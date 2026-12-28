@@ -90,12 +90,24 @@ func _battle() -> void:
 	var boss := spawner.spawn_boss(_longest_boss(), front(9.0))
 	EventBus.boss_appeared.emit(boss)
 	EventBus.notice.emit("%s: готова к слиянию (Tab)" % _longest_title(), Color.WHITE)
-	await wait(0.1)
+	var trophy: TrophyBanner = tree.current_scene.get_node("Hud/Trophy")
+	trophy.display(AbilityInstance.new(_longest_trophy()))
+	await wait(0.8)
 	_check_screen("бой", tree.current_scene.get_node("Hud"))
 	await shot("9_layout_battle_%d" % _window.x)
 	boss.queue_free()
 	tree.current_scene.get_node("Hud/Boss").hide()
 	player.status.clear()
+
+
+func _longest_trophy() -> AbilityData:
+	var longest: AbilityData = null
+	for location in LocationData.all():
+		for data in location.bosses:
+			var story := data.trophy.description
+			if longest == null or story.length() > longest.description.length():
+				longest = data.trophy
+	return longest
 
 
 func _longest_title() -> String:
@@ -165,6 +177,10 @@ func _main_menu() -> void:
 	await wait(0.1)
 	_check_screen("главное меню", menu)
 	await shot("9_layout_menu_%d" % _window.x)
+	menu._show_tier(UpgradeData.Tier.ANCIENT)
+	await wait(0.1)
+	_check_screen("полка древней крови", menu)
+	await shot("9_layout_ancient_%d" % _window.x)
 	layer.queue_free()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=27 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/reaper_2.glb" id="2"]
@@ -8,9 +8,6 @@
 [ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="6"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/rift_attack.gd" id="7"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="8"]
-[ext_resource type="Script" path="res://abilities/ability_data.gd" id="9"]
-[ext_resource type="Resource" path="res://abilities/data/reaper_scythe.tres" id="10"]
-[ext_resource type="Resource" path="res://abilities/data/soul_harvest.tres" id="11"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/barrage_attack.gd" id="12"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/wave_attack.gd" id="13"]
 
@@ -161,6 +158,5 @@ health = 8000.0
 speed = 9.6
 attacks = Array[ExtResource("8")]([SubResource("r2"), SubResource("r4"), SubResource("r5"), SubResource("r7"), SubResource("r104"), SubResource("r105"), SubResource("r106")])
 blood_color = Color(0.35, 0.75, 1, 1)
-abilities = Array[ExtResource("9")]([ExtResource("10"), ExtResource("11")])
-blood = 120.0
+blood = 300.0
 spawn_weight = 1.0

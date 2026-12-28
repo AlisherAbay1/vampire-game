@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/upgrade_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"evasions"
+title = "Второй шаг"
+description = "Ещё одно уклонение в запасе."
+effect = 14
+tier = 1
+amount = 1.0
+max_level = 2
+base_cost = 900
+cost_growth = 2.5

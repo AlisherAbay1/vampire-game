@@ -2,9 +2,17 @@ class_name MainMenu
 extends Control
 ## Главное меню: выбор места, лавка вечных улучшений и настройки.
 
+const TIERS: Dictionary[UpgradeData.Tier, String] = {
+	UpgradeData.Tier.YOUNG: "Молодая кровь",
+	UpgradeData.Tier.ANCIENT: "Древняя кровь",
+}
+
+var _tier := UpgradeData.Tier.YOUNG
+
 @onready var _blood: Label = %Blood
 @onready var _places: HBoxContainer = %Places
 @onready var _shop: GridContainer = %Shop
+@onready var _tiers: ToggleRow = %Tiers
 
 
 func _ready() -> void:
@@ -14,12 +22,27 @@ func _ready() -> void:
 		var card := LocationCard.create(location, Profile.records.get(location.id, 0))
 		card.pressed.connect(Rehearsal.enter.bind(get_tree(), location))
 		_places.add_child(card)
-	for upgrade in Profile.upgrades():
-		var card := UpgradeCard.create(upgrade)
-		card.pressed.connect(_buy.bind(upgrade))
-		_shop.add_child(card)
+	for tier: UpgradeData.Tier in TIERS:
+		_tiers.add_toggle(TIERS[tier])
+	_tiers.toggled.connect(_show_tier)
+	_show_tier(_tier)
 	%Quit.pressed.connect(get_tree().quit)
 	Profile.changed.connect(_refresh)
+	_refresh()
+
+
+## Лавка показывает одну полку: всё сразу на экран не помещается.
+func _show_tier(tier: UpgradeData.Tier) -> void:
+	_tier = tier
+	_tiers.highlight(tier)
+	for card in _shop.get_children():
+		_shop.remove_child(card)
+		card.queue_free()
+	for upgrade in Profile.upgrades():
+		if upgrade.tier == tier:
+			var card := UpgradeCard.create(upgrade)
+			card.pressed.connect(_buy.bind(upgrade))
+			_shop.add_child(card)
 	_refresh()
 
 

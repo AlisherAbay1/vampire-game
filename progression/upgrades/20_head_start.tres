@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/upgrade_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"head_start"
+title = "Зрелый дар"
+description = "Новые способности приходят сразу на 2 уровня выше."
+effect = 19
+tier = 1
+amount = 2.0
+max_level = 5
+base_cost = 700
+cost_growth = 1.7

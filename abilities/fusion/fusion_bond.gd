@@ -1,6 +1,7 @@
 class_name FusionBond
 extends RefCounted
 ## Во что сплавляются две силы. Два заклинания становятся одним новым творением (FusionManner).
+## Сила босса подчиняет себе обычное заклинание: остаётся собой, но бьёт природой обоих.
 ## Заклинание вместе с оружием, обликом или зверем живёт внутри него: вырывается с последним
 ## ударом серии или из пасти. Два сосуда соединяются в один: два оружия перековываются в новое
 ## (WeaponPattern), два зверя становятся одним.
@@ -45,12 +46,7 @@ static func _is_vessel(part: AbilityDelivery) -> bool:
 
 
 func _conjure() -> void:
-	var manner := FusionManner.of(_first.deliveries[0].family(), _second.deliveries[0].family())
-	var work: WorkDelivery = manner.delivery.amplified(_size, 1.0)
-	_result.noun = manner.noun
-	_result.title = "%s %s и %s" % [manner.noun, _first.essence, _second.essence]
-	_result.description += " " + manner.description
-	_result.gesture = manner.gesture
+	var work := _subdue() if _first.is_trophy and not _second.is_trophy else _invent()
 	# Второе такое же творение появляется, когда первое уже догорает.
 	_result.cooldown = maxf(_result.cooldown, work.duration * 0.8)
 	var strength := FusionBudget.per_second(_first) + FusionBudget.per_second(_second)
@@ -59,6 +55,23 @@ func _conjure() -> void:
 		strength *= FusionBudget.RESONANCE
 	_result.damage = strength / work.strikes()
 	_result.deliveries = [work]
+
+
+## Пара семейств даёт новое творение.
+func _invent() -> WorkDelivery:
+	var manner := FusionManner.of(_first.deliveries[0].family(), _second.deliveries[0].family())
+	_result.noun = manner.noun
+	_result.title = "%s %s и %s" % [manner.noun, _first.essence, _second.essence]
+	_result.description += " " + manner.description
+	_result.gesture = manner.gesture
+	return manner.delivery.amplified(_size, 1.0)
+
+
+## Творение босса остаётся прежним и вбирает чужую природу.
+func _subdue() -> WorkDelivery:
+	_result.is_trophy = true
+	_result.description += " Сила босса сохранила свой нрав и бьёт природой обеих."
+	return _first.deliveries[0].amplified(_size, 1.0)
 
 
 # --- Сосуд ---
