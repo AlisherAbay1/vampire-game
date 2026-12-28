@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/bone_legate.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/charge_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/rift_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/cage_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="7"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/black_blade.tres" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/bone_spears.tres" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/call_of_dead.tres" id="11"]
+[ext_resource type="Script" path="res://actors/enemies/habits/reborn_habit.gd" id="12"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+min_distance = 0.0
+max_distance = 4.2
+damage = 26.0
+windup = 0.3
+cooldown = 1.0
+pose = &"stab"
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+min_distance = 0.0
+max_distance = 3.8
+damage = 30.0
+windup = 0.4
+cooldown = 1.0
+weight = 1.4
+followup = SubResource("r1")
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("4")
+min_distance = 5.0
+max_distance = 18.0
+damage = 30.0
+windup = 0.55
+cooldown = 1.6
+recharge = 5.5
+weight = 1.1
+pose = &"stab"
+speed = 25.0
+width = 1.5
+overshoot = 3.0
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("5")
+min_distance = 4.0
+max_distance = 20.0
+damage = 24.0
+windup = 0.7
+cooldown = 2.2
+recharge = 6.0
+weight = 1.2
+pose = &"slam"
+steps = 7
+step_length = 2.4
+radius = 1.6
+rays = 3
+spread_degrees = 60.0
+look = 2
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("6")
+min_distance = 4.0
+max_distance = 20.0
+damage = 14.0
+windup = 0.8
+cooldown = 2.4
+recharge = 9.0
+pose = &"cast"
+count = 12
+distance = 8.0
+hang = 0.9
+speed = 18.0
+shape = 2
+
+[resource]
+script = ExtResource("1")
+id = &"bone_legate"
+title = "Костяной легат"
+model = ExtResource("2")
+color = Color(0.25, 1, 0.55, 1)
+height = 3.0
+radius = 0.85
+health = 1200.0
+speed = 5.4
+attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r5")])
+habits = Array[GDScript]([ExtResource("12")])
+blood_color = Color(0.7, 0.65, 0.5, 1)
+abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+bonus_health = 24.0
+blood = 46.0
+unlock_kills = 280
+spawn_weight = 0.9

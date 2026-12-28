@@ -9,7 +9,10 @@ const HUMAN_HEIGHT := 1.85
 ## За спиной игрока видна разве что тень, там хватает четверти.
 const FAR := 30.0
 const VERY_FAR := 55.0
-const BEHIND_MARGIN := 5.0
+const BEHIND_MARGIN := 1.5
+## В толпе больше этой границы сдвигаются к камере, но не дальше этой доли.
+const CROWD := 24.0
+const NEAREST_SHARE := 0.4
 ## Время, за которое тело сгорает в пепел.
 const ASH_TIME := 0.9
 
@@ -39,6 +42,9 @@ var _hold := 0.0
 var _skipped := 0.0
 ## Соседи считают кости в разные кадры.
 var _turn := randi() % 4
+## Раз во сколько кадров двигать кости.
+var _step := 1
+var _hidden := false
 
 ## Пружина отдачи: x наклон назад, y в сторону.
 var _recoil := Vector2.ZERO
@@ -61,10 +67,16 @@ func _process(_delta: float) -> void:
 ## Хозяин начинает шаг. Вдали и за спиной плавность не разглядеть.
 func begin_step() -> void:
 	_smoother.begin_step(global_position)
-	var seen := _frame_step() == 1
+	_step = _frame_step()
+	var seen := _step == 1
 	if seen != is_processing():
 		set_process(seen)
 		_figure.position = Vector3.ZERO
+
+
+## Существо за спиной у игрока или на другом конце места.
+func is_out_of_sight() -> bool:
+	return _hidden
 
 
 func setup(data: EnemyData) -> void:
@@ -91,6 +103,21 @@ func setup(data: EnemyData) -> void:
 
 func attack(kind: StringName, windup: float) -> void:
 	_strike.start(kind, windup)
+
+
+## Делает тело призрачным, от 0 до 1. Светящиеся глаза и жилы видны всегда.
+func fade(share: float) -> void:
+	_skin.fade(share)
+
+
+func faded() -> float:
+	return _skin.faded
+
+
+## Часть, висящая на отдельной кости, отваливается: расколотый щит, сбитый шлем.
+func drop_part(bone: String) -> void:
+	if _bones.has(bone):
+		_skeleton.set_bone_pose_scale(_bones[bone], Vector3.ONE * 0.001)
 
 
 func flash() -> void:
@@ -158,7 +185,7 @@ func animate(speed: float, delta: float) -> void:
 	if _frozen or _skeleton == null:
 		return
 	_skipped += delta
-	if (Engine.get_physics_frames() + _turn) % _frame_step() != 0:
+	if (Engine.get_physics_frames() + _turn) % _step != 0:
 		return
 	delta = _skipped
 	_skipped = 0.0
@@ -178,16 +205,20 @@ func animate(speed: float, delta: float) -> void:
 	_place_hips()
 
 
-## Раз во сколько кадров двигать кости.
+## Дальним хватает редкого шага, а совсем далёкие ещё и не отбрасывают тени.
 func _frame_step() -> int:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
 		return 1
 	var to := global_position - camera.global_position
-	if to.dot(-camera.global_basis.z) < -BEHIND_MARGIN:
-		return 4
 	var distance := to.length()
-	return 4 if distance > VERY_FAR else 2 if distance > FAR else 1
+	var share := CROWD / maxf(Targeting.all(get_tree()).size(), CROWD)
+	share = maxf(share, NEAREST_SHARE)
+	_skin.cast_shadow(distance < VERY_FAR * share)
+	_hidden = to.dot(-camera.global_basis.z) < -BEHIND_MARGIN or distance > VERY_FAR
+	if _hidden:
+		return 4
+	return 4 if distance > VERY_FAR * share else 2 if distance > FAR * share else 1
 
 
 func _advance(speed: float, delta: float) -> void:

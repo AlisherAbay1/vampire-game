@@ -22,6 +22,7 @@ extends CanvasLayer
 
 func _ready() -> void:
 	_health.bind(player.health)
+	player.absorber.fed.connect(_health.show_gain)
 	_blood.bind(player)
 	_abilities.bind(player.abilities)
 	player.abilities.gained.connect(_on_ability_gained)
@@ -56,13 +57,16 @@ func _show_lives(left: int) -> void:
 
 
 func _refresh_score() -> void:
+	var countdown := "До босса: %d" % session.kills_to_boss()
+	if session.is_boss_fight():
+		countdown = "Босс вышел на охоту"
 	_score.text = (
-		"Кровь: %s    Побеждено: %s    Поглощено: %s    До босса: %d"
+		"Кровь: %s    Побеждено: %s    Поглощено: %s    %s"
 		% [
 			Amount.brief(session.blood),
 			Amount.brief(session.kills),
 			Amount.brief(session.absorbed),
-			session.kills_to_boss(),
+			countdown,
 		]
 	)
 

@@ -51,6 +51,8 @@ const STEPS_PER_CAST := 3
 ## Сколько ждать, пока долетят последние снаряды и метеоры.
 const CURTAIN_CALL := 100
 const EXTRAS := 9
+## Каждый такой по счёту выходит призрачным: у невидимок своя шкура.
+const GHOSTLY := 7
 const FADE_TIME := 0.4
 
 static var _library: Array[AbilityData] = []
@@ -260,7 +262,10 @@ func _call_extra() -> void:
 	var side := (_next_extra % 5 - 2) * 0.25
 	var way := _run.player.look_forward().rotated(Vector3.UP, side)
 	var data := _location.roster[_next_extra % _location.roster.size()]
-	_run.spawner.spawn(data, _run.player.global_position + way * (6.0 + _next_extra % 3 * 2.0))
+	var place := _run.player.global_position + way * (6.0 + _next_extra % 3 * 2.0)
+	var extra := _run.spawner.spawn(data, place)
+	if _next_extra % GHOSTLY == 0:
+		extra.model.fade(0.5)
 	_next_extra += 1
 
 

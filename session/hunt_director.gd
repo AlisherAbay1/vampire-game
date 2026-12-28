@@ -7,15 +7,10 @@ extends Node
 const ROOF_HEIGHT := 4.5
 ## Сколько секунд на крыше проходит, прежде чем за ним придут те, кто умеет лазать и летать.
 const ROOF_PATIENCE := 3.0
+## Стая выходит плотно: каждый не дальше этого от общей точки.
+const PACK_SPREAD := 2.8
 
-@export_group("Количество")
-@export var start_count := 6
-@export var max_count := 24
-## Раз в столько секунд предел врагов растёт на одного.
-@export var growth_seconds := 12.0
-@export var spawn_interval := 0.8
-## Сколько обычных врагов остаётся во время боя с боссом.
-@export var count_with_boss := 5
+@export var pace := HuntPace.new()
 
 @export_group("Связи")
 @export var session: GameSession
@@ -27,6 +22,9 @@ var roster: Array[EnemyData] = []
 var bosses: Array[BossData] = []
 
 var _dice := RandomNumberGenerator.new()
+## Стая, которая ещё выходит: по одному врагу за кадр, чтобы игра не дёрнулась.
+var _pack: Array[EnemyData] = []
+var _pack_place := Vector3.ZERO
 var _elapsed := 0.0
 var _timer := 0.0
 var _roof_time := 0.0
@@ -43,18 +41,35 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if not active or player.is_dead():
+		_pack.clear()
 		return
 	_elapsed += delta
 	_timer -= delta
+	_release_pack()
 	var on_roof := player.global_position.y > ROOF_HEIGHT
 	_roof_time = _roof_time + delta if on_roof else 0.0
 	if _timer > 0.0:
 		return
-	_timer = spawn_interval
+	_timer = pace.interval(session.kills)
+	pace.watch_frames(Engine.get_frames_per_second())
 	if _is_roof_hunt():
 		_recall_stranded()
-	if Targeting.all(get_tree()).size() < _limit():
-		spawner.spawn(_random_type(), spawner.random_point())
+	_gather_pack()
+
+
+## Собирает стаю на одной улице, но не больше, чем сейчас уместится.
+func _gather_pack() -> void:
+	var room := _limit() - Targeting.all(get_tree()).size()
+	_pack_place = spawner.random_point()
+	for i in mini(pace.pack_size(session.kills, _dice), room):
+		_pack.append(_random_type())
+
+
+func _release_pack() -> void:
+	if _pack.is_empty():
+		return
+	var aside := Vector3.FORWARD.rotated(Vector3.UP, _dice.randf() * TAU)
+	spawner.spawn(_pack.pop_back(), _pack_place + aside * _dice.randf_range(0.0, PACK_SPREAD))
 
 
 ## Чем больше побед, тем крепче следующие враги.
@@ -63,8 +78,9 @@ func _harden() -> void:
 
 
 func _limit() -> int:
-	var limit := mini(start_count + int(_elapsed / growth_seconds), max_count)
-	return mini(limit, count_with_boss + 1) if session.boss else limit
+	if session.is_boss_fight():
+		return pace.limit_with_boss(session.kills)
+	return pace.limit(session.kills, _elapsed)
 
 
 func _is_roof_hunt() -> bool:

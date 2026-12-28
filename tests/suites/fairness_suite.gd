@@ -28,9 +28,8 @@ func _boss(id: String, traits: Array[BossTrait] = []) -> Boss:
 	var boss := spawn_first_boss(data, front(8.0))
 	boss.target = player
 	for habit in traits:
-		habit.boss = boss
 		boss.traits.append(habit)
-		boss.add_child(habit)
+		boss.adopt(habit)
 		habit.on_stage()
 	return boss
 

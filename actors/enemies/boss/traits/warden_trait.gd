@@ -22,7 +22,7 @@ func on_stage() -> void:
 	_call.call_deferred()
 
 
-func soften(amount: float) -> float:
+func soften(amount: float, _hit: Hit) -> float:
 	return amount if _alive().is_empty() else amount * SHIELDED
 
 

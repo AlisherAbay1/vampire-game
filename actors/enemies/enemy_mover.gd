@@ -13,6 +13,10 @@ const SMALL_STEP := 0.8
 const BIG_STEP := 1.2
 ## Раз в столько кадров враг проверяет, не теснят ли его соседи.
 const CROWD_FRAMES := 5
+## Раз в столько кадров враг сверяется с дорогой: вблизи и издали.
+const COURSE_FRAMES := 2
+const FAR_COURSE_FRAMES := 5
+const FAR := 14.0
 
 ## Скорость, которую просит текущее состояние. Сбрасывается каждый кадр.
 var wanted := Vector3.ZERO
@@ -25,6 +29,7 @@ var _climbing := false
 ## Кадр, в который эта тварь пересчитывает давку: у соседей он другой.
 var _crowd_turn := randi() % CROWD_FRAMES
 var _crowd_push := Vector3.ZERO
+var _course := Vector3.ZERO
 
 @onready var _enemy: Enemy = owner
 @onready var _agent: NavigationAgent3D = $"../Agent"
@@ -45,7 +50,7 @@ func begin_frame() -> void:
 
 
 func finish_frame(delta: float) -> void:
-	var move := wanted * _enemy.status.speed_scale()
+	var move := wanted * _enemy.pace()
 	_enemy.velocity.x = move.x + _knockback.x
 	_enemy.velocity.z = move.z + _knockback.z
 	if _is_flying():
@@ -57,7 +62,15 @@ func finish_frame(delta: float) -> void:
 	else:
 		_enemy.velocity.y -= GRAVITY * delta
 	_knockback = _knockback.move_toward(Vector3.ZERO, 30.0 * delta)
+	_slide(delta)
+
+
+## Движок двигает тело ровно на один шаг физики. Пропустивший шаг проходит за раз два.
+func _slide(delta: float) -> void:
+	var steps := delta / _enemy.get_physics_process_delta_time()
+	_enemy.velocity *= steps
 	_enemy.move_and_slide()
+	_enemy.velocity /= steps
 
 
 ## Чем крупнее тварь, тем труднее её сдвинуть.
@@ -65,6 +78,11 @@ func push(force: Vector3) -> void:
 	var weight := maxf(_enemy.data.radius / 0.4, 1.0)
 	_knockback = Vector3(force.x, 0, force.z) / weight
 	_enemy.velocity.y = maxf(_enemy.velocity.y, force.y / weight)
+
+
+## Бросок в сторону по собственной воле: вес тела ему не помеха.
+func dash(force: Vector3) -> void:
+	_knockback = Vector3(force.x, 0, force.z)
 
 
 func approach(delta: float) -> void:
@@ -110,12 +128,17 @@ func _is_near_ground() -> bool:
 
 func _path_direction(delta: float) -> Vector3:
 	_repath -= delta
+	var to := _enemy.senses.to_target()
+	var rest := COURSE_FRAMES if to.length_squared() < FAR * FAR else FAR_COURSE_FRAMES
+	if _course and (Engine.get_physics_frames() + _crowd_turn) % rest != 0:
+		return _course
 	if _repath <= 0.0:
 		_repath = REPATH_TIME
 		_agent.target_position = _enemy.target.global_position
 	var dir := _agent.get_next_path_position() - _enemy.global_position
 	dir.y = 0.0
-	return (_enemy.senses.to_target() if dir.length() < 0.05 else dir).normalized()
+	_course = (to if dir.length() < 0.05 else dir).normalized()
+	return _course
 
 
 ## Напрямик к цели, а если впереди стена, сперва вверх через крышу.
@@ -139,7 +162,7 @@ func _separation() -> Vector3:
 	_crowd_push = Vector3.ZERO
 	var here := _enemy.global_position
 	var personal := 0.8 + _enemy.data.radius
-	for other in Targeting.all(get_tree()):
+	for other in Targeting.neighbours(get_tree(), here):
 		var away := here - other.global_position
 		away.y = 0.0
 		var spacing := personal + other.data.radius

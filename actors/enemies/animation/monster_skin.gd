@@ -4,6 +4,9 @@ extends RefCounted
 
 const FLASH_FADE := 6.0
 
+## Насколько тело прозрачно: 0 обычное, 1 невидимое.
+var faded := 0.0
+
 var _mesh: MeshInstance3D
 var _overlay := StandardMaterial3D.new()
 var _flash := 0.0
@@ -23,6 +26,21 @@ func update(delta: float) -> void:
 	if _flash > 0.0:
 		_flash = move_toward(_flash, 0.0, delta * FLASH_FADE)
 		_refresh()
+
+
+func cast_shadow(casts: bool) -> void:
+	var setting := GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	_mesh.cast_shadow = setting if casts else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func fade(share: float) -> void:
+	if share > 0.0 and faded <= 0.0:
+		CreatureSkin.haunt(_mesh)
+	elif share <= 0.0 and faded > 0.0:
+		CreatureSkin.apply(_mesh)
+	faded = share
+	if faded > 0.0:
+		_mesh.set_instance_shader_parameter(&"fade", faded)
 
 
 func flash() -> void:

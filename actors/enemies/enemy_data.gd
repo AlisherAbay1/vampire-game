@@ -12,6 +12,8 @@ enum Travel { GROUND, WALLS, AIR }
 const BIG_RADIUS := 0.6
 ## Столько побед после знакомства тварь встречается в полную силу.
 const FRESH_KILLS := 60.0
+## Насколько круто старые типы вытесняются новыми.
+const STALENESS := 1.5
 ## Крупнее взрыв природы закрыл бы улицу целиком.
 const MAX_ERUPTION := 4.5
 
@@ -36,6 +38,9 @@ const MAX_ERUPTION := 4.5
 
 @export_group("Бой")
 @export var attacks: Array[EnemyAttack] = []
+
+## Повадки помимо ударов, из actors/enemies/habits.
+@export var habits: Array[GDScript] = []
 
 @export_group("Гибель")
 ## На кого распадается, если его убить, а не поглотить.
@@ -80,10 +85,10 @@ func is_big() -> bool:
 	return radius >= BIG_RADIUS
 
 
-## Насколько часто появляется после стольких побед: слабые понемногу уступают место новым.
+## Насколько часто появляется после стольких побед: слабые уступают место сильным насовсем.
 func spawn_chance(kills: int) -> float:
-	var stale := maxf(kills - unlock_kills - FRESH_KILLS, 0.0) / FRESH_KILLS
-	return spawn_weight / (1.0 + stale)
+	var freshness := minf((unlock_kills + FRESH_KILLS) / maxf(kills, 1.0), 1.0)
+	return spawn_weight * pow(freshness, STALENESS)
 
 
 ## Достанет ли существо того, кто стоит на крыше.

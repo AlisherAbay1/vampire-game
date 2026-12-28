@@ -1,0 +1,113 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/onryo.glb" id="2"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/blink_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/pool_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/wave_attack.gd" id="7"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="8"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/grave_hands.tres" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/spirit_wave.tres" id="11"]
+[ext_resource type="Resource" path="res://abilities/data/mirage.tres" id="12"]
+[ext_resource type="Script" path="res://actors/enemies/habits/chill_habit.gd" id="13"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+kind = 3
+duration = 0.8
+strength = 1.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+min_distance = 0.0
+max_distance = 3.4
+damage = 26.0
+windup = 0.4
+cooldown = 1.2
+pose = &"claws"
+statuses = Array[ExtResource("3")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+min_distance = 7.0
+max_distance = 26.0
+damage = 0.0
+windup = 0.5
+cooldown = 0.5
+recharge = 6.0
+weight = 1.2
+pose = &"cast"
+gap = 2.2
+pause = 0.6
+followup = SubResource("r2")
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("3")
+kind = 5
+duration = 1.0
+strength = 0.5
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("6")
+min_distance = 4.0
+max_distance = 18.0
+damage = 9.0
+windup = 0.6
+cooldown = 2.2
+recharge = 6.0
+weight = 1.2
+pose = &"cast"
+count = 2
+scatter = 3.0
+radius = 3.0
+duration = 4.5
+look = 6
+accent = Color(0.5, 0.8, 1, 1)
+statuses = Array[ExtResource("3")]([SubResource("r4")])
+
+[sub_resource type="Resource" id="r6"]
+script = ExtResource("7")
+min_distance = 3.0
+max_distance = 17.0
+damage = 20.0
+windup = 0.8
+cooldown = 2.2
+recharge = 6.0
+weight = 1.1
+pose = &"roar"
+reach = 16.0
+speed = 11.0
+waves = 2
+wave_gap = 0.7
+
+[sub_resource type="Resource" id="r7"]
+script = ExtResource("4")
+min_distance = 0.0
+max_distance = 2.8
+damage = 22.0
+windup = 0.4
+cooldown = 1.1
+pose = &"claws"
+
+[resource]
+script = ExtResource("1")
+id = &"onryo"
+title = "Онрё"
+model = ExtResource("2")
+gait = 1
+color = Color(0.55, 0.85, 1, 1)
+height = 2.4
+radius = 0.45
+health = 640.0
+speed = 4.6
+attacks = Array[ExtResource("8")]([SubResource("r3"), SubResource("r5"), SubResource("r6"), SubResource("r7")])
+habits = Array[GDScript]([ExtResource("13")])
+blood_color = Color(0.4, 0.6, 0.8, 1)
+abilities = Array[ExtResource("9")]([ExtResource("10"), ExtResource("11"), ExtResource("12")])
+bonus_health = 18.0
+blood = 34.0
+unlock_kills = 185
+spawn_weight = 1.1

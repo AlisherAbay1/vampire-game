@@ -20,7 +20,7 @@ const BREATH := 1.0
 
 var stage := 0
 var guard := BossGuard.new()
-## Повадки, с которыми он пришёл. Назначает EnemySpawner.
+## Повадки, с которыми он пришёл. Назначает EnemySpawner до выхода босса.
 var traits: Array[BossTrait] = []
 
 ## Сколько коронных приёмов стадия уже показала.
@@ -40,8 +40,7 @@ func _ready() -> void:
 	attack_cooldown = 1.0
 	model.attack(&"roar", 1.0)
 	for habit in traits:
-		habit.boss = self
-		add_child(habit)
+		adopt(habit)
 		habit.on_stage()
 
 
@@ -78,10 +77,8 @@ func weak_share() -> float:
 	return 0.0
 
 
-func soften(amount: float) -> float:
-	for habit in traits:
-		amount = habit.soften(amount)
-	return guard.soften(amount, health.maximum)
+func soften(amount: float, hit: Hit = null) -> float:
+	return guard.soften(super(amount, hit), health.maximum)
 
 
 ## Чем меньше здоровья, тем чаще удары.
@@ -112,9 +109,19 @@ func miss() -> void:
 		_breath_left = 0.0
 
 
+## Сила босса заживляет все раны разом.
+func nourishment() -> float:
+	return INF
+
+
 func exhaust() -> void:
 	status.clear()
 	states.transition(&"Transform" if stage < stage_count() - 1 else &"Weakened")
+
+
+## Босс один, и каждый его шаг на счету.
+func _may_skip_step() -> bool:
+	return false
 
 
 ## Цель к этому мигу уже выбрана заново: прежняя могла исчезнуть.

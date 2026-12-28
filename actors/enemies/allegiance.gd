@@ -40,6 +40,7 @@ func enthrall(seconds: float, strength: float) -> void:
 	_body.add_to_group(THRALLS)
 	_body.collision_layer = Layers.ALLIES
 	_body.collision_mask = Layers.WORLD | Layers.ENEMIES | Layers.ALLIES
+	_body.drop_habits()
 	_body.model.set_aura(aura())
 	_look_left = 0.0
 

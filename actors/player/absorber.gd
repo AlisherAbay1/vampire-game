@@ -3,10 +3,11 @@ extends Node
 ## Поглощение ослабленных врагов: лечит и отдаёт их способности.
 
 signal started
+## Сколько здоровья на самом деле прибавилось.
+signal fed(amount: float)
 
 @export var reach := 4.0
 @export var duration := 0.8
-@export var heal := 25.0
 
 var _victim: Enemy = null
 var _time_left := 0.0
@@ -55,12 +56,19 @@ func update(delta: float) -> void:
 
 func _finish() -> void:
 	var data := _victim.data
+	var nourishment := _victim.nourishment()
 	_victim.finish_absorption()
 	_victim = null
 	if data.bonus_health > 0.0:
 		_player.health.raise_maximum(data.bonus_health)
 		EventBus.notice.emit("+%d к запасу здоровья" % int(data.bonus_health), data.color)
-	_player.health.heal(heal)
+	_drink(nourishment)
 	var ability := data.pick_ability(_player.abilities)
 	if ability:
 		_player.abilities.learn(ability)
+
+
+func _drink(nourishment: float) -> void:
+	var before := _player.health.current
+	_player.health.heal(nourishment)
+	fed.emit(_player.health.current - before)

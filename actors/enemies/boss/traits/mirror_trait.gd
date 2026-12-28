@@ -26,7 +26,7 @@ func is_shining() -> bool:
 	return _shining > 0.0
 
 
-func soften(amount: float) -> float:
+func soften(amount: float, _hit: Hit) -> float:
 	if not is_shining():
 		return amount
 	if _answer_left <= 0.0 and is_awake():

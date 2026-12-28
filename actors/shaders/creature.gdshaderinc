@@ -57,6 +57,13 @@ float relief(vec3 p) {
 
 void fragment() {
 	vec3 p = vec3(UV, UV2.x);
+#ifdef GHOST
+	vec2 cell = floor(mod(FRAGCOORD.xy, 4.0));
+	float lattice = fract(52.98 * fract(dot(cell, vec2(0.0671, 0.5837))));
+	if (lattice < fade) {
+		discard;
+	}
+#endif
 #ifdef ASH
 	float grain = mottle(p * 16.0) * 0.6 + mottle(p * 45.0) * 0.4;
 	if (grain < burnt) {

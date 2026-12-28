@@ -20,7 +20,7 @@ func take(hit: Hit) -> void:
 	_body.model.flinch(hit.push, hit.amount / maxf(_body.health.maximum, 1.0) * 6.0)
 	Fx.blood(_body.get_parent(), _place(hit), hit.push, data.blood_color, 0.6 + data.radius)
 	EventBus.enemy_hurt.emit(_body, hit)
-	_lose_health(_body.soften(hit.amount))
+	_lose_health(_body.soften(hit.amount, hit))
 
 
 ## Место раны: на поверхности тела со стороны удара.
@@ -35,7 +35,7 @@ func _place(hit: Hit) -> Vector3:
 func _lose_health(amount: float) -> void:
 	var health := _body.health
 	_body.model.flash()
-	if _body.allegiance.is_thrall:
+	if _body.allegiance.is_thrall or _body.is_phantom():
 		health.damage(amount)
 		if health.current <= 0.0:
 			_body.perish()

@@ -6,6 +6,15 @@ extends Actor
 const WEAK_SHARE := 0.3
 ## На какую долю роста затягивает трясина.
 const MIRE_DEPTH := 0.4
+## Столько здоровья получит поглотивший за каждый корень из здоровья жертвы.
+const NOURISHMENT := 2.0
+## Рядом со знаменем враг быстрее, чаще бьёт и крепче.
+const INSPIRED_SPEED := 1.25
+const INSPIRED_TEMPO := 0.7
+const INSPIRED_WOUNDS := 0.65
+const PHANTOM_LOOK := 0.45
+## Во столько раз быстрее трясины ныряет под землю тот, кто умеет.
+const DIVING_HASTE := 5.0
 
 @export var data: EnemyData
 
@@ -15,9 +24,20 @@ var spawner: EnemySpawner
 var toughness := 1.0
 ## Множитель урона, у боссов растёт от раза к разу.
 var might := 1.0
+var habits: Array[Habit] = []
 ## На кого охотится. Выбирает Allegiance.
 var target: Actor
 var attack_cooldown := 0.0
+## На сколько метров ушёл под землю по своей воле.
+var sunk := 0.0
+
+## Время шагов, пропущенных за спиной у вампира.
+var _owed := 0.0
+var _parity := randi() % 2
+## Сколько ещё продержится призрак. У настоящих врагов бесконечность.
+var _haunting_left := INF
+var _inspired_left := 0.0
+var _inspired_by := Color.TRANSPARENT
 
 @onready var health: HealthComponent = $Health
 @onready var status: StatusComponent = $Status
@@ -37,12 +57,21 @@ func _ready() -> void:
 	hint.visible = false
 	status.changed.connect(_on_status_changed)
 	apply_data(data)
+	for kind in data.habits:
+		adopt(kind.new())
 	states.start()
 
 
 func _physics_process(delta: float) -> void:
 	model.begin_step()
+	if _may_skip_step():
+		_owed = delta
+		return
+	delta += _owed
+	_owed = 0.0
 	allegiance.update(delta)
+	_calm_down(delta)
+	_wane(delta)
 	_react()
 	mover.begin_frame()
 	attack_cooldown -= delta
@@ -117,21 +146,80 @@ func take_hit(hit: Hit) -> void:
 
 
 func is_vulnerable() -> bool:
-	return is_alive()
+	return is_alive() and not states.is_in(&"Buried")
 
 
-## Сколько урона дойдёт до здоровья. Обычный враг принимает всё.
-func soften(amount: float) -> float:
-	return amount
+## Это только призрак настоящего врага: ни награды, ни крови с него не взять.
+func haunt(seconds: float) -> void:
+	_haunting_left = seconds
+	model.fade(PHANTOM_LOOK)
+
+
+func is_phantom() -> bool:
+	return _haunting_left < INF
+
+
+## Сколько урона дойдёт до здоровья. hit пустой, когда ранит горение или яд.
+func soften(amount: float, hit: Hit = null) -> float:
+	for habit in habits:
+		amount = habit.soften(amount, hit)
+	return amount * (INSPIRED_WOUNDS if is_inspired() else 1.0)
 
 
 ## Во сколько раз короче паузы между ударами.
 func tempo() -> float:
-	return 1.0
+	return INSPIRED_TEMPO if is_inspired() else 1.0
+
+
+## Во сколько раз быстрее обычного двигается.
+func pace() -> float:
+	return status.speed_scale() * (INSPIRED_SPEED if is_inspired() else 1.0)
 
 
 func strength() -> float:
 	return might
+
+
+func adopt(habit: Habit) -> void:
+	habit.body = self
+	habits.append(habit)
+	add_child(habit)
+
+
+## Слуга служит хозяину, а не своим привычкам.
+func drop_habits() -> void:
+	for habit in habits:
+		habit.queue_free()
+	habits.clear()
+	model.fade(0.0)
+
+
+## Знаменосец поблизости. Кромка цвета знамени показывает, кого он подбодрил.
+func inspire(seconds: float, color: Color) -> void:
+	var was_inspired := is_inspired()
+	_inspired_left = seconds
+	_inspired_by = color
+	if not was_inspired:
+		_refresh_aura()
+
+
+func is_inspired() -> bool:
+	return _inspired_left > 0.0
+
+
+func _wane(delta: float) -> void:
+	_haunting_left -= delta
+	if _haunting_left <= 0.0 and is_alive():
+		perish()
+
+
+func _calm_down(delta: float) -> void:
+	if not is_inspired():
+		return
+	_inspired_left -= delta
+	if not is_inspired():
+		_inspired_by = Color.TRANSPARENT
+		_refresh_aura()
 
 
 ## При такой доле здоровья враг слабеет.
@@ -153,6 +241,16 @@ func rise_from_ground() -> void:
 	Fx.pillar(get_parent(), global_position, glow, data.color, 0.9 + data.radius, 7.0)
 
 
+## Кого не видно, тот шагает через кадр, зато сразу за двоих. Толпа вокруг вампира
+## стоит процессору вдвое меньше, а сам он ничего не замечает.
+func _may_skip_step() -> bool:
+	return (
+		_owed == 0.0
+		and model.is_out_of_sight()
+		and (Engine.get_physics_frames() + _parity) % 2 == 0
+	)
+
+
 ## Что существо делает по собственной воле раньше любого состояния. Нужно боссам.
 func _react() -> void:
 	pass
@@ -160,15 +258,21 @@ func _react() -> void:
 
 ## Трясина затягивает, а воскрешённый поднимается из-под земли.
 func _sink(delta: float) -> void:
-	var depth := 0.0
+	var depth := sunk * data.height
 	if status.has(StatusEffect.Kind.MIRE):
-		depth = data.height * MIRE_DEPTH
-	model.position.y = move_toward(model.position.y, -depth, data.height * delta)
+		depth = maxf(depth, data.height * MIRE_DEPTH)
+	var haste := DIVING_HASTE if sunk > 0.0 or model.position.y < -data.height * 0.8 else 1.0
+	model.position.y = move_toward(model.position.y, -depth, data.height * haste * delta)
 
 
 func _on_status_changed() -> void:
 	model.set_frozen(status.is_immobilized())
-	model.set_aura(allegiance.aura())
+	_refresh_aura()
+
+
+func _refresh_aura() -> void:
+	var aura := allegiance.aura()
+	model.set_aura(aura if aura.a > 0.0 else _inspired_by)
 
 
 ## Здоровье кончилось: обычный враг слабеет и ждёт, пока его поглотят или добьют.
@@ -177,6 +281,11 @@ func exhaust() -> void:
 
 
 # --- Поглощение ---
+
+
+## Чем сильнее жертва, тем сытнее: культист лечит немного, а дракон впятеро больше.
+func nourishment() -> float:
+	return NOURISHMENT * sqrt(data.health)
 
 
 func start_absorption() -> void:
@@ -192,4 +301,6 @@ func finish_absorption() -> void:
 
 ## Победа засчитана: врага добили или поглотили.
 func defeat(absorbed: bool) -> void:
+	for habit in habits:
+		habit.on_defeat(absorbed)
 	EventBus.enemy_defeated.emit(self, absorbed)

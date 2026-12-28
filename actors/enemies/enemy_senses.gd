@@ -72,12 +72,12 @@ func gaze() -> Vector2:
 
 
 func in_attack_range(distance: float) -> bool:
-	return _body.data.attacks.any(
-		func(attack: EnemyAttack) -> bool:
-			# Дальние приёмы с минимальной дистанцией не повод стоять и ждать перезарядки.
-			var ready := _body.attack_cooldown <= 0.0 or attack.min_distance <= 0.0
-			return ready and _can_use(attack, distance)
-	)
+	var is_ready := _body.attack_cooldown <= 0.0
+	for attack in _body.data.attacks:
+		# Дальние приёмы с минимальной дистанцией не повод стоять и ждать перезарядки.
+		if (is_ready or attack.min_distance <= 0.0) and _can_use(attack, distance):
+			return true
+	return false
 
 
 ## Случайная из подходящих атак с учётом их веса.
@@ -91,8 +91,8 @@ func pick_attack(distance: float) -> EnemyAttack:
 
 ## Луч зрения дорогой, поэтому он проверяется последним.
 func _can_use(attack: EnemyAttack, distance: float) -> bool:
-	if _body.allegiance.fights_monsters() and not attack.suits_thralls():
+	if not attack.fits(distance) or attack in _spent or not attack.is_wanted(_body):
 		return false
-	if attack in _spent or not attack.fits(distance) or not attack.is_wanted(_body):
+	if _body.allegiance.fights_monsters() and not attack.suits_thralls():
 		return false
 	return not attack.needs_sight() or sees_target()

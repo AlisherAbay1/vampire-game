@@ -17,6 +17,9 @@ import boss_reaper
 import boss_shogun
 import bosses
 import city_beasts
+import deep_city
+import deep_hell
+import deep_snow
 import snow_beasts
 import enemies
 import hell_beasts
@@ -111,7 +114,7 @@ def arms(beast=False):
 
 MAKERS = {
     maker.__name__: maker
-    for maker in (*boss_corn.ALL, *boss_hydra.ALL, *boss_pharaoh.ALL, *boss_clock.ALL, *boss_reaper.ALL, *boss_shogun.ALL, *boss_queen.ALL, *city_beasts.ALL, *snow_beasts.ALL, *hell_beasts.ALL, *bosses.ALL, *night_enemies.ALL, *wild_enemies.ALL, *enemies.ALL, *servants.ALL, *weapons.ALL, arms, beast_arms)
+    for maker in (*boss_corn.ALL, *boss_hydra.ALL, *boss_pharaoh.ALL, *boss_clock.ALL, *boss_reaper.ALL, *boss_shogun.ALL, *boss_queen.ALL, *city_beasts.ALL, *deep_city.ALL, *deep_snow.ALL, *deep_hell.ALL, *snow_beasts.ALL, *hell_beasts.ALL, *bosses.ALL, *night_enemies.ALL, *wild_enemies.ALL, *enemies.ALL, *servants.ALL, *weapons.ALL, arms, beast_arms)
 }
 
 

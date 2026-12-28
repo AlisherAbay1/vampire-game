@@ -30,6 +30,20 @@ func spawn(data: EnemyData, at: Vector3) -> Enemy:
 	return enemy
 
 
+## Призрак существа: облик и удары те же, но рассыпается от первой раны и ничего не оставляет.
+func spawn_phantom(data: EnemyData, at: Vector3, might: float, seconds: float) -> Enemy:
+	var shade: EnemyData = data.duplicate()
+	shade.health = 1.0
+	shade.habits = []
+	shade.attacks = data.attacks.filter(
+		func(attack: EnemyAttack) -> bool: return attack.is_harmful() and attack.title == ""
+	)
+	var phantom := spawn(shade, at)
+	phantom.might = might
+	phantom.haunt(seconds)
+	return phantom
+
+
 func spawn_boss(data: BossData, at: Vector3) -> Boss:
 	var boss: Boss = boss_scene.instantiate()
 	boss.boss_data = data

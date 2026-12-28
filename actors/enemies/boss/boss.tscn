@@ -8,11 +8,11 @@
 [node name="Boss" instance=ExtResource("1")]
 script = ExtResource("2")
 
-[node name="Weakened" parent="States" index="3"]
+[node name="Weakened" parent="States" index="5"]
 duration = 0.0
 
-[node name="Transform" type="Node" parent="States" index="6"]
+[node name="Transform" type="Node" parent="States" index="8"]
 script = ExtResource("3")
 
-[node name="Winded" type="Node" parent="States" index="7"]
+[node name="Winded" type="Node" parent="States" index="9"]
 script = ExtResource("4")

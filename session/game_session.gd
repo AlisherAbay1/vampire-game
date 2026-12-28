@@ -5,8 +5,10 @@ extends Node
 signal score_changed
 signal boss_due
 
-## Через сколько побед выходит босс.
+## Через сколько побед выходит первый босс.
 @export var kills_per_boss := 100
+## Каждый босс сильнее прошлого, поэтому и времени на подготовку больше: на столько побед.
+@export var kills_step := 25
 
 ## Победы: и убитые, и поглощённые.
 var kills := 0
@@ -14,17 +16,21 @@ var absorbed := 0
 ## Кровь, добытая за забег. В копилку уходит в конце.
 var blood := 0
 var boss: Boss = null
+var bosses_beaten := 0
 
 ## Сколько крови уже лежит в копилке.
 var _banked := 0
-var _next_boss := 0
+## Сколько побед осталось до босса. Пока босс жив, счёт стоит.
+var _to_boss := 0
+## Срок вышел, босс уже в пути.
+var _is_boss_called := false
 var _finished := false
 
 
 func _ready() -> void:
-	_next_boss = kills_per_boss
+	_to_boss = kills_per_boss
 	EventBus.enemy_defeated.connect(_on_enemy_defeated)
-	EventBus.boss_appeared.connect(func(new_boss: Boss) -> void: boss = new_boss)
+	EventBus.boss_appeared.connect(_on_boss_appeared)
 
 
 ## Закрыли окно посреди забега: добыча всё равно остаётся у игрока.
@@ -34,7 +40,11 @@ func _notification(what: int) -> void:
 
 
 func kills_to_boss() -> int:
-	return maxi(_next_boss - kills, 0)
+	return _to_boss
+
+
+func is_boss_fight() -> bool:
+	return _is_boss_called or boss != null
 
 
 ## Во сколько раз крепче враги на этом этапе партии.
@@ -61,17 +71,37 @@ func _bank() -> void:
 	_banked = blood
 
 
+func _on_boss_appeared(new_boss: Boss) -> void:
+	boss = new_boss
+	_is_boss_called = false
+	score_changed.emit()
+
+
 func _on_enemy_defeated(enemy: Enemy, was_absorbed: bool) -> void:
 	kills += 1
 	blood += ceili(enemy.data.blood * (0.4 if was_absorbed else 0.2))
 	if was_absorbed:
 		absorbed += 1
 	if enemy == boss:
-		EventBus.boss_defeated.emit(boss)
-		boss = null
-		# До следующего босса далеко: если игра вылетит, пропадёт только остаток.
-		_bank()
-	if boss == null and kills >= _next_boss:
-		_next_boss += kills_per_boss
-		boss_due.emit()
+		_end_boss_fight()
+	elif not is_boss_fight():
+		_count_to_boss()
 	score_changed.emit()
+
+
+## Отсчёт до следующего босса начинается только теперь.
+func _end_boss_fight() -> void:
+	var beaten := boss
+	boss = null
+	bosses_beaten += 1
+	_to_boss = kills_per_boss + kills_step * bosses_beaten
+	EventBus.boss_defeated.emit(beaten)
+	# До следующего босса далеко: если игра вылетит, пропадёт только остаток.
+	_bank()
+
+
+func _count_to_boss() -> void:
+	_to_boss -= 1
+	if _to_boss <= 0:
+		_is_boss_called = true
+		boss_due.emit()

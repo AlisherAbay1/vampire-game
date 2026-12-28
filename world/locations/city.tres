@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LocationData" load_steps=53 format=3]
+[gd_resource type="Resource" script_class="LocationData" load_steps=64 format=3]
 
 [ext_resource type="Script" path="res://world/blocks/city/plaza_block.gd" id="1"]
 [ext_resource type="Script" path="res://world/blocks/city/residential_block.gd" id="2"]
@@ -52,6 +52,17 @@
 [ext_resource type="Resource" path="res://actors/enemies/boss/data/corn/corn.tres" id="50"]
 [ext_resource type="Resource" path="res://actors/enemies/boss/data/clock/clock.tres" id="51"]
 [ext_resource type="Resource" path="res://actors/enemies/boss/data/reaper/reaper.tres" id="52"]
+[ext_resource type="Resource" path="res://actors/enemies/data/bomber.tres" id="53"]
+[ext_resource type="Resource" path="res://actors/enemies/data/tower_guard.tres" id="54"]
+[ext_resource type="Resource" path="res://actors/enemies/data/shikigami.tres" id="55"]
+[ext_resource type="Resource" path="res://actors/enemies/data/chain_fiend.tres" id="56"]
+[ext_resource type="Resource" path="res://actors/enemies/data/banner_lord.tres" id="57"]
+[ext_resource type="Resource" path="res://actors/enemies/data/alley_stalker.tres" id="58"]
+[ext_resource type="Resource" path="res://actors/enemies/data/locust_lord.tres" id="59"]
+[ext_resource type="Resource" path="res://actors/enemies/data/witch.tres" id="60"]
+[ext_resource type="Resource" path="res://actors/enemies/data/bone_legate.tres" id="61"]
+[ext_resource type="Resource" path="res://actors/enemies/data/automaton.tres" id="62"]
+[ext_resource type="Resource" path="res://actors/enemies/data/blood_matriarch.tres" id="63"]
 
 [resource]
 script = ExtResource("13")
@@ -71,5 +82,5 @@ environment = ExtResource("15")
 light_color = Color(0.78, 0.66, 0.95, 1)
 light_energy = 0.75
 weather = 0
-roster = Array[ExtResource("16")]([ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("22"), ExtResource("23"), ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("27"), ExtResource("28"), ExtResource("29"), ExtResource("30"), ExtResource("31"), ExtResource("32"), ExtResource("33"), ExtResource("34"), ExtResource("35"), ExtResource("40"), ExtResource("41"), ExtResource("42"), ExtResource("43"), ExtResource("44"), ExtResource("45"), ExtResource("46"), ExtResource("47"), ExtResource("48"), ExtResource("49")])
+roster = Array[ExtResource("16")]([ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("22"), ExtResource("23"), ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("27"), ExtResource("28"), ExtResource("29"), ExtResource("30"), ExtResource("31"), ExtResource("32"), ExtResource("33"), ExtResource("34"), ExtResource("35"), ExtResource("40"), ExtResource("41"), ExtResource("42"), ExtResource("43"), ExtResource("44"), ExtResource("45"), ExtResource("46"), ExtResource("47"), ExtResource("48"), ExtResource("49"), ExtResource("53"), ExtResource("54"), ExtResource("55"), ExtResource("56"), ExtResource("57"), ExtResource("58"), ExtResource("59"), ExtResource("60"), ExtResource("61"), ExtResource("62"), ExtResource("63")])
 bosses = Array[ExtResource("36")]([ExtResource("50"), ExtResource("37"), ExtResource("38"), ExtResource("39"), ExtResource("51"), ExtResource("52")])

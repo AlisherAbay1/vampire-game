@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/shikigami.glb" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="3"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/cage_attack.gd" id="4"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/melee_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="7"]
+[ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
+[ext_resource type="Resource" path="res://abilities/data/mirage.tres" id="9"]
+[ext_resource type="Resource" path="res://abilities/data/blade_rain.tres" id="10"]
+[ext_resource type="Resource" path="res://abilities/data/petals.tres" id="11"]
+[ext_resource type="Script" path="res://actors/enemies/habits/phase_habit.gd" id="12"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("3")
+min_distance = 4.0
+max_distance = 24.0
+damage = 13.0
+windup = 0.4
+cooldown = 1.5
+weight = 1.5
+pose = &"cast"
+count = 5
+spread_degrees = 44.0
+speed = 17.0
+size = 0.2
+shape = 1
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("4")
+min_distance = 4.0
+max_distance = 18.0
+damage = 12.0
+windup = 0.7
+cooldown = 2.4
+recharge = 8.0
+pose = &"cast"
+count = 10
+distance = 6.5
+hang = 0.9
+speed = 14.0
+shape = 1
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("5")
+kind = 2
+duration = 3.0
+strength = 4.0
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("6")
+min_distance = 0.0
+max_distance = 2.6
+damage = 18.0
+windup = 0.3
+cooldown = 1.0
+statuses = Array[ExtResource("5")]([SubResource("r3")])
+
+[resource]
+script = ExtResource("1")
+id = &"shikigami"
+title = "Бумажный сикигами"
+model = ExtResource("2")
+gait = 1
+color = Color(1, 0.3, 0.2, 1)
+height = 2.0
+radius = 0.45
+health = 300.0
+speed = 6.6
+travel = 2
+flight_height = 1.4
+attacks = Array[ExtResource("7")]([SubResource("r1"), SubResource("r2"), SubResource("r4")])
+habits = Array[GDScript]([ExtResource("12")])
+blood_color = Color(0.95, 0.92, 0.82, 1)
+abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
+bonus_health = 14.0
+blood = 22.0
+unlock_kills = 115
+spawn_weight = 1.4

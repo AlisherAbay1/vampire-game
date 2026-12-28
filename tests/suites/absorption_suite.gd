@@ -53,10 +53,14 @@ func _can_be_absorbed(data: EnemyData) -> void:
 	_dismiss_minions(enemy)
 	# Яд от последнего укуса не должен спорить с лечением.
 	player.status.clear()
+	player.health.setup(1000.0)
+	health_before = player.health.maximum
 	player.health.restore(50.0)
+	var due := enemy.nourishment() + data.bonus_health
 	player.absorber.start()
 	await wait(1.0)
-	check("%s: поглощение лечит" % data.title, player.health.current > 50.0)
+	var gained := player.health.current - 50.0
+	check("%s: лечит по силе, на %d" % [data.title, gained], gained >= due and gained < due + 6.0)
 	if data.bonus_health > 0.0:
 		check("%s: растёт запас здоровья" % data.title, player.health.maximum > health_before)
 	if not data.abilities.is_empty():
