@@ -9,6 +9,7 @@ func run() -> void:
 	make_player_immortal()
 	_every_pair_has_a_manner()
 	_every_fusion_is_one_power()
+	_cast_leaves_memory()
 	await _every_manner_hurts()
 	await _touches_work()
 	await _guest_waits_for_the_finisher()
@@ -56,6 +57,18 @@ func _every_fusion_is_one_power() -> void:
 	check("не переносит, если не умели части %s" % [strangers.slice(0, 3)], strangers.is_empty())
 	check("сила слияния держится у суммы частей %s" % [weak.slice(0, 3)], weak.is_empty())
 	check("разных слияний тысячи (%d)" % names.size(), names.size() > 3000)
+
+
+## Применение и прикосновение не должны держать друг друга: иначе каждое слияние остаётся
+## в памяти до конца игры, а при выходе она падает.
+func _cast_leaves_memory() -> void:
+	var fusion := AbilityFusion.combine(
+		ability_data("fire"), ability_data("ice_lances"), FusionPath.default()
+	)
+	var context := CastContext.new(player, AbilityInstance.new(fusion))
+	var ghost: WeakRef = weakref(context)
+	context = null
+	check("применённое слияние уходит из памяти", ghost.get_ref() == null)
 
 
 func _is_step(ability: AbilityData) -> bool:
@@ -121,7 +134,7 @@ func _touches_work() -> void:
 func _touch(elements: Array[AbilityData.Element]) -> ElementTouch:
 	var ability := AbilityData.new()
 	ability.touches = elements
-	return ElementTouch.new(CastContext.new(player, AbilityInstance.new(ability)))
+	return ElementTouch.new(player, ability)
 
 
 ## Сила внутри меча не срабатывает сама: её отпускает последний удар серии.

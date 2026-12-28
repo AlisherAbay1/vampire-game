@@ -32,7 +32,7 @@ func _init(
 	level = instance.level
 	damage = ability.damage_at(level) * _strength(player) * power
 	if not ability.touches.is_empty():
-		_touch = ElementTouch.new(self)
+		_touch = ElementTouch.new(caster, ability)
 
 
 ## Та же способность, но часть её груза срабатывает в этой точке.
