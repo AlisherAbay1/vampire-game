@@ -84,15 +84,17 @@ func jump(boost := 1.0) -> void:
 	jumped.emit()
 
 
-## Рывок по направлению движения или взгляда. on_hit(enemy, dir) вызывается раз на врага.
-func dash(speed: float, time: float, width: float, on_hit: Callable) -> void:
+## Рывок по направлению движения или взгляда, если way не задан.
+## on_hit(enemy, dir) вызывается раз на врага.
+func dash(speed: float, time: float, width: float, on_hit: Callable, way := Vector3.ZERO) -> void:
+	if way == Vector3.ZERO:
+		way = dash_direction()
+	transition(&"Dash", {"velocity": way * speed, "time": time, "width": width, "on_hit": on_hit})
+
+
+func dash_direction() -> Vector3:
 	var dir := world_direction(_player.move_input())
-	if dir.length() < 0.1:
-		dir = _player.look_forward()
-	transition(
-		&"Dash",
-		{"velocity": dir.normalized() * speed, "time": time, "width": width, "on_hit": on_hit}
-	)
+	return _player.look_forward() if dir.length() < 0.1 else dir.normalized()
 
 
 ## Стена рядом в этом направлении: {position, normal} или пустой словарь.

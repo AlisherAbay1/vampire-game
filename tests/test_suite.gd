@@ -91,6 +91,12 @@ func heal_player() -> void:
 	player.health.restore(player.health.maximum)
 
 
+## Одним ударом вампира больше не убить: добиваем раненого.
+func kill_player() -> void:
+	player.health.restore(1.0)
+	player.take_hit(Hit.new(100000.0))
+
+
 func make_player_immortal() -> void:
 	player.health.setup(100000.0)
 
@@ -101,6 +107,12 @@ func is_player_hurt() -> bool:
 
 func hit(enemy: Enemy, damage: float) -> void:
 	enemy.take_hit(Hit.new(damage))
+
+
+## Первый босс приходит без повадок: зеркало или стражи иначе вмешались бы в любую проверку.
+func spawn_first_boss(data: BossData, at: Vector3) -> Boss:
+	spawner._bosses_spawned = 0
+	return spawner.spawn_boss(data, at)
 
 
 ## Способности строят стены, уносят и толкают героя: каждая начинает с чистого места.

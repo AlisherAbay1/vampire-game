@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FusionManner" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_manner.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/work_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/fusion/works/volcano.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+work = ExtResource("3")
+kin = 6
+size = 2.6
+reach = 28.0
+amount = 1
+duration = 7.0
+blows = 17.5
+leaps = false
+
+[resource]
+script = ExtResource("1")
+id = &"volcano"
+noun = "Жерло"
+description = "Из земли вырастает гора и сама закидывает врагов тем, из чего сделана."
+pairs = PackedStringArray("SKY WALL")
+gesture = 2
+delivery = SubResource("r1")

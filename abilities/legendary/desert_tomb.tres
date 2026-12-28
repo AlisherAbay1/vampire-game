@@ -12,19 +12,20 @@ kind = 4
 duration = 2.0
 strength = 0.2
 
-[sub_resource type="Resource" id="r2"]
-script = ExtResource("2")
-hold_status = SubResource("r1")
-radius = 10.0
-limit = 16
-hold = 1.4
-
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("4")
 radius = 10.0
 duration = 4.0
 look = 3
 power = 0.12
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2")
+hold_status = SubResource("r1")
+radius = 10.0
+limit = 16
+hold = 1.4
+payload = Array[ExtResource("5")]([SubResource("r3")])
 
 [sub_resource type="Resource" id="r4"]
 script = ExtResource("3")
@@ -36,15 +37,16 @@ strength = 0.2
 script = ExtResource("1")
 id = &"desert_tomb"
 title = "Гробница пустыни"
-description = "Песок хватает всех на площади и давит весом пирамиды."
+description = "Песок хватает всех на площади, сжимает и остаётся давить весом пирамиды."
 school = 0
 color = Color(0.9, 0.65, 0.3, 1)
-damage = 420.0
+damage = 270.0
 cooldown = 14.0
-deliveries = Array[ExtResource("5")]([SubResource("r2"), SubResource("r3")])
+deliveries = Array[ExtResource("5")]([SubResource("r2")])
 is_fusion = true
 rank = 1
 accent = Color(0.6, 0.3, 0.9, 1)
 sound = &"earth"
 element = 3
 statuses = Array[ExtResource("3")]([SubResource("r4")])
+touches = Array[int]([3, 6])

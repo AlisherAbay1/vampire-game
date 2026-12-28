@@ -5,14 +5,6 @@
 [ext_resource type="Script" path="res://abilities/deliveries/zone_delivery.gd" id="3"]
 [ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
 
-[sub_resource type="Resource" id="r1"]
-script = ExtResource("2")
-shape = 14
-speed = 24.0
-size = 1.0
-blast_radius = 8.0
-push = -4.0
-
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("3")
 radius = 7.0
@@ -22,18 +14,28 @@ pull = 6.0
 look = 10
 power = 0.15
 
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+shape = 14
+speed = 24.0
+size = 1.0
+blast_radius = 8.0
+push = -4.0
+payload = Array[ExtResource("4")]([SubResource("r2")])
+
 [resource]
 script = ExtResource("1")
 id = &"spiral_shuriken"
 title = "Вихревой сюрикен"
-description = "Сфера с лезвиями разрывает цель на тысячу кусков."
+description = "Сфера с лезвиями попадает в цель и становится вихрем порезов."
 school = 0
 element = 4
 color = Color(0.6, 0.9, 1, 1)
 damage = 200.0
 cooldown = 8.0
-deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+deliveries = Array[ExtResource("4")]([SubResource("r1")])
 is_fusion = true
 rank = 1
 accent = Color(0.2, 0.4, 1, 1)
 sound = &"cast_magic"
+touches = Array[int]([4, 6])

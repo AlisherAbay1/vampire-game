@@ -80,4 +80,4 @@ func _show_details() -> void:
 	_title.text = ability.data.title
 	_title.modulate = ability.data.color.lightened(0.3)
 	_numbers.text = ability.summary()
-	_description.text = ability.data.description
+	_description.text = ability.story()

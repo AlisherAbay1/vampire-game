@@ -40,3 +40,4 @@ accent = Color(0.2, 0, 0.1, 1)
 sound = &"blood_magic"
 element = 5
 statuses = Array[ExtResource("4")]([SubResource("r2"), SubResource("r3")])
+touches = Array[int]([5, 8])

@@ -17,6 +17,9 @@ var level := 1
 ## Место, где сила вырвалась из другой. INF значит, что применяет сам вампир.
 var _spot := Vector3.INF
 var _anchor: Node3D
+## Откуда бьёт призванный зверь. INF значит, что сила просто вырвалась в точке.
+var _mouth := Vector3.INF
+var _touch: ElementTouch
 
 
 func _init(
@@ -28,6 +31,8 @@ func _init(
 	paint = look if look else ability
 	level = instance.level
 	damage = ability.damage_at(level) * _strength(player) * power
+	if not ability.touches.is_empty():
+		_touch = ElementTouch.new(self)
 
 
 ## Та же способность, но часть её груза срабатывает в этой точке.
@@ -39,14 +44,28 @@ func landed(part: AbilityDelivery, point: Vector3, share := 1.0) -> CastContext:
 
 ## Ещё раз из рук вампира: так груз вырывается с последним ударом серии.
 func again(part: AbilityDelivery, share := 1.0) -> CastContext:
-	return CastContext.new(
+	var context := CastContext.new(
 		caster, source, part.power * share, part.origin if part.origin else paint
 	)
+	context._touch = _touch
+	return context
+
+
+## Из пасти зверя в его жертву.
+func voiced(part: AbilityDelivery, mouth: Vector3, target: Vector3) -> CastContext:
+	var context := landed(part, target)
+	context._mouth = mouth
+	return context
 
 
 ## Сила вырвалась вдали от вампира.
 func is_remote() -> bool:
 	return _spot != Vector3.INF
+
+
+## Силу кто-то направляет: сам вампир или его зверь.
+func is_aimed() -> bool:
+	return not is_remote() or _mouth != Vector3.INF
 
 
 ## Узел в середине действия: сам вампир или метка там, куда попала сила.
@@ -56,7 +75,7 @@ func anchor() -> Node3D:
 	if not is_instance_valid(_anchor):
 		_anchor = Node3D.new()
 		world().add_child(_anchor)
-		_anchor.global_transform = Transform3D(caster.global_basis, _spot)
+		_anchor.global_transform = Transform3D(caster.global_basis, position())
 		_anchor.create_tween().tween_callback(_anchor.queue_free).set_delay(ANCHOR_TIME)
 	return _anchor
 
@@ -79,19 +98,27 @@ func accent() -> Color:
 
 
 func position() -> Vector3:
+	if _mouth != Vector3.INF:
+		return Surface.below(space(), _mouth)
 	return _spot if is_remote() else caster.global_position
 
 
 func forward() -> Vector3:
-	return caster.look_forward()
+	if _mouth == Vector3.INF:
+		return caster.look_forward()
+	var way := _spot - _mouth
+	way.y = 0.0
+	return way.normalized() if way.length() > 0.1 else caster.look_forward()
 
 
 func eyes() -> Vector3:
-	return caster.head.eyes()
+	return caster.head.eyes() if _mouth == Vector3.INF else _mouth
 
 
 func look_direction() -> Vector3:
-	return caster.head.direction()
+	if _mouth == Vector3.INF:
+		return caster.head.direction()
+	return (_spot + Vector3.UP - _mouth).normalized()
 
 
 func shake(amount: float) -> void:
@@ -103,6 +130,8 @@ func space() -> World3D:
 
 
 func hand() -> Vector3:
+	if _mouth != Vector3.INF:
+		return _mouth
 	return _spot + Vector3.UP if is_remote() else caster.head.hand_position()
 
 
@@ -112,6 +141,8 @@ func aim_point(reach := 80.0) -> Vector3:
 
 ## Откуда и куда выпускать снаряд: [точка, направление].
 func launch_line(ahead: float) -> Array[Vector3]:
+	if _mouth != Vector3.INF:
+		return [_mouth + look_direction() * ahead, look_direction()]
 	if is_remote():
 		return [_spot + Vector3.UP, forward()]
 	return caster.head.launch_line(ahead)
@@ -126,10 +157,14 @@ func is_caster_busy() -> bool:
 func strike(enemy: Enemy, share := 1.0, push := Vector3.ZERO) -> void:
 	var amount := damage * share
 	var before := enemy.health.current
-	enemy.take_hit(Hit.new(amount, push, position()).with_statuses(ability.statuses))
+	var was_weak := enemy.can_be_absorbed()
+	var statuses := _touch.temper(enemy, ability.statuses) if _touch else ability.statuses
+	enemy.take_hit(Hit.new(amount, push, position()).with_statuses(statuses))
 	source.train(maxf(before - enemy.health.current, 0.0) / enemy.health.maximum)
+	if _touch:
+		_touch.land(enemy, amount, enemy.is_dead() or enemy.can_be_absorbed() != was_weak)
 	if ability.life_steal > 0.0:
-		caster.health.heal(amount * ability.life_steal)
+		caster.fortitude.drink(amount * ability.life_steal)
 
 
 ## Удар по точке: задевает всех в радиусе и отталкивает от центра.

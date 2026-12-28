@@ -85,6 +85,8 @@ func _battle() -> void:
 		effect.kind = kind
 		effect.duration = 60.0
 		player.status.apply(effect, 0.0)
+	# У поздних боссов больше всего повадок, и все они подписаны.
+	spawner._bosses_spawned = TraitDeck.MOST
 	var boss := spawner.spawn_boss(_longest_boss(), front(9.0))
 	EventBus.boss_appeared.emit(boss)
 	EventBus.notice.emit("%s: готова к слиянию (Tab)" % _longest_title(), Color.WHITE)

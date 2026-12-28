@@ -53,12 +53,14 @@ static func body(projectile: Projectile) -> Node3D:
 	return node
 
 
-## Шар показывает, из чего он: огонь, тьма, вихрь, вода, лёд.
 static func _sphere(projectile: Projectile) -> Node3D:
-	var color := projectile.color
-	var accent := projectile.accent
+	return orb(projectile.matter, projectile.color, projectile.accent, projectile.size)
+
+
+## Шар показывает, из чего он: огонь, тьма, вихрь, вода, лёд.
+static func orb(matter: Matter.Kind, color: Color, accent: Color, size: float) -> Node3D:
 	var mat: ShaderMaterial
-	match projectile.matter:
+	match matter:
 		Matter.Kind.FIRE, Matter.Kind.BLACK_FIRE:
 			mat = FxMaterials.two_color(FxMaterials.FIREBALL, color, accent, 1.2)
 		Matter.Kind.SHADOW:
@@ -66,15 +68,15 @@ static func _sphere(projectile: Projectile) -> Node3D:
 		Matter.Kind.WIND, Matter.Kind.SPIRIT:
 			mat = FxMaterials.two_color(FxMaterials.SWIRL, color, Color.WHITE, 0.9)
 		Matter.Kind.WATER, Matter.Kind.BLOOD:
-			var clear := 1.0 if projectile.matter == Matter.Kind.WATER else 0.0
+			var clear := 1.0 if matter == Matter.Kind.WATER else 0.0
 			mat = FxMaterials.water(color, accent, clear, 0.0)
 		Matter.Kind.ICE:
 			mat = FxMaterials.ice(color)
 		_:
 			mat = FxMaterials.energy(color, 3.0, 0.9)
-	var node := _part(FxMaterials.ball(), mat, projectile.size * 2.0)
-	if projectile.size >= 0.45 and projectile.matter == Matter.Kind.SHADOW:
-		node.add_child(_halo(projectile.size, color))
+	var node := _part(FxMaterials.ball(), mat, size * 2.0)
+	if size >= 0.45 and matter == Matter.Kind.SHADOW:
+		node.add_child(_halo(size, color))
 	return node
 
 

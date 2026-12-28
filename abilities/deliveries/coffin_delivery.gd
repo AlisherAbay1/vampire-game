@@ -23,20 +23,8 @@ func cast(context: CastContext) -> void:
 		crush.tween_callback(_crush.bind(enemy, context, fuse)).set_delay(hold)
 
 
-func role() -> Role:
-	return Role.CARRIER
-
-
-func lands() -> bool:
-	return true
-
-
 func landings() -> int:
 	return 1
-
-
-func accepts(part: AbilityDelivery) -> bool:
-	return part.lands()
 
 
 func _crush(enemy: Enemy, context: CastContext, fuse: LandingFuse) -> void:
@@ -54,6 +42,20 @@ func _crush(enemy: Enemy, context: CastContext, fuse: LandingFuse) -> void:
 	Fx.dust(context.world(), enemy.global_position, 1.5 + enemy.data.radius, context.color())
 	EventBus.impact.emit(enemy.global_position, 0.4)
 	context.strike(enemy)
+
+
+func family() -> Family:
+	return Family.WALL
+
+
+func strikes() -> float:
+	return 2.0
+
+
+func shortened() -> AbilityDelivery:
+	var copy: CoffinDelivery = super()
+	copy.hold = 0.5
+	return copy
 
 
 func _grow(factor: float) -> void:

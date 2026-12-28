@@ -27,3 +27,4 @@ is_fusion = true
 rank = 1
 accent = Color(1, 0.2, 0.4, 1)
 sound = &"cast_magic"
+touches = Array[int]([6, 8])

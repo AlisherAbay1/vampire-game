@@ -6,15 +6,6 @@
 [ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
 [ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
 
-[sub_resource type="Resource" id="r1"]
-script = ExtResource("2")
-count = 45
-scatter = 13.0
-radius = 3.0
-delay = 0.5
-interval = 0.05
-look = 5
-
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("3")
 count = 9
@@ -24,6 +15,16 @@ size = 0.7
 pierce = true
 shape = 12
 lifetime = 1.6
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+count = 45
+scatter = 13.0
+radius = 3.0
+delay = 0.5
+interval = 0.05
+look = 5
+payload = Array[ExtResource("4")]([SubResource("r2")])
 
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("5")
@@ -35,12 +36,12 @@ strength = 0.3
 script = ExtResource("1")
 id = &"bone_rain"
 title = "Костяной ливень"
-description = "Небо сыплет костями древних чудовищ."
+description = "Небо сыплет костями, и первые из них разлетаются копьями."
 school = 0
 color = Color(0.95, 0.9, 0.7, 1)
-damage = 105.0
+damage = 72.0
 cooldown = 14.0
-deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+deliveries = Array[ExtResource("4")]([SubResource("r1")])
 is_fusion = true
 rank = 1
 gesture = 1
@@ -48,3 +49,4 @@ accent = Color(0.3, 1, 0.5, 1)
 sound = &"earth"
 element = 9
 statuses = Array[ExtResource("5")]([SubResource("r3")])
+touches = Array[int]([9, 7])

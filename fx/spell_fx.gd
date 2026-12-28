@@ -10,6 +10,8 @@ static var _hand: ArrayMesh
 ## Поток энергии от врага к вампиру.
 static func drain(parent: Node, from: Vector3, target: Node3D, color: Color, time: float) -> void:
 	var mat := FxMaterials.glow(color, 4.0)
+	# Тот, к кому течёт кровь, может погибнуть раньше, чем она дотечёт.
+	var goal: WeakRef = weakref(target)
 	for i in 10:
 		var orb := MeshInstance3D.new()
 		orb.mesh = FxMaterials.ball()
@@ -22,8 +24,9 @@ static func drain(parent: Node, from: Vector3, target: Node3D, color: Color, tim
 		var bend := Vector3(randf_range(-1.0, 1.0), randf_range(0.3, 1.4), randf_range(-1.0, 1.0))
 		orb.global_position = start
 		var move := func(t: float) -> void:
-			if is_instance_valid(target):
-				var end := target.global_position + Vector3.UP * 1.0
+			var drinker := goal.get_ref() as Node3D
+			if drinker:
+				var end := drinker.global_position + Vector3.UP * 1.0
 				orb.global_position = start.lerp(end, t * 0.85) + bend * sin(t * PI) * 0.6
 				orb.scale = Vector3.ONE * SPARK_SIZE * (1.0 - t * 0.7)
 		var tween := orb.create_tween()

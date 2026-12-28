@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FusionManner" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_manner.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/work_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/fusion/works/maelstrom.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+work = ExtResource("3")
+kin = 2
+size = 3.4
+reach = 18.0
+amount = 1
+duration = 3.6
+blows = 4.4
+leaps = false
+
+[resource]
+script = ExtResource("1")
+id = &"maelstrom"
+noun = "Воронка"
+description = "Тяжёлый шар плывёт вперёд, стягивает врагов, растёт и схлопывается вместе с ними."
+pairs = PackedStringArray("SHOT FIELD", "FIELD FIELD")
+gesture = 0
+delivery = SubResource("r1")

@@ -11,16 +11,25 @@ const SIGNATURE_SHARES: Array[float] = [0.65, 0.3]
 ## Во сколько раз короче паузы между ударами: у здорового и у почти побеждённого.
 const CALM_TEMPO := 0.8
 const FURIOUS_TEMPO := 0.5
+## Столько идеальных уклонений вампира за стадию выбивают босса из сил.
+const PATIENCE := 3
+## Через сколько секунд после конца коронного приёма он выдыхается.
+const BREATH := 1.0
 
 @export var boss_data: BossData
 
 var stage := 0
+var guard := BossGuard.new()
+## Повадки, с которыми он пришёл. Назначает EnemySpawner.
+var traits: Array[BossTrait] = []
 
-var _guard := BossGuard.new()
 ## Сколько коронных приёмов стадия уже показала.
 var _signatures_shown := 0
 var _frenzy_left := 0.0
 var _frenzy_power := 1.0
+var _misses := 0
+## Когда выдохнется, отрицательное значит, что не собирается.
+var _breath_left := -1.0
 
 
 func _ready() -> void:
@@ -30,11 +39,16 @@ func _ready() -> void:
 	status.control_rest = CONTROL_REST
 	attack_cooldown = 1.0
 	model.attack(&"roar", 1.0)
+	for habit in traits:
+		habit.boss = self
+		add_child(habit)
+		habit.on_stage()
 
 
 func _physics_process(delta: float) -> void:
-	_guard.update(delta)
+	guard.update(delta)
 	_frenzy_left -= delta
+	_tire(delta)
 	super(delta)
 
 
@@ -45,10 +59,14 @@ func stage_count() -> int:
 func next_stage() -> void:
 	stage += 1
 	_signatures_shown = 0
-	_guard.refill()
+	guard.refill()
+	_misses = 0
+	_breath_left = -1.0
 	status.clear()
 	apply_data(boss_data.stages[stage])
 	model.attack(&"roar", 0.9)
+	for habit in traits:
+		habit.on_stage()
 	EventBus.boss_stage_changed.emit(self)
 
 
@@ -61,7 +79,9 @@ func weak_share() -> float:
 
 
 func soften(amount: float) -> float:
-	return _guard.soften(amount, health.maximum)
+	for habit in traits:
+		amount = habit.soften(amount)
+	return guard.soften(amount, health.maximum)
 
 
 ## Чем меньше здоровья, тем чаще удары.
@@ -82,6 +102,14 @@ func is_frenzied() -> bool:
 func enter_frenzy(seconds: float, power: float) -> void:
 	_frenzy_left = seconds
 	_frenzy_power = power
+
+
+## Вампир уклонился в последний миг. Несколько таких промахов, и босс открывается.
+func miss() -> void:
+	_misses += 1
+	if _misses >= PATIENCE:
+		_misses = 0
+		_breath_left = 0.0
 
 
 func exhaust() -> void:
@@ -110,4 +138,16 @@ func _show_signature() -> void:
 	_signatures_shown += 1
 	status.clear()
 	status.rest()
-	states.transition(&"Windup", {"attack": boss_data.signatures[stage]})
+	var act := boss_data.signatures[stage]
+	_breath_left = act.windup + act.aftermath() + BREATH
+	states.transition(&"Windup", {"attack": act})
+
+
+## Выдыхается не посреди удара, а когда снова гонится за жертвой.
+func _tire(delta: float) -> void:
+	if _breath_left < 0.0:
+		return
+	_breath_left = maxf(_breath_left - delta, 0.0)
+	if _breath_left == 0.0 and states.is_in(&"Chase"):
+		_breath_left = -1.0
+		states.transition(&"Winded")

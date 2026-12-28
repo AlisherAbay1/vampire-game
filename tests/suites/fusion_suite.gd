@@ -7,7 +7,6 @@ func run() -> void:
 	_rules()
 	_limits()
 	_variety()
-	await _every_reaction_works()
 	await _fusions_of_fusions()
 	await _legends()
 	await _ordinary()
@@ -28,10 +27,10 @@ func _rules() -> void:
 	check("слияние сохраняет уровень", fused.level == AbilityData.LEVELS_PER_RANK)
 	check("и может расти дальше", not fused.is_mature())
 	check("слияние выбрано и лежит в ячейке", book.current() == fused)
-	var both := ability_data("fire").damage + ability_data("frost").damage
-	check("слияние сильнее каждой части", fused.data.damage > both * 0.6)
-	check("слияние перезаряжается быстрее", fused.data.cooldown < ability_data("frost").cooldown)
-	check("слияние берёт обе стратегии и реакцию", fused.data.deliveries.size() == 3)
+	var strength := FusionBudget.per_second(fused.data)
+	var parts := [ability_data("fire"), ability_data("frost")].map(FusionBudget.per_second)
+	check("слияние сильнее каждой части", strength > maxf(parts[0], parts[1]))
+	check("слияние это одна новая сила", fused.data.deliveries.size() == 1)
 	check("слияние берёт эффекты", not fused.data.statuses.is_empty())
 	check("само с собой не сливается", not book.can_fuse(fused.data.id, fused.data.id))
 	book.learn(ability_data("fire"))
@@ -64,13 +63,8 @@ func _limits() -> void:
 	check("слияние запасных сил попадает в руки", book.loadout[2] == fused.data.id)
 
 
-## У каждой пары стихий своя реакция, у каждого пути свой результат.
+## У каждого пути свой результат.
 func _variety() -> void:
-	for first: AbilityData.Element in AbilityData.Element.values():
-		for second: AbilityData.Element in AbilityData.Element.values():
-			if first < second and FusionReaction.between(first, second) == null:
-				check("реакция %d и %d есть" % [first, second], false)
-	check("реакций на все пары стихий", FusionReaction.all().size() == 45)
 	master(["fire", "tornado"])
 	var results := {}
 	for path in FusionPath.all():
@@ -81,20 +75,6 @@ func _variety() -> void:
 	master(["attraction", "repulsion"])
 	var legend := player.abilities.fuse(&"attraction", &"repulsion", wanted)
 	check("путь меняет и легенду", legend.data.life_steal > 0.0)
-
-
-func _every_reaction_works() -> void:
-	for reaction in FusionReaction.all():
-		var data := AbilityData.new()
-		data.id = &"reaction"
-		data.title = reaction.title
-		data.damage = 200.0
-		data.statuses = reaction.statuses
-		data.deliveries = [reaction.delivery]
-		player.abilities.loadout.fill(&"")
-		player.abilities.owned.clear()
-		player.abilities.learn(data)
-		await _hurts("Реакция «%s»" % reaction.title, "")
 
 
 ## Слитое сливается дальше, и ранг растёт.
@@ -108,7 +88,8 @@ func _fusions_of_fusions() -> void:
 	var merged := book.fuse(first.id, second.id).data
 	check("слияния сливаются между собой", book.owned.size() == 1 and merged.rank > first.rank)
 	check("в нём есть все четыре силы", merged.all_parts().size() == 4)
-	check("оно сильнее обоих", merged.damage > maxf(first.damage, second.damage))
+	var stronger := maxf(FusionBudget.per_second(first), FusionBudget.per_second(second))
+	check("оно сильнее обоих", FusionBudget.per_second(merged) > stronger)
 	await _hurts(merged.title, "7_merged")
 	book.learn(ability_data("sword"))
 	book.learn(ability_data("lightning"))
@@ -116,7 +97,7 @@ func _fusions_of_fusions() -> void:
 	var with_sword := book.fuse(merged.id, &"sword").data
 	_grow_all()
 	var last := book.fuse(with_sword.id, &"lightning").data
-	check("ударов не больше предела", last.deliveries.size() <= AbilityFusion.MAX_DELIVERIES)
+	check("сосудов не больше предела", last.deliveries.size() <= FusionBond.MAX_VESSELS)
 
 
 func _grow_all() -> void:

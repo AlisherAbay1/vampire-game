@@ -73,7 +73,7 @@ func _revival() -> void:
 	clear_enemies()
 	var deaths := []
 	player.died.connect(func() -> void: deaths.append(true))
-	player.take_hit(Hit.new(100000.0))
+	kill_player()
 	await wait(0.5)
 	check("купленное воскрешение поднимает", not player.is_dead())
 	check("о гибели при этом не объявляют", deaths.is_empty() and not tree.paused)
@@ -81,7 +81,7 @@ func _revival() -> void:
 	await _crowd_after_revival()
 	session.blood = 70
 	var stock := Profile.blood
-	player.take_hit(Hit.new(100000.0))
+	kill_player()
 	await wait(0.5)
 	check("второй раз вампир погибает", player.is_dead() and deaths.size() == 1)
 	check("кровь после воскрешения не теряется", Profile.blood == stock + 70)

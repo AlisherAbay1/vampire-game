@@ -6,14 +6,6 @@
 [ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
 [ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
 
-[sub_resource type="Resource" id="r1"]
-script = ExtResource("2")
-count = 3
-speed = 23.0
-size = 1.3
-lifetime = 5.0
-blast_radius = 7.0
-
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("3")
 count = 10
@@ -23,6 +15,15 @@ delay = 0.5
 interval = 0.2
 look = 2
 power = 0.5
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+count = 3
+speed = 23.0
+size = 1.3
+lifetime = 5.0
+blast_radius = 7.0
+payload = Array[ExtResource("4")]([SubResource("r2")])
 
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("5")
@@ -34,15 +35,16 @@ strength = 0.2
 script = ExtResource("1")
 id = &"storm_dragon"
 title = "Грозовой дракон"
-description = "Три дракона, сотканных из воды и молний."
+description = "Три дракона из воды и молний. Там, где упал дракон, начинается гроза."
 school = 0
 color = Color(0.4, 0.7, 1, 1)
 damage = 150.0
 cooldown = 12.0
-deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+deliveries = Array[ExtResource("4")]([SubResource("r1")])
 is_fusion = true
 rank = 1
 accent = Color(1, 1, 0.7, 1)
 sound = &"lightning"
 element = 2
 statuses = Array[ExtResource("5")]([SubResource("r3")])
+touches = Array[int]([1, 2])

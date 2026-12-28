@@ -25,7 +25,7 @@ const MAX_SHARDS := 12
 
 func cast(context: CastContext) -> void:
 	var fuse := LandingFuse.new(self, context, count)
-	if context.is_remote():
+	if not context.is_aimed():
 		_scatter(context, fuse)
 		return
 	if interval > 0.0:
@@ -35,24 +35,8 @@ func cast(context: CastContext) -> void:
 		_launch(i, context, fuse)
 
 
-func role() -> Role:
-	return Role.CARRIER
-
-
-func lands() -> bool:
-	return true
-
-
 func landings() -> int:
 	return 2
-
-
-func is_brief() -> bool:
-	return true
-
-
-func accepts(part: AbilityDelivery) -> bool:
-	return part.lands()
 
 
 ## Из чужой точки снаряды разлетаются кольцом, как осколки.
@@ -107,6 +91,32 @@ func _on_impact(point: Vector3, collider: Object, context: CastContext, share: f
 
 func _hit(enemy: Enemy, point: Vector3, context: CastContext, share: float) -> void:
 	context.strike(enemy, damage_share * share, (enemy.center() - point).normalized() * push)
+
+
+func family() -> Family:
+	return Family.SHOT
+
+
+func strikes() -> float:
+	return count * damage_share
+
+
+func shortened() -> AbilityDelivery:
+	var copy: ProjectileDelivery = super()
+	copy.count = mini(copy.count, 5)
+	copy.interval = 0.0
+	return copy
+
+
+## Летящий полумесяц: так выглядит с последним ударом серии рывок, оружие или облик.
+static func crescent() -> ProjectileDelivery:
+	var blade := ProjectileDelivery.new()
+	blade.shape = Projectile.Shape.BLADE
+	blade.size = 1.3
+	blade.speed = 28.0
+	blade.lifetime = 0.8
+	blade.pierce = true
+	return blade
 
 
 func _grow(factor: float) -> void:

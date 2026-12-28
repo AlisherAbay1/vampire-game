@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FusionManner" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_manner.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/work_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/fusion/works/supernova.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+work = ExtResource("3")
+kin = 3
+size = 9.0
+reach = 20.0
+amount = 1
+duration = 4.0
+blows = 8.4
+leaps = false
+
+[resource]
+script = ExtResource("1")
+id = &"supernova"
+noun = "Сверхновая"
+description = "Звезда перед тобой тянет врагов и пьёт их силу. Чем больше собрала, тем страшнее вспышка."
+pairs = PackedStringArray("WAVE WAVE")
+gesture = 1
+delivery = SubResource("r1")

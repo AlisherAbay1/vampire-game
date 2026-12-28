@@ -69,12 +69,38 @@ func is_mature() -> bool:
 	return level >= data.level_cap()
 
 
+## Описание вместе с тем, что делает каждый удар слияния.
+func story() -> String:
+	if data.touches.is_empty():
+		return data.description
+	var phrases := data.touches.map(
+		func(touch: AbilityData.Element) -> String: return ElementTouch.PHRASES[touch]
+	)
+	return "%s Каждый удар: %s." % [data.description, "; ".join(phrases)]
+
+
 ## Главные числа одной строкой.
 func summary() -> String:
 	var line := (
-		"Уровень %d из %d. Урон %d. Перезарядка %.1f с."
-		% [level, data.level_cap(), roundi(data.damage_at(level)), data.cooldown]
+		"Уровень %d из %d. Урон %s. Перезарядка %.1f с."
+		% [level, data.level_cap(), _damage_text(), data.cooldown]
 	)
 	if data.life_steal > 0.0:
 		line += " Крадёт жизнь."
 	return line
+
+
+## Сила, которая бьёт много раз, названа и одним касанием, и целиком: иначе она кажется слабой.
+func _damage_text() -> String:
+	var blow := data.damage_at(level)
+	var strikes := 0.0
+	for part in data.deliveries:
+		if part.is_vessel():
+			return Amount.brief(roundi(blow))
+		strikes += part.power * part.strikes()
+	if strikes < 1.5:
+		return Amount.brief(roundi(blow))
+	return (
+		"%s за касание, до %s за всё"
+		% [Amount.brief(roundi(blow)), Amount.brief(roundi(blow * strikes))]
+	)

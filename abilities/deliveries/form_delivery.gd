@@ -29,14 +29,6 @@ func active_time() -> float:
 	return duration
 
 
-func role() -> Role:
-	return Role.VESSEL
-
-
-func accepts(part: AbilityDelivery) -> bool:
-	return part.is_brief()
-
-
 ## Тот же облик второй раз не накладывается, но держится дольше.
 func absorb(other: AbilityDelivery) -> bool:
 	if other is not FormDelivery or other.form != form:
@@ -44,6 +36,18 @@ func absorb(other: AbilityDelivery) -> bool:
 	power += other.power
 	duration += other.duration * 0.5
 	return true
+
+
+func role() -> Role:
+	return Role.BODY
+
+
+func strikes() -> float:
+	return duration * 0.7
+
+
+func shortened() -> AbilityDelivery:
+	return ProjectileDelivery.crescent()
 
 
 func _grow(factor: float) -> void:

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/eye.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"warden_eye"
+title = "Глаз-страж"
+model = ExtResource("2")
+color = Color(0.85, 0.3, 1, 1)
+height = 2.4
+radius = 0.65
+health = 160.0
+speed = 0.0
+gait = 1
+travel = 2
+flight_height = 1.2
+blood = 3.0
+blood_color = Color(0.5, 0.1, 0.8, 1)

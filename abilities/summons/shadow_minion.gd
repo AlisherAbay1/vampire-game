@@ -22,6 +22,8 @@ var essences: Array[AbilityData] = []
 var color := Color(0.3, 0.1, 0.75)
 ## strike(enemy: Enemy)
 var strike: Callable
+## farewell(at: Vector3): что тень отпускает, исчезая.
+var farewell: Callable
 
 var _cooldown := 0.0
 var _model: MonsterModel
@@ -80,4 +82,6 @@ func _flare(enemy: Enemy) -> void:
 func vanish() -> void:
 	remove_from_group(GROUP)
 	Fx.burst(get_parent(), global_position + Vector3.UP, color, 1.5)
+	if farewell.is_valid():
+		farewell.call(global_position)
 	queue_free()

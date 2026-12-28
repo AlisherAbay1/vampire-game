@@ -1,10 +1,7 @@
 class_name PowerChannels
 extends Node
-## Силы, вложенные в оружие и тело. Груз вырывается сразу, а потом с последним ударом
-## каждой серии, пока держится сама способность.
-
-## Доля урона силы, которая вырывается с последним ударом серии.
-const FINISHER_SHARE := 0.5
+## Силы, вложенные в оружие и тело. Вырываются с последним ударом каждой серии,
+## пока держится сама способность.
 
 
 ## Сила, которая ждёт завершающего удара.
@@ -12,6 +9,8 @@ class Channel:
 	var delivery: AbilityDelivery
 	var context: CastContext
 	var time_left := 0.0
+	## Две вложенные силы вырываются по очереди.
+	var turn := 0
 
 
 var _open: Array[Channel] = []
@@ -36,12 +35,18 @@ func open(delivery: AbilityDelivery, context: CastContext, seconds: float) -> vo
 	added.context = context
 	added.time_left = seconds
 	_open.append(added)
-	for part in delivery.payload:
-		part.cast(context.again(part))
 
 
-## Завершающий удар серии выпускает всё, что вложено.
+## Оружие сменилось или рассыпалось: сила, вложенная в прежнее, уходит вместе с ним.
+func forget_weapon(_new_weapon: WeaponData) -> void:
+	_open = _open.filter(
+		func(known: Channel) -> bool: return known.delivery.role() != AbilityDelivery.Role.HANDS
+	)
+
+
+## Завершающий удар серии выпускает очередную силу.
 func release() -> void:
 	for channel in _open:
-		for part in channel.delivery.payload:
-			part.cast(channel.context.again(part, FINISHER_SHARE))
+		var part := channel.delivery.payload[channel.turn % channel.delivery.payload.size()]
+		channel.turn += 1
+		part.cast(channel.context.again(part))

@@ -30,20 +30,16 @@ func cast(context: CastContext) -> void:
 		context.world().add_child(serpent)
 
 
-func role() -> Role:
-	return Role.CARRIER
-
-
-func lands() -> bool:
-	return true
-
-
 func landings() -> int:
 	return 1
 
 
-func accepts(part: AbilityDelivery) -> bool:
-	return part.lands()
+func family() -> Family:
+	return Family.SHOT
+
+
+func strikes() -> float:
+	return count * 3.0
 
 
 func _grow(factor: float) -> void:

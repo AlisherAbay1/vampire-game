@@ -25,20 +25,20 @@ func cast(context: CastContext) -> void:
 		current = Targeting.nearest(context.tree(), from, jump_reach, struck)
 
 
-func lands() -> bool:
-	return true
-
-
-func is_brief() -> bool:
-	return true
-
-
 func _first(context: CastContext) -> Enemy:
 	if context.is_remote():
 		return Targeting.nearest(context.tree(), context.position(), jump_reach)
 	return Targeting.along_ray(
 		context.space(), context.tree(), context.eyes(), context.look_direction(), reach
 	)
+
+
+func family() -> Family:
+	return Family.RAY
+
+
+func strikes() -> float:
+	return jumps * 0.6
 
 
 func _grow(factor: float) -> void:

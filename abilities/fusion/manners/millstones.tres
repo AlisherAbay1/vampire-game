@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FusionManner" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_manner.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/work_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/fusion/works/millstones.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+work = ExtResource("3")
+kin = 7
+size = 4.0
+reach = 26.0
+amount = 9
+duration = 4.0
+blows = 35.2
+leaps = false
+
+[resource]
+script = ExtResource("1")
+id = &"millstones"
+noun = "Жернова"
+description = "Два кольца лезвий крутятся навстречу, затягивают врагов и мелют их."
+pairs = PackedStringArray("FIELD BLADE", "WALL BLADE")
+gesture = 4
+delivery = SubResource("r1")

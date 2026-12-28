@@ -45,6 +45,11 @@ func suits_thralls() -> bool:
 	return true
 
 
+## Сколько секунд после удара приём ещё идёт сам собой.
+func aftermath() -> float:
+	return 0.0
+
+
 ## Ранит ли сама. Призыв и лечение не ранят.
 func is_harmful() -> bool:
 	return true
@@ -65,4 +70,5 @@ func strike(_enemy: Enemy) -> void:
 
 func hit(enemy: Enemy, share := 1.0) -> Hit:
 	var amount := damage * share * enemy.strength() * enemy.allegiance.damage_scale()
-	return Hit.new(amount, Vector3.ZERO, enemy.global_position).with_statuses(statuses)
+	var blow := Hit.new(amount, Vector3.ZERO, enemy.global_position)
+	return blow.with_statuses(statuses).by(enemy, self)

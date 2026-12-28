@@ -18,6 +18,10 @@ func needs_sight() -> bool:
 	return false
 
 
+func aftermath() -> float:
+	return parts.size() * gap
+
+
 func prepare(enemy: Enemy) -> void:
 	var tall := enemy.data.height
 	Fx.runes(enemy.get_parent(), enemy.global_position, enemy.data.color, Color.WHITE, tall, windup)

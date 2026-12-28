@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://actors/player/player.gd" id="1"]
 [ext_resource type="Script" path="res://actors/player/arms/first_person_arms.gd" id="2"]
@@ -24,6 +24,8 @@
 [ext_resource type="Script" path="res://actors/player/second_life.gd" id="20"]
 [ext_resource type="Script" path="res://actors/player/player_body.gd" id="21"]
 [ext_resource type="Script" path="res://actors/player/power_channels.gd" id="22"]
+[ext_resource type="Script" path="res://actors/player/fortitude.gd" id="30"]
+[ext_resource type="Script" path="res://actors/player/evasion.gd" id="31"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
@@ -66,6 +68,12 @@ script = ExtResource("13")
 
 [node name="Body" type="Node" parent="."]
 script = ExtResource("21")
+
+[node name="Fortitude" type="Node" parent="."]
+script = ExtResource("30")
+
+[node name="Evasion" type="Node" parent="."]
+script = ExtResource("31")
 
 [node name="Channels" type="Node" parent="."]
 script = ExtResource("22")

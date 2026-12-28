@@ -46,7 +46,7 @@ func _process(_delta: float) -> void:
 	_hint.visible = target != null
 	if target:
 		_hint.text = "E: поглотить босса" if target is Boss else "E: поглотить"
-	_bat.text = _bat_state()
+	_bat.text = "%s     %s" % [_evasion_state(), _bat_state()]
 	_show_rite()
 
 
@@ -108,6 +108,11 @@ func _on_stat_leveled(kind: PlayerStats.Kind, level: int) -> void:
 func _on_mood_changed(mood: BloodThirst.Mood) -> void:
 	if mood == BloodThirst.Mood.FRENZY:
 		EventBus.notice.emit("Ярость! Напейся крови", BloodThirst.COLORS[mood])
+
+
+func _evasion_state() -> String:
+	var rest := player.evasion.rest_left
+	return "Ctrl: уклонение" if rest <= 0.0 else "Уклонение через %.1f с" % rest
 
 
 func _bat_state() -> String:

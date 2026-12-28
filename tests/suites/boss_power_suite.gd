@@ -13,12 +13,11 @@ func run() -> void:
 	await _beer_heals()
 	await _beer_spills()
 	await _cage_can_be_left()
-	_later_bosses_are_stronger()
 
 
 func _boss(id: String, distance := 9.0) -> Boss:
 	heal_player()
-	var boss := spawner.spawn_boss(_data(id), front(distance))
+	var boss := spawn_first_boss(_data(id), front(distance))
 	boss.target = player
 	return boss
 
@@ -153,12 +152,4 @@ func _cage_can_be_left() -> void:
 	await wait(1.2)
 	check("над ней можно пролететь", not is_player_hurt())
 	player.set_physics_process(true)
-	clear_enemies()
-
-
-func _later_bosses_are_stronger() -> void:
-	var first := _boss("count")
-	var second := _boss("count")
-	check("каждый следующий крепче", second.health.maximum > first.health.maximum)
-	check("и бьёт больнее", second.strength() > first.strength())
 	clear_enemies()

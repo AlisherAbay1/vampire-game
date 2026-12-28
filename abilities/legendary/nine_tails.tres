@@ -39,3 +39,4 @@ accent = Color(1, 0.5, 0.1, 1)
 sound = &"earth"
 element = 6
 statuses = Array[ExtResource("4")]([SubResource("r2")])
+touches = Array[int]([6, 8])

@@ -5,6 +5,7 @@ extends ProgressBar
 var _boss: Boss
 
 @onready var _label: Label = $Label
+@onready var _traits: Label = $Traits
 
 
 func _ready() -> void:
@@ -21,6 +22,9 @@ func _bind(boss: Boss) -> void:
 	_boss = boss
 	boss.health.changed.connect(_on_health)
 	_on_health(boss.health.current, boss.health.maximum)
+	_traits.text = ", ".join(
+		boss.traits.map(func(habit: BossTrait) -> String: return habit.title())
+	)
 	_refresh(boss)
 	show()
 

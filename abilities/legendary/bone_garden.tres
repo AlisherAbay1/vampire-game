@@ -6,6 +6,17 @@
 [ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
 [ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
 
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+shape = 4
+look = 3
+size = Vector3(1.5, 4.2, 1.5)
+count = 3
+distance = 1.5
+duration = 3.0
+strike_radius = 2.6
+power = 0.5
+
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("2")
 radius = 13.0
@@ -13,16 +24,8 @@ duration = 10.0
 tick = 0.5
 look = 8
 power = 0.45
-
-[sub_resource type="Resource" id="r2"]
-script = ExtResource("3")
-shape = 4
-look = 3
-size = Vector3(1.5, 4.2, 1.5)
-count = 26
-distance = 9.0
-duration = 10.0
-strike_radius = 2.6
+payload = Array[ExtResource("4")]([SubResource("r2")])
+payload_every = 1.0
 
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("5")
@@ -40,12 +43,12 @@ strength = 0.3
 script = ExtResource("1")
 id = &"bone_garden"
 title = "Сад костей"
-description = "Из могил прорастают кости, и каждая ищет сердце."
+description = "Руки держат врагов за ноги, и под жертвами раз за разом прорастают кости."
 school = 0
 color = Color(0.8, 0.95, 0.7, 1)
 damage = 95.0
 cooldown = 15.0
-deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+deliveries = Array[ExtResource("4")]([SubResource("r1")])
 is_fusion = true
 rank = 1
 gesture = 2
@@ -53,3 +56,4 @@ accent = Color(0.3, 1, 0.5, 1)
 sound = &"earth"
 element = 9
 statuses = Array[ExtResource("5")]([SubResource("r3"), SubResource("r4")])
+touches = Array[int]([9, 3])

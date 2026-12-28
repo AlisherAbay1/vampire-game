@@ -36,3 +36,4 @@ gesture = 3
 accent = Color(0, 0, 0, 1)
 sound = &"cast_blade"
 statuses = Array[ExtResource("4")]([SubResource("r2")])
+touches = Array[int]([7])

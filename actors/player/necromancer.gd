@@ -3,6 +3,8 @@ extends Node
 ## Власть над павшими: помнит, где кто умер, поднимает их на службу и держит свиту.
 
 signal raised(thrall: Enemy)
+## Павший встал по обряду, а не пришёл по призыву.
+signal risen(thrall: Enemy)
 
 const REACH := 16.0
 const MAX_SOULS := 16
@@ -18,6 +20,8 @@ var _souls: Array[Soul] = []
 var _limit := 0
 var _service := 0.0
 var _strength := 1.0
+## Чья природа достаётся поднятым.
+var _essences: Array[AbilityData] = []
 
 @onready var _player: Player = owner
 
@@ -35,7 +39,10 @@ func _physics_process(delta: float) -> void:
 
 
 ## Открывает обряд. limit: сколько слуг служит разом, service: сколько секунд служит каждый.
-func open_rite(seconds: float, limit: int, service: float, strength: float) -> void:
+func open_rite(
+	seconds: float, limit: int, service: float, strength: float, essences: Array[AbilityData] = []
+) -> void:
+	_essences = essences
 	rite_left = seconds
 	_limit = limit
 	_service = service
@@ -71,7 +78,9 @@ func raise_nearest() -> Enemy:
 	var thralls := Targeting.thralls(get_tree())
 	if thralls.size() >= _limit:
 		_oldest(thralls).perish()
-	var thrall := serve(soul.data, soul.global_position, _service, _strength)
+	var body := InfusedForm.of(soul.data, _essences)
+	var thrall := serve(body, soul.global_position, _service, _strength)
+	risen.emit(thrall)
 	_souls.erase(soul)
 	soul.queue_free()
 	return thrall

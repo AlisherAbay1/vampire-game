@@ -10,8 +10,8 @@
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("5")
-radius = 10.0
-duration = 12.0
+radius = 8.0
+duration = 5.0
 look = 0
 power = 0.14
 
@@ -33,12 +33,12 @@ strength = 0.45
 script = ExtResource("1")
 id = &"basilisk"
 title = "Василиск"
-description = "Змея, от дыхания которой камень плавится. За ней тянется ядовитое облако."
+description = "Змея, от дыхания которой плавится камень. Сама выдыхает ядовитое облако."
 school = 0
 element = 9
 matter = 13
 color = Color(0.45, 0.95, 0.15, 1)
-damage = 180.0
+damage = 150.0
 cooldown = 28.0
 deliveries = Array[ExtResource("6")]([SubResource("r2")])
 is_fusion = true
@@ -47,3 +47,4 @@ gesture = 1
 accent = Color(0.9, 1, 0.3, 1)
 sound = &"earth"
 statuses = Array[ExtResource("7")]([SubResource("r3")])
+touches = Array[int]([9])

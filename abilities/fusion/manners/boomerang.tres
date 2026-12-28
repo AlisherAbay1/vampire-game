@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FusionManner" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_manner.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/work_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/fusion/works/boomerang.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+work = ExtResource("3")
+kin = 0
+size = 1.5
+reach = 20.0
+amount = 3
+duration = 6.0
+blows = 5.9
+leaps = false
+
+[resource]
+script = ExtResource("1")
+id = &"boomerang"
+noun = "Диск"
+description = "Диск летит за твоим взглядом, режет всех насквозь и возвращается. Поймаешь: он почти готов снова."
+pairs = PackedStringArray("SHOT STEP")
+gesture = 3
+delivery = SubResource("r1")

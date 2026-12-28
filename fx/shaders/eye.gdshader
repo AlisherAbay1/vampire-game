@@ -9,6 +9,8 @@ uniform float energy = 2.0;
 uniform float fade = 1.0;
 uniform float open = 1.0;
 uniform float spin = 0.0;
+// У чужого ока вместо капель узкий змеиный зрачок.
+uniform float drops = 1.0;
 
 // Капля с загнутым хвостом.
 float drop(vec2 p) {
@@ -32,11 +34,12 @@ void fragment() {
 	white_part = mix(white_part, tint, vein * 0.7);
 	vec3 red = tint * (0.45 + fibre * 0.7) * energy * smoothstep(0.05, 0.42, away);
 	red += tint * energy * smoothstep(0.05, 0.0, abs(away - 0.3)) * 0.6;
-	float dark = smoothstep(0.12, 0.1, away) + smoothstep(0.03, 0.0, abs(away - 0.485));
+	float pupil = mix(length(p * vec2(2.6, 0.42)), away, drops);
+	float dark = smoothstep(0.12, 0.1, pupil) + smoothstep(0.03, 0.0, abs(away - 0.485));
 	for (float i = 0.0; i < 3.0; i++) {
 		float turn = spin + i * TAU / 3.0;
 		vec2 q = vec2(p.x * cos(turn) - p.y * sin(turn), p.x * sin(turn) + p.y * cos(turn));
-		dark = max(dark, drop(q - vec2(0.0, 0.3)));
+		dark = max(dark, drop(q - vec2(0.0, 0.3)) * drops);
 	}
 	red = mix(red, vec3(0.005, 0.0, 0.0), clamp(dark, 0.0, 1.0));
 	vec3 paint = mix(white_part, red, iris);

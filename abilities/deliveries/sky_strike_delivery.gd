@@ -23,24 +23,8 @@ func cast(context: CastContext) -> void:
 	context.repeat(count, interval, _drop.bind(center, context, fuse))
 
 
-func role() -> Role:
-	return Role.CARRIER
-
-
-func lands() -> bool:
-	return true
-
-
 func landings() -> int:
 	return 1
-
-
-func is_brief() -> bool:
-	return count <= 8 and radius <= 8.0
-
-
-func accepts(part: AbilityDelivery) -> bool:
-	return part.lands()
 
 
 func _drop(index: int, center: Vector3, context: CastContext, fuse: LandingFuse) -> void:
@@ -68,6 +52,24 @@ func _scattered(center: Vector3, context: CastContext) -> Vector3:
 		return enemies.pick_random().global_position
 	var angle := randf() * TAU
 	return center + Vector3(cos(angle), 0, sin(angle)) * sqrt(randf()) * scatter
+
+
+func family() -> Family:
+	return Family.SKY
+
+
+func strikes() -> float:
+	return maxf(count * 0.5, 1.0)
+
+
+func shortened() -> AbilityDelivery:
+	var copy: SkyStrikeDelivery = super()
+	copy.around_self = false
+	copy.count = mini(copy.count, 3)
+	copy.radius = minf(copy.radius, 5.0)
+	copy.scatter = minf(copy.scatter, 4.0)
+	copy.delay = minf(copy.delay, 0.6)
+	return copy
 
 
 func _grow(factor: float) -> void:

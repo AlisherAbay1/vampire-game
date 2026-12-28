@@ -6,19 +6,20 @@
 [ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
 [ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
 
-[sub_resource type="Resource" id="r1"]
-script = ExtResource("2")
-radius = 10.0
-delay = 1.0
-look = 6
-push = 10.0
-
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("3")
 radius = 9.0
 duration = 8.0
 look = 9
 power = 0.12
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+radius = 10.0
+delay = 1.0
+look = 6
+push = 10.0
+payload = Array[ExtResource("4")]([SubResource("r2")])
 
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("5")
@@ -30,17 +31,18 @@ strength = 0.3
 script = ExtResource("1")
 id = &"abyss_sun"
 title = "Солнце бездны"
-description = "Чёрное солнце оставляет после себя выжженную землю."
+description = "Чёрное солнце падает с неба и оставляет после себя пылающую землю."
 school = 0
 element = 0
 matter = 14
 color = Color(1, 0.2, 0.3, 1)
 damage = 320.0
 cooldown = 14.0
-deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+deliveries = Array[ExtResource("4")]([SubResource("r1")])
 is_fusion = true
 rank = 1
 gesture = 1
 accent = Color(0.2, 0, 0.2, 1)
 sound = &"fire"
 statuses = Array[ExtResource("5")]([SubResource("r3")])
+touches = Array[int]([0])

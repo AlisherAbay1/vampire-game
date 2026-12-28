@@ -10,13 +10,14 @@
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("5")
-count = 12
+count = 5
 speed = 17.0
 size = 0.45
 blast_radius = 3.5
 shape = 6
 lifetime = 1.6
 power = 0.45
+spread_degrees = 40.0
 
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("2")
@@ -36,7 +37,7 @@ strength = 0.2
 script = ExtResource("1")
 id = &"popcorn_toad"
 title = "Попкорновая жаба"
-description = "Жаба объелась кукурузы. При каждом прыжке из неё летит попкорн."
+description = "Жаба объелась кукурузы и сама стреляет попкорном."
 school = 0
 matter = 15
 color = Color(1, 0.82, 0.25, 1)
@@ -49,3 +50,4 @@ gesture = 1
 accent = Color(1, 1, 0.85, 1)
 sound = &"earth"
 statuses = Array[ExtResource("7")]([SubResource("r3")])
+touches = Array[int]([8, 0])

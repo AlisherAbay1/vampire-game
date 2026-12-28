@@ -19,7 +19,7 @@ func arena() -> Vector3:
 
 
 func _fight(data: BossData) -> void:
-	var boss := spawner.spawn_boss(data, front(7.0))
+	var boss := spawn_first_boss(data, front(7.0))
 	var models := {}
 	for stage in data.stages.size():
 		models[data.stages[stage].model] = true

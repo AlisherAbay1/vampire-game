@@ -17,7 +17,7 @@ size = 0.2
 homing = 7.0
 shape = 8
 interval = 0.03
-power = 0.35
+power = 0.18
 
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("2")
@@ -51,3 +51,4 @@ gesture = 3
 accent = Color(0.15, 0, 0.08, 1)
 sound = &"blood_magic"
 statuses = Array[ExtResource("7")]([SubResource("r3")])
+touches = Array[int]([6, 5])

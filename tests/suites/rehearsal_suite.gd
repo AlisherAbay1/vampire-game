@@ -49,11 +49,15 @@ func _nothing_new_in_battle() -> void:
 	tree.node_added.connect(_watch)
 	tree.node_removed.connect(_let_go)
 	tree.process_frame.connect(_inspect_all)
+	var program: Array[AbilityData] = []
 	for file in ResourceLoader.list_directory("res://abilities/data/"):
-		_cast_now = file.get_basename()
+		program.append(ability_data(file.get_basename()))
+	program.append_array(_one_of_each_work())
+	for ability in program:
+		_cast_now = ability.title
 		await reset_stage(Vector3(18, 0.1, 18))
 		spawner.spawn(enemy_data("thug"), front(5.0)).health.setup(INF)
-		player.caster.cast(AbilityInstance.new(ability_data(_cast_now)))
+		player.caster.cast(AbilityInstance.new(ability))
 		player.melee.attack()
 		await wait(0.3)
 	await wait(2.0)
@@ -62,6 +66,23 @@ func _nothing_new_in_battle() -> void:
 	tree.process_frame.disconnect(_inspect_all)
 	var few := _strangers.keys().slice(0, 3)
 	check("в бою нет незнакомых материалов: %s" % [few], _strangers.is_empty())
+
+
+## Новую повадку слияния легко забыть показать на репетиции.
+func _one_of_each_work() -> Array[AbilityData]:
+	var shown: Array[AbilityData] = []
+	var works: Dictionary[Script, bool] = {}
+	for pair: Array in Rehearsal.WORKS:
+		var fusion := AbilityFusion.combine(
+			ability_data(pair[0]), ability_data(pair[1]), FusionPath.default()
+		)
+		works[(fusion.deliveries[0] as WorkDelivery).work] = true
+		shown.append(fusion)
+	var missed := FusionManner.all().filter(
+		func(manner: FusionManner) -> bool: return manner.delivery.work not in works
+	)
+	check("на репетиции показаны все повадки слияний: %s" % [missed], missed.is_empty())
+	return shown
 
 
 func _watch(node: Node) -> void:

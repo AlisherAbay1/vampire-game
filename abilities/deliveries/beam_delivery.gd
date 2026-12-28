@@ -36,6 +36,21 @@ func _burn(from: Vector3, to: Vector3, context: CastContext) -> void:
 			context.strike(enemy, 1.0, dir * 3.0)
 
 
+func family() -> Family:
+	return Family.RAY
+
+
+func strikes() -> float:
+	return duration / tick
+
+
+func shortened() -> AbilityDelivery:
+	var copy: BeamDelivery = super()
+	copy.duration = 0.45
+	copy.tick = 0.15
+	return copy
+
+
 func _grow(factor: float) -> void:
 	width *= factor
 	duration *= factor

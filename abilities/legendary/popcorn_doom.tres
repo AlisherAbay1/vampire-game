@@ -53,3 +53,4 @@ rank = 1
 accent = Color(1, 1, 0.85, 1)
 sound = &"fire"
 statuses = Array[ExtResource("4")]([SubResource("r3"), SubResource("r4")])
+touches = Array[int]([0])

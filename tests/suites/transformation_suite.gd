@@ -23,7 +23,7 @@ func run() -> void:
 	await _servants_fight()
 	await _servants_keep_both_halves()
 	await _weapons_keep_both_halves()
-	await _carriers_release()
+	await _step_leaves_a_decoy()
 	_order_matters()
 	_vessels_survive()
 
@@ -184,35 +184,25 @@ func _weapons_keep_both_halves() -> void:
 	player.melee.drop()
 
 
-## Огненный шар несёт стену, и она вырастает там, куда он попал.
-func _carriers_release() -> void:
+## Рывок и заморозка сливаются в одно: вампир уходит, а на его месте остаётся ледяной двойник.
+func _step_leaves_a_decoy() -> void:
 	await reset_stage(Vector3(0, 0.1, 6))
-	var data := _fuse("fire", "ice_fortress")
-	check("шар несёт крепость внутри", not data.deliveries[0].payload.is_empty())
-	var enemy := _dummy(14.0)
-	_cast(data)
-	var built := func() -> bool:
-		return player.get_parent().get_children().any(
-			func(node: Node) -> bool:
-				return (
-					node is Structure
-					and node.global_position.distance_to(enemy.global_position) < 12.0
-				)
-		)
-	check("крепость встаёт вокруг врага", await wait_until(built, 3.0))
-	await reset_stage(Vector3(0, 0.1, 6))
-	clear_enemies()
+	var from := player.global_position
 	_cast(_fuse("dash", "ice_age"))
-	var foe := _dummy(9.0)
+	var foe := _dummy(4.0)
+	await wait(0.4)
+	check("рывок уносит вампира", from.distance_to(player.global_position) > 2.0)
 	var frozen := func() -> bool: return foe.status.has(StatusEffect.Kind.FREEZE)
-	check("рывок оставляет лёд там, где кончился", await wait_until(frozen, 2.0))
+	check("двойник замораживает тех, кто рядом", await wait_until(frozen, 6.0))
 	clear_enemies()
 
 
+## Порядок не меняет механику, но первая сила даёт цвет, жест и звук.
 func _order_matters() -> void:
 	var one := _fuse("fire", "ice_lances")
 	var two := _fuse("ice_lances", "fire")
-	check("порядок слияния важен", one.id != two.id and one.noun != two.noun)
+	check("механика от порядка не зависит", one.noun == two.noun)
+	check("а облик зависит", one.id != two.id and one.color != two.color)
 
 
 ## Сколько ни сливай, существо, оружие и облик не пропадают.
@@ -220,13 +210,13 @@ func _vessels_survive() -> void:
 	var data := ability_data("toad_call")
 	for other: String in ["meteor", "ice_age", "tornado", "spirit_wave", "petals", "gravity"]:
 		data = AbilityFusion.combine(ability_data(other), data, FusionPath.default())
-	data = AbilityFusion.combine(data, ability_data("sword"), FusionPath.default())
-	var kinds := data.deliveries.map(
+	check("жаба пережила шесть слияний", data.deliveries[0] is AllyDelivery)
+	check("и осталась одной силой", data.deliveries.size() == 1)
+	var armed := _fuse("sword", "titan_growth")
+	var kinds := armed.deliveries.map(
 		func(part: AbilityDelivery) -> Script: return part.get_script()
 	)
-	check("жаба пережила семь слияний", AllyDelivery in kinds)
-	check("и меч на месте", WeaponDelivery in kinds)
-	check("предел стратегий соблюдён", data.deliveries.size() <= AbilityFusion.MAX_DELIVERIES)
+	check("оружие и облик носятся вместе", WeaponDelivery in kinds and FormDelivery in kinds)
 
 
 func _fuse(first: String, second: String) -> AbilityData:

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FusionManner" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_manner.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/work_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/fusion/works/tomb.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+work = ExtResource("3")
+kin = 6
+size = 5.0
+reach = 26.0
+amount = 8
+duration = 2.6
+blows = 3.4
+leaps = false
+
+[resource]
+script = ExtResource("1")
+id = &"tomb"
+noun = "Гробница"
+description = "Вокруг врагов встают плиты, сходятся и давят всех, кто внутри."
+pairs = PackedStringArray("FIELD WALL", "WALL WALL")
+gesture = 4
+delivery = SubResource("r1")

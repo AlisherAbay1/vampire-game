@@ -6,6 +6,14 @@
 [ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
 [ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
 
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+look = 3
+reach = 26.0
+half_angle_degrees = 30.0
+push = 40.0
+power = 0.22
+
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("2")
 duration = 9.0
@@ -13,13 +21,7 @@ speed = 2.0
 damage = 2.6
 burst_radius = 8.0
 guardian = 2
-
-[sub_resource type="Resource" id="r2"]
-script = ExtResource("3")
-look = 3
-reach = 26.0
-half_angle_degrees = 30.0
-push = 40.0
+payload = Array[ExtResource("4")]([SubResource("r2")])
 
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("5")
@@ -31,12 +33,12 @@ strength = 0.2
 script = ExtResource("1")
 id = &"night_tiger"
 title = "Ночной тигр"
-description = "Последние врата открыты. Один удар, от которого гнётся сам воздух."
+description = "Последние врата открыты. Каждую серию кончает рёв, от которого гнётся воздух."
 school = 2
 color = Color(1, 0.2, 0.25, 1)
 damage = 560.0
 cooldown = 26.0
-deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+deliveries = Array[ExtResource("4")]([SubResource("r1")])
 is_fusion = true
 rank = 1
 gesture = 1
@@ -44,3 +46,4 @@ accent = Color(1, 1, 0.8, 1)
 sound = &"cast_body"
 element = 5
 statuses = Array[ExtResource("5")]([SubResource("r3")])
+touches = Array[int]([5, 0])

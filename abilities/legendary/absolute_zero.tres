@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="AbilityData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="AbilityData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://abilities/ability_data.gd" id="1"]
 [ext_resource type="Script" path="res://abilities/deliveries/nova_delivery.gd" id="2"]
-[ext_resource type="Script" path="res://abilities/deliveries/cone_delivery.gd" id="3"]
 [ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
 [ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
 
@@ -11,12 +10,6 @@ script = ExtResource("2")
 look = 2
 radius = 26.0
 push = 0.0
-
-[sub_resource type="Resource" id="r2"]
-script = ExtResource("3")
-reach = 20.0
-half_angle_degrees = 60.0
-look = 0
 
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("5")
@@ -32,12 +25,13 @@ description = "Замерзает всё, что двигалось."
 school = 0
 element = 1
 color = Color(0.75, 0.95, 1, 1)
-damage = 190.0
+damage = 260.0
 cooldown = 16.0
-deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+deliveries = Array[ExtResource("4")]([SubResource("r1")])
 is_fusion = true
 rank = 1
 gesture = 1
 accent = Color(0.3, 0.5, 1, 1)
 sound = &"ice"
 statuses = Array[ExtResource("5")]([SubResource("r3")])
+touches = Array[int]([1])

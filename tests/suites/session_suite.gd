@@ -28,7 +28,7 @@ func run() -> void:
 	check("толпа собралась", tree.get_nodes_in_group(&"enemies").size() >= 12)
 	await shot("5_crowd")
 
-	player.take_hit(Hit.new(1000000.0))
+	kill_player()
 	await wait(0.6)
 	check("герой может погибнуть", player.is_dead())
 	await shot("6_death")

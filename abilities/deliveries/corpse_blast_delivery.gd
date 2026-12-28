@@ -17,10 +17,6 @@ func cast(context: CastContext) -> void:
 	context.repeat(places.size(), interval, func(i: int) -> void: _blast(places[i], 1.0, context))
 
 
-func is_brief() -> bool:
-	return true
-
-
 func _blast(at: Vector3, share: float, context: CastContext) -> void:
 	Blast.play(
 		context.world(),
@@ -35,6 +31,10 @@ func _blast(at: Vector3, share: float, context: CastContext) -> void:
 	Fx.splash(context.world(), at + Vector3.UP, Fx.BLOOD, 26)
 	EventBus.impact.emit(at, 0.6)
 	context.strike_area(at, radius, share, 12.0)
+
+
+func family() -> Family:
+	return Family.SKY
 
 
 func _grow(factor: float) -> void:

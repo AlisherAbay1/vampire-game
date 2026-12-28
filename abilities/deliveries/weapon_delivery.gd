@@ -21,14 +21,6 @@ func active_time() -> float:
 	return duration
 
 
-func role() -> Role:
-	return Role.VESSEL
-
-
-func accepts(part: AbilityDelivery) -> bool:
-	return part.is_brief()
-
-
 ## Второе оружие ложится в левую руку, третье делает оба сильнее.
 func absorb(other: AbilityDelivery) -> bool:
 	if other is not WeaponDelivery:
@@ -57,6 +49,18 @@ func _forged() -> WeaponData:
 		forged.trail_color = Color(essences[0].color, weapon.trail_color.a)
 		forged.light_color = essences[0].color
 	return forged
+
+
+func role() -> Role:
+	return Role.HANDS
+
+
+func strikes() -> float:
+	return duration * 1.5
+
+
+func shortened() -> AbilityDelivery:
+	return ProjectileDelivery.crescent()
 
 
 func _grow(factor: float) -> void:

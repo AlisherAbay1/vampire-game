@@ -26,12 +26,12 @@ func cast(context: CastContext) -> void:
 		context.caster.velocity = way.normalized() * pull + Vector3.UP * 6.0
 
 
-func role() -> Role:
-	return Role.CARRIER
+func family() -> Family:
+	return Family.SHOT
 
 
-func accepts(part: AbilityDelivery) -> bool:
-	return part.lands()
+func shortened() -> AbilityDelivery:
+	return ProjectileDelivery.crescent()
 
 
 func _grow(factor: float) -> void:

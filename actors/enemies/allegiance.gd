@@ -14,10 +14,14 @@ const SIGHT := 38.0
 const WEAK_PENALTY := 15.0
 ## Околдованный бьёт своих сильнее, чем бил бы вампира: у монстров больше здоровья.
 const CHARMED_POWER := 3.0
+## Приманка кажется врагам во столько раз ближе, чем есть.
+const LURE := 0.25
 ## Отстав сильнее, слуга возникает рядом с хозяином.
 const LEASH := 32.0
 
 var is_thrall := false
+## Злит врагов: они бросаются на него раньше, чем на вампира.
+var is_lure := false
 ## Сколько секунд слуга ещё прослужит.
 var time_left := INF
 var power := 1.0
@@ -115,6 +119,8 @@ func _nearest_prey() -> Actor:
 	var best_score := best.global_position.distance_to(_body.global_position) * 0.8
 	for thrall in Targeting.thralls(get_tree()):
 		var score := thrall.global_position.distance_to(_body.global_position)
+		if thrall.allegiance.is_lure:
+			score *= LURE
 		if score < best_score and not thrall.is_dead():
 			best = thrall
 			best_score = score

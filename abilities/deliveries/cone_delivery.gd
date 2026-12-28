@@ -47,8 +47,8 @@ func cast(context: CastContext) -> void:
 		context.strike(enemy, 1.0, forward * push)
 
 
-func is_brief() -> bool:
-	return true
+func family() -> Family:
+	return Family.RAY
 
 
 func _grow(factor: float) -> void:

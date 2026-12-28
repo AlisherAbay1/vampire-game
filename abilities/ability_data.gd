@@ -6,7 +6,7 @@ extends Resource
 enum School { MAGIC, BLADE, BODY }
 ## Жест, которым вампир применяет способность.
 enum Gesture { PUSH, RAISE, SLAM, SWEEP, GRASP }
-## Стихия. При слиянии две разные стихии вступают в реакцию.
+## Стихия. У слияния их две, и каждый его удар несёт прикосновение обеих (ElementTouch).
 enum Element { FIRE, WATER, LIGHTNING, EARTH, WIND, BLOOD, SHADOW, STEEL, SPIRIT, DEATH }
 
 ## До этого уровня растёт обычная способность. С него же открывается слияние.
@@ -21,6 +21,8 @@ const DAMAGE_PER_LEVEL := 0.25
 ## Из чего сделаны эффекты. AUTO берёт стихию; вода, яд и чёрное пламя указаны отдельно.
 @export var matter := Matter.Kind.AUTO
 @export var color := Color.WHITE
+## Из чего сделаны отсветы: у слияния это природа второй силы.
+@export var accent_matter := Matter.Kind.AUTO
 ## Второй цвет эффектов. Прозрачный значит, что цвет один.
 @export var accent := Color.TRANSPARENT
 @export var gesture := Gesture.PUSH
@@ -36,6 +38,8 @@ const DAMAGE_PER_LEVEL := 0.25
 @export var is_fusion := false
 ## Сколько раз сливали: 0 у обычных, 1 у первого слияния.
 @export var rank := 0
+## Чьи прикосновения несёт каждый удар слияния.
+@export var touches: Array[Element] = []
 ## Из каких способностей слито.
 @export var parts: Array[StringName] = []
 @export var deliveries: Array[AbilityDelivery] = []
@@ -51,6 +55,10 @@ func all_parts() -> Array[StringName]:
 
 func second_color() -> Color:
 	return color if accent.a == 0.0 else accent
+
+
+func second_matter() -> Matter.Kind:
+	return Matter.of(self) if accent_matter == Matter.Kind.AUTO else accent_matter
 
 
 ## Предел уровня. У слитых он выше, поэтому им есть куда расти.

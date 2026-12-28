@@ -32,20 +32,25 @@ func cast(context: CastContext) -> void:
 		minion.blows = blows
 		minion.master = context.caster
 		minion.strike = func(enemy: Enemy) -> void: context.strike(enemy, blow_share)
+		if not payload.is_empty():
+			var part := payload[i % payload.size()]
+			minion.farewell = func(at: Vector3) -> void: part.cast(context.landed(part, at))
 		minion.position = context.position() + dir * 4.5
 		context.world().add_child(minion)
 
 
-func role() -> Role:
-	return Role.VESSEL
-
-
-func lands() -> bool:
-	return true
-
-
 func landings() -> int:
 	return 1
+
+
+## Второй призыв теней прибавляет их к первым.
+func absorb(other: AbilityDelivery) -> bool:
+	if other is not SummonDelivery:
+		return false
+	count = mini(count + other.count, MAX_MINIONS)
+	blows = maxi(blows, other.blows)
+	duration = maxf(duration, other.duration)
+	return true
 
 
 ## Освобождает место: самые старые тени уходят первыми.
@@ -53,6 +58,22 @@ func _dismiss_extra(context: CastContext, coming: int) -> void:
 	var present := context.tree().get_nodes_in_group(ShadowMinion.GROUP)
 	for i in present.size() + coming - MAX_MINIONS:
 		(present[i] as ShadowMinion).vanish()
+
+
+func role() -> Role:
+	return Role.SERVANT
+
+
+func strikes() -> float:
+	return count * blows * blow_share * 0.6
+
+
+func shortened() -> AbilityDelivery:
+	var copy: SummonDelivery = super()
+	copy.count = 1
+	copy.blows = 3
+	copy.duration = 5.0
+	return copy
 
 
 func _grow(factor: float) -> void:

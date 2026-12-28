@@ -6,6 +6,16 @@
 [ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
 [ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
 
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+count = 1
+scatter = 0.0
+radius = 3.0
+delay = 0.3
+interval = 0.25
+look = 2
+power = 1.4
+
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("2")
 radius = 9.0
@@ -14,16 +24,8 @@ tick = 0.25
 pull = 10.0
 look = 5
 drift = 5.0
-
-[sub_resource type="Resource" id="r2"]
-script = ExtResource("3")
-count = 22
-scatter = 13.0
-radius = 3.0
-delay = 0.3
-interval = 0.25
-look = 2
-power = 2.0
+payload = Array[ExtResource("4")]([SubResource("r2")])
+payload_every = 0.4
 
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("5")
@@ -35,15 +37,16 @@ strength = 0.2
 script = ExtResource("1")
 id = &"tempest"
 title = "Око бури"
-description = "Смерч, внутри которого бьют молнии."
+description = "Смерч тянет врагов к себе, а из него одна за другой бьют молнии."
 school = 0
 element = 4
 color = Color(0.5, 0.75, 1, 1)
 damage = 60.0
 cooldown = 15.0
-deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+deliveries = Array[ExtResource("4")]([SubResource("r1")])
 is_fusion = true
 rank = 1
 gesture = 4
 sound = &"wind"
 statuses = Array[ExtResource("5")]([SubResource("r3")])
+touches = Array[int]([4, 2])

@@ -16,6 +16,8 @@ const ABSORBED_EXPERIENCE := 0.5
 @onready var thirst: BloodThirst = $Thirst
 @onready var motor: PlayerMotor = $Motor
 @onready var body: PlayerBody = $Body
+@onready var fortitude: Fortitude = $Fortitude
+@onready var evasion: Evasion = $Evasion
 @onready var channels: PowerChannels = $Channels
 @onready var melee: MeleeAttacker = $Melee
 @onready var absorber: Absorber = $Absorber
@@ -35,6 +37,7 @@ func _ready() -> void:
 	melee.landed.connect(_on_blow_landed)
 	melee.weapon_changed.connect(head.arms.hold)
 	melee.finished.connect(channels.release)
+	melee.weapon_changed.connect(channels.forget_weapon)
 	motor.landed.connect(body.land)
 	absorber.started.connect(motor.let_go)
 	body.changed.connect(melee.refresh_claws)
@@ -72,6 +75,8 @@ func _physics_process(delta: float) -> void:
 		motor.fall(delta)
 		absorber.update(delta)
 	else:
+		if Input.is_action_just_pressed(&"evade"):
+			evasion.start()
 		motor.physics_update(delta)
 		if motor.leaves_hands_free():
 			_process_actions()
@@ -109,7 +114,10 @@ func move_input() -> Vector2:
 
 
 func take_hit(hit: Hit) -> void:
-	if is_invulnerable() or body.dodges():
+	if is_invulnerable():
+		evasion.dodge(hit)
+		return
+	if fortitude.shrugs_off(hit) or body.dodges():
 		return
 	if hit.push != Vector3.ZERO:
 		velocity = hit.push
@@ -121,8 +129,11 @@ func take_hit(hit: Hit) -> void:
 		var to := global_basis.inverse() * (hit.source - global_position)
 		angle = atan2(to.x, -to.z)
 	damaged.emit(angle)
-	stats.train(PlayerStats.Kind.VITALITY, hit.amount * 0.25)
-	health.damage(hit.amount * body.hurt)
+	# Закаляет сама рана, а не замах: иначе один огромный удар сделал бы вампира неубиваемым.
+	var wound := fortitude.soften(hit, hit.amount * body.hurt)
+	stats.train(PlayerStats.Kind.VITALITY, wound * 0.25)
+	health.damage(wound)
+	EventBus.player_wounded.emit(hit)
 
 
 func _process_actions() -> void:

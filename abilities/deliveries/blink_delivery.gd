@@ -26,14 +26,6 @@ func cast(context: CastContext) -> void:
 	context.repeat(jumps, interval, _jump.bind(visited, context, fuse))
 
 
-func role() -> Role:
-	return Role.CARRIER
-
-
-func accepts(part: AbilityDelivery) -> bool:
-	return part.lands()
-
-
 func _jump(index: int, visited: Array[int], context: CastContext, fuse: LandingFuse) -> void:
 	# repeat начинает сразу, а первого врага вампир уже навестил.
 	if index == 0 or context.is_caster_busy():
@@ -85,6 +77,18 @@ func absorb(other: AbilityDelivery) -> bool:
 		return false
 	jumps += other.jumps
 	return true
+
+
+func family() -> Family:
+	return Family.STEP
+
+
+func strikes() -> float:
+	return float(jumps)
+
+
+func shortened() -> AbilityDelivery:
+	return ProjectileDelivery.crescent()
 
 
 func _grow(factor: float) -> void:

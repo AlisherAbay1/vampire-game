@@ -14,14 +14,6 @@ func cast(context: CastContext) -> void:
 	context.repeat(count, time + 0.1, _dash.bind(context, fuse))
 
 
-func role() -> Role:
-	return Role.CARRIER
-
-
-func accepts(part: AbilityDelivery) -> bool:
-	return part.lands()
-
-
 ## Груз остаётся там, где рывок закончился.
 func _dash(_index: int, context: CastContext, fuse: LandingFuse) -> void:
 	if context.is_caster_busy():
@@ -46,6 +38,18 @@ func absorb(other: AbilityDelivery) -> bool:
 	power = maxf(power, other.power)
 	speed = maxf(speed, other.speed)
 	return true
+
+
+func family() -> Family:
+	return Family.STEP
+
+
+func strikes() -> float:
+	return float(count)
+
+
+func shortened() -> AbilityDelivery:
+	return ProjectileDelivery.crescent()
 
 
 func _grow(factor: float) -> void:

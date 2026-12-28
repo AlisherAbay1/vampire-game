@@ -6,6 +6,17 @@
 [ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="4"]
 [ext_resource type="Script" path="res://core/status_effect.gd" id="5"]
 
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("3")
+count = 2
+scatter = 2.5
+around_self = false
+radius = 3.6
+delay = 0.4
+interval = 0.08
+look = 1
+power = 0.8
+
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("2")
 around_self = true
@@ -14,16 +25,8 @@ duration = 11.0
 tick = 0.2
 look = 2
 power = 0.5
-
-[sub_resource type="Resource" id="r2"]
-script = ExtResource("3")
-count = 70
-scatter = 20.0
-around_self = true
-radius = 3.6
-delay = 0.4
-interval = 0.08
-look = 1
+payload = Array[ExtResource("4")]([SubResource("r2")])
+payload_every = 0.4
 
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("5")
@@ -35,15 +38,16 @@ strength = 0.3
 script = ExtResource("1")
 id = &"throne_of_blades"
 title = "Престол клинков"
-description = "Слияние двух легенд: каждый меч мира служит тебе."
+description = "Воздух вокруг тебя режет, и на каждого, кто вошёл, падают мечи."
 school = 1
 element = 7
 color = Color(1, 0.75, 0.2, 1)
-damage = 190.0
+damage = 160.0
 cooldown = 24.0
-deliveries = Array[ExtResource("4")]([SubResource("r1"), SubResource("r2")])
+deliveries = Array[ExtResource("4")]([SubResource("r1")])
 is_fusion = true
 rank = 2
 gesture = 3
 sound = &"cast_blade"
 statuses = Array[ExtResource("5")]([SubResource("r3")])
+touches = Array[int]([7])

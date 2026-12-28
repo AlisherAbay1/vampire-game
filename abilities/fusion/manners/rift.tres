@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FusionManner" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://abilities/fusion/fusion_manner.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/deliveries/work_delivery.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/fusion/works/rift.gd" id="3"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+work = ExtResource("3")
+kin = 5
+size = 3.0
+reach = 20.0
+amount = 5
+duration = 1.7
+blows = 12.3
+leaps = true
+
+[resource]
+script = ExtResource("1")
+id = &"rift"
+noun = "Разрез"
+description = "Ты проносишься вперёд, и рассечённый воздух раскрывается, тянет врагов и захлопывается."
+pairs = PackedStringArray("RAY STEP", "STEP BLADE", "STEP STEP")
+gesture = 3
+delivery = SubResource("r1")

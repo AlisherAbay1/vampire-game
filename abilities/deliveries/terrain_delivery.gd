@@ -31,10 +31,6 @@ func cast(context: CastContext) -> void:
 			context.repeat(count, STEP, _raise_part.bind(_layout(context), context))
 
 
-func lands() -> bool:
-	return shape not in [Shape.PILLAR, Shape.BRIDGE]
-
-
 func landings() -> int:
 	return 1
 
@@ -45,7 +41,7 @@ func _layout(context: CastContext) -> Array[Array]:
 	var right := forward.cross(Vector3.UP)
 	var turn := context.caster.rotation.y
 	var center := context.position()
-	if not context.is_remote():
+	if context.is_aimed():
 		center += forward * distance
 	var places: Array[Array] = []
 	for i in count:
@@ -89,6 +85,25 @@ func _bridge_step(index: int, from: Vector3, dir: Vector3, context: CastContext)
 	var at := from + dir * (1.6 + index * size.z * 0.9) + Vector3.DOWN * (size.y + 0.05)
 	Structure.raise(context.world(), at, atan2(-dir.x, -dir.z), size, look, duration)
 	context.strike_area(at, strike_radius)
+
+
+func family() -> Family:
+	return Family.WALL
+
+
+func strikes() -> float:
+	return maxf(count * 0.3, 1.0)
+
+
+func shortened() -> AbilityDelivery:
+	var copy: TerrainDelivery = super()
+	if copy.shape in [Shape.PILLAR, Shape.BRIDGE, Shape.RING]:
+		copy.shape = Shape.WALL
+	copy.count = clampi(copy.count, 3, 4)
+	copy.size.y = minf(copy.size.y, 3.0)
+	copy.distance = 4.0
+	copy.duration = 1.8
+	return copy
 
 
 func _grow(factor: float) -> void:

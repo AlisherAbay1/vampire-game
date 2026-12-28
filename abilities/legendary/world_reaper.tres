@@ -7,20 +7,21 @@
 [ext_resource type="Script" path="res://abilities/ability_delivery.gd" id="5"]
 [ext_resource type="Script" path="res://core/status_effect.gd" id="6"]
 
-[sub_resource type="Resource" id="r1"]
-script = ExtResource("2")
-weapon = ExtResource("3")
-duration = 15.0
-
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("4")
-radius = 18.0
-pulses = 5
+radius = 10.0
+pulses = 1
 interval = 0.4
 push = -4.0
 look = 5
 shake = 0.1
-power = 0.4
+power = 0.6
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2")
+weapon = ExtResource("3")
+duration = 15.0
+payload = Array[ExtResource("5")]([SubResource("r2")])
 
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("6")
@@ -32,12 +33,12 @@ strength = 0.3
 script = ExtResource("1")
 id = &"world_reaper"
 title = "Жнец миров"
-description = "Коса выше домов, и каждый взмах собирает души."
+description = "Коса выше домов. Каждая серия взмахов кончается жатвой душ вокруг."
 school = 1
 color = Color(0.45, 1, 0.8, 1)
 damage = 165.0
 cooldown = 14.0
-deliveries = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
+deliveries = Array[ExtResource("5")]([SubResource("r1")])
 life_steal = 0.15
 is_fusion = true
 rank = 1
@@ -46,3 +47,4 @@ accent = Color(1, 1, 1, 1)
 sound = &"cast_blade"
 element = 9
 statuses = Array[ExtResource("6")]([SubResource("r3")])
+touches = Array[int]([9])

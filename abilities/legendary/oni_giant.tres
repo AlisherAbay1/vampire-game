@@ -20,7 +20,7 @@ script = ExtResource("6")
 radius = 10.0
 push = 18.0
 look = 3
-power = 0.5
+power = 0.25
 
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("4")
@@ -51,3 +51,4 @@ gesture = 2
 accent = Color(1, 0.25, 0.1, 1)
 sound = &"earth"
 statuses = Array[ExtResource("8")]([SubResource("r4")])
+touches = Array[int]([3])

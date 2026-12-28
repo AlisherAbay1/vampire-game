@@ -10,7 +10,7 @@
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("5")
-radius = 16.0
+radius = 9.0
 push = 0.0
 look = 2
 power = 0.5
@@ -33,7 +33,7 @@ strength = 0.2
 script = ExtResource("1")
 id = &"frost_toad"
 title = "Ледяной жабий владыка"
-description = "Жаба изо льда приземляется, и улица вокруг неё замерзает. Дышит ледяными копьями и колет землю шипами."
+description = "Жаба изо льда. Сама замораживает всех вокруг себя, дышит ледяными копьями."
 school = 0
 element = 1
 color = Color(0.45, 0.8, 1, 1)
@@ -46,3 +46,4 @@ gesture = 1
 accent = Color(1, 1, 1, 1)
 sound = &"ice"
 statuses = Array[ExtResource("7")]([SubResource("r3")])
+touches = Array[int]([8, 1])

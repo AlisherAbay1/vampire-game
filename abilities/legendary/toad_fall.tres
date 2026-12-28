@@ -39,3 +39,4 @@ gesture = 1
 accent = Color(1, 0.5, 0.2, 1)
 sound = &"earth"
 statuses = Array[ExtResource("6")]([SubResource("r2")])
+touches = Array[int]([8, 6])

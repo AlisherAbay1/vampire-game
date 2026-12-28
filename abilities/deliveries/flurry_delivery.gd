@@ -43,8 +43,18 @@ func _slash(index: int, context: CastContext) -> void:
 		context.strike(enemy, share, forward * push * share)
 
 
-func is_brief() -> bool:
-	return hits * interval <= 1.2
+func family() -> Family:
+	return Family.BLADE
+
+
+func strikes() -> float:
+	return hits - 1.0 + finisher
+
+
+func shortened() -> AbilityDelivery:
+	var copy: FlurryDelivery = super()
+	copy.hits = 2
+	return copy
 
 
 func _grow(factor: float) -> void:

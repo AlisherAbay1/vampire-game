@@ -1,20 +1,20 @@
 class_name AbilityFusion
-## Слияние двух способностей. Легендарные пары берутся из рецептов, для остальных
-## результат собирается сам: как половины соединяются, решает FusionBond,
-## а их стихии вступают в реакцию.
+## Слияние двух способностей всегда даёт одну новую силу, а не две старые разом.
+## Легендарные пары берутся из рецептов, остальные собирает FusionBond: пара семейств даёт
+## механику (FusionManner), а пара стихий то, что каждый удар делает с врагом (ElementTouch).
 ## Что именно усилится, решает путь слияния (FusionPath).
 ## Слияния можно сливать дальше, ранг растёт с каждым разом.
 
 const RECIPES_PATH := "res://abilities/fusion/recipes/"
 ## Второй и следующие ранги растут медленнее, иначе одна способность накроет весь город.
 const HIGH_RANK_SIZE_SHARE := 0.35
-## Две силы одной стихии не дают реакции, зато бьют сильнее.
-const RESONANCE := 1.3
+## Перезарядка ближе к той из частей, которая перезаряжается дольше.
+const SLOWER_SHARE := 0.6
 const MIN_COOLDOWN := 1.2
 ## Больше этой доли урона слияние здоровьем не вернёт.
 const MAX_LIFE_STEAL := 0.35
-## Больше стратегий разом не увидеть и не посчитать, лишние усиливают уже взятые.
-const MAX_DELIVERIES := 6
+## Больше прикосновений за один удар не разглядеть.
+const MAX_TOUCHES := 4
 const RANKS: Array[String] = [
 	"", "", " II", " III", " IV", " V", " VI", " VII", " VIII", " IX", " X"
 ]
@@ -66,21 +66,10 @@ static func _blend(one: AbilityData, other: AbilityData, path: FusionPath) -> Ab
 	var size := path.size
 	if result.rank > 1:
 		size = 1.0 + (path.size - 1.0) * HIGH_RANK_SIZE_SHARE
-	var halves: Array[Array] = []
-	for source: AbilityData in [first, second]:
-		# Каждая половина бьёт со своей силой, а не с силой более мощной соседки.
-		var share := source.damage * path.damage / result.damage
-		var parts: Array[AbilityDelivery] = []
-		for delivery in source.deliveries:
-			var part := delivery.amplified(size, delivery.power * share)
-			_sign(part, source)
-			parts.append(part)
-		halves.append(parts)
-	var bond := FusionBond.new(first, second, halves[0], halves[1])
-	for part in bond.deliveries:
-		_add(result, part)
-	result.description += bond.note
-	_react(result, FusionReaction.between(first.element, second.element), size)
+	FusionBond.new(result, first, second, path, size).weld()
+	result.title += RANKS[mini(result.rank, RANKS.size() - 1)]
+	if path != FusionPath.default():
+		result.title += ": %s" % path.title.to_lower()
 	return result
 
 
@@ -93,65 +82,37 @@ static func _outline(first: AbilityData, second: AbilityData, path: FusionPath) 
 	# Порядок частей входит в имя: огонь со льдом и лёд с огнём это разные силы.
 	result.id = StringName("%s:%s" % ["+".join(result.parts), path.id])
 	result.noun = first.noun
-	result.essence = second.essence
-	result.title = "%s %s%s" % [first.noun, second.essence, RANKS[mini(result.rank, 10)]]
-	if path != FusionPath.default():
-		result.title += ": %s" % path.title.to_lower()
+	result.essence = Alloy.essence(first, second)
+	result.title = "%s %s" % [first.noun, second.essence]
 	result.description = "Слияние: «%s» и «%s»." % [first.title, second.title]
 	result.school = first.school
 	result.element = first.element
-	result.matter = first.matter
+	result.matter = Matter.of(first)
+	result.accent_matter = Matter.of(second)
 	result.gesture = first.gesture
 	result.sound = first.sound
 	result.color = first.color
 	result.accent = second.color
 	result.is_fusion = true
-	result.damage = maxf(first.damage, second.damage) * path.damage
-	result.cooldown = maxf(maxf(first.cooldown, second.cooldown) * path.cooldown, MIN_COOLDOWN)
+	var longer := maxf(first.cooldown, second.cooldown)
+	var shorter := minf(first.cooldown, second.cooldown)
+	result.cooldown = maxf(lerpf(shorter, longer, SLOWER_SHARE) * path.cooldown, MIN_COOLDOWN)
 	result.life_steal = minf(
 		maxf(first.life_steal, second.life_steal) + path.life_steal, MAX_LIFE_STEAL
 	)
 	_add_statuses(result, first.statuses)
 	_add_statuses(result, second.statuses)
+	for source: AbilityData in [first, second]:
+		for touch in _touches_of(source):
+			if touch not in result.touches and result.touches.size() < MAX_TOUCHES:
+				result.touches.append(touch)
 	return result
 
 
-## Стратегия и её груз помнят, из какой способности пришли.
-static func _sign(part: AbilityDelivery, source: AbilityData) -> void:
-	if part.origin == null:
-		part.origin = source
-	for cargo in part.payload:
-		_sign(cargo, source)
-
-
-static func _react(result: AbilityData, reaction: FusionReaction, size: float) -> void:
-	if reaction == null:
-		result.damage *= RESONANCE
-		result.description += " Резонанс стихии: урон выше."
-		return
-	result.description += " Реакция «%s»: %s" % [reaction.title, reaction.description]
-	_add(result, reaction.delivery.amplified(size, reaction.delivery.power))
-	_add_statuses(result, reaction.statuses)
-
-
-static func _add(result: AbilityData, delivery: AbilityDelivery) -> void:
-	for existing in result.deliveries:
-		if existing.absorb(delivery):
-			return
-	if result.deliveries.size() < MAX_DELIVERIES:
-		result.deliveries.append(delivery)
-		return
-	# Существо, оружие и облик важнее обычного удара: они не теряются никогда.
-	if delivery.role() == AbilityDelivery.Role.VESSEL:
-		var spare := result.deliveries.rfind_custom(
-			func(known: AbilityDelivery) -> bool: return known.role() != AbilityDelivery.Role.VESSEL
-		)
-		if spare >= 0:
-			var displaced := result.deliveries[spare]
-			result.deliveries[spare] = delivery
-			delivery = displaced
-	for existing in result.deliveries:
-		existing.power += delivery.power / MAX_DELIVERIES
+static func _touches_of(ability: AbilityData) -> Array[AbilityData.Element]:
+	if ability.touches.is_empty():
+		return [ability.element]
+	return ability.touches
 
 
 ## Одинаковые эффекты не копятся, остаётся более долгий.

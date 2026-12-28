@@ -34,3 +34,4 @@ accent = Color(0.4, 0.6, 1, 1)
 sound = &"lightning"
 element = 2
 statuses = Array[ExtResource("4")]([SubResource("r2")])
+touches = Array[int]([2])

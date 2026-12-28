@@ -32,14 +32,6 @@ func cast(context: CastContext) -> void:
 	context.caster.channels.open(self, context, duration)
 
 
-func role() -> Role:
-	return Role.VESSEL
-
-
-func accepts(part: AbilityDelivery) -> bool:
-	return part.is_brief()
-
-
 func active_time() -> float:
 	return duration
 
@@ -51,6 +43,18 @@ func absorb(other: AbilityDelivery) -> bool:
 	damage = minf(damage + other.damage - 1.0, maxf(damage, MAX_DAMAGE))
 	guardian = maxi(guardian, other.guardian) as Guardian.Kind
 	return true
+
+
+func role() -> Role:
+	return Role.BODY
+
+
+func strikes() -> float:
+	return duration * 0.7
+
+
+func shortened() -> AbilityDelivery:
+	return ProjectileDelivery.crescent()
 
 
 func _grow(factor: float) -> void:

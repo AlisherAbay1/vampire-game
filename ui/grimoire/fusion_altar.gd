@@ -66,7 +66,7 @@ func refresh() -> void:
 	elif _inventory.feeds(offered[0], offered[1]):
 		_fuse.text = "Скормить: уровни сложатся"
 	_outcome.modulate = result.data.color.lightened(0.4)
-	_outcome.text = "%s\n%s\n%s" % [result.data.title, result.summary(), result.data.description]
+	_outcome.text = "%s\n%s\n%s" % [result.data.title, result.summary(), result.story()]
 
 
 ## Почему сливать рано.

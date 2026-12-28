@@ -17,7 +17,7 @@ size = 1.5
 pierce = true
 shape = 1
 lifetime = 1.4
-power = 0.6
+power = 0.3
 
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("2")
@@ -51,3 +51,4 @@ gesture = 4
 accent = Color(1, 1, 1, 1)
 sound = &"cast_body"
 statuses = Array[ExtResource("7")]([SubResource("r3")])
+touches = Array[int]([5, 6])

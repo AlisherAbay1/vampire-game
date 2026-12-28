@@ -11,8 +11,40 @@ const SCENE := "res://ui/loading/rehearsal.tscn"
 const LIBRARY := "res://abilities/data/"
 ## Легендарные собраны из тех же стратегий, играть их незачем: хватит, что они загружены.
 const LEGENDS := "res://abilities/legendary/"
-## Как выглядит чужая природа на оружии, звере и теле.
-const BLENDS := [["black_blade", "frost"], ["toad_call", "frost"], ["titan_growth", "fire"]]
+## По одному слиянию каждой повадки: у творений свои шейдеры и сетки.
+const WORKS := [
+	["fire", "ice_lances"],
+	["moon_fang", "lightning"],
+	["great_fireball", "gravity"],
+	["spiral_sphere", "ice_age"],
+	["clay_birds", "meteor"],
+	["wind_scythe", "thousand_birds"],
+	["bone_spears", "thorn_forest"],
+	["dismantle", "three_worlds"],
+	["spirit_wave", "frost"],
+	["abyss_breath", "lava_lake"],
+	["spirit_wave", "thunder_god"],
+	["dash", "three_worlds"],
+	["water_wheel", "swamp"],
+	["blizzard", "thunder_god"],
+	["black_flames", "thunder_step"],
+	["stone_wall", "grave_hands"],
+	["ice_age", "soul_harvest"],
+	["meteor", "heavenly_spin"],
+	["mirage", "dash"],
+	["starburst", "slam"],
+	["meteor", "thunder_step"],
+	["stone_wall", "meteor"],
+	["blade_shrine", "three_worlds"],
+]
+## Как выглядит чужая природа на оружии, звере, теле и свите.
+const BLENDS := [
+	["black_blade", "frost"],
+	["toad_call", "frost"],
+	["titan_growth", "fire"],
+	["shadow_army", "clay_birds"],
+	["call_of_dead", "ice_age"],
+]
 ## Во сколько раз быстрее обычного идёт время за занавесом.
 const PACE := 2.0
 const STEPS_PER_CAST := 3
@@ -120,7 +152,7 @@ func _open_run() -> void:
 func _load_program() -> Array[AbilityData]:
 	var program := _load_all(LIBRARY)
 	_library = program + _load_all(LEGENDS)
-	for pair: Array in BLENDS:
+	for pair: Array in WORKS + BLENDS:
 		var parts := pair.map(func(id: String) -> AbilityData: return load(LIBRARY + id + ".tres"))
 		program.append(AbilityFusion.combine(parts[0], parts[1], FusionPath.default()))
 	return program
@@ -153,6 +185,8 @@ func _show_abilities(program: Array[AbilityData]) -> void:
 ## Все облики и приёмы хозяев места, без замахов и пауз.
 func _show_bosses() -> void:
 	for data in _location.bosses:
+		if _is_cut:
+			return
 		var place := _run.player.global_position + _run.player.look_forward() * 9.0
 		var boss := _run.spawner.spawn_boss(data, place)
 		for i in data.stages.size():
