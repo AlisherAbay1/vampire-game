@@ -9,8 +9,13 @@ const DURATION := 0.9
 var _hits: Array[Vector2] = []
 
 
+func _ready() -> void:
+	set_process(false)
+
+
 func add(angle: float) -> void:
 	_hits.append(Vector2(angle, DURATION))
+	set_process(true)
 
 
 func _process(delta: float) -> void:
@@ -19,6 +24,7 @@ func _process(delta: float) -> void:
 		if _hits[i].y <= 0.0:
 			_hits.remove_at(i)
 	queue_redraw()
+	set_process(not _hits.is_empty())
 
 
 func _draw() -> void:

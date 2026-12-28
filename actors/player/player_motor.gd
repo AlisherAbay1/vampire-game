@@ -53,6 +53,12 @@ func leaves_hands_free() -> bool:
 	return not (is_dashing() or is_bat())
 
 
+## Вампир занялся другим: отпускает стену. Иначе потом он прыгнул бы с пустого места.
+func let_go() -> void:
+	if is_in(&"WallRun"):
+		transition(&"Walk", {"wall_pause": WalkState.WALL_PAUSE})
+
+
 func stop() -> void:
 	_player.velocity.x = 0.0
 	_player.velocity.z = 0.0
@@ -74,7 +80,7 @@ func refresh_air() -> void:
 
 
 func jump(boost := 1.0) -> void:
-	_player.velocity.y = jump_velocity * boost * _player.stats.jump_scale() * _player.body.jump()
+	_player.velocity.y = jump_velocity * boost * _player.stats.jump_scale() * _player.body.jump
 	jumped.emit()
 
 

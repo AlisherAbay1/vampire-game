@@ -16,7 +16,8 @@ func cast(context: CastContext) -> void:
 	beam.color = context.color()
 	beam.accent = context.accent()
 	beam.matter = Matter.of(context.paint)
-	beam.source = func() -> PackedVector3Array:
+	beam.bearer = null if context.is_remote() else context.caster
+	beam.source = func(_time: float) -> PackedVector3Array:
 		return [context.hand(), context.eyes() + context.look_direction() * reach]
 	beam.on_tick = func(from: Vector3, to: Vector3) -> void: _burn(from, to, context)
 	context.world().add_child(beam)

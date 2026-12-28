@@ -15,6 +15,8 @@ var absorbed := 0
 var blood := 0
 var boss: Boss = null
 
+## Сколько крови уже лежит в копилке.
+var _banked := 0
 var _next_boss := 0
 var _finished := false
 
@@ -40,17 +42,23 @@ func toughness() -> float:
 	return 1.0 + kills * 0.008
 
 
-## Кладёт добычу в копилку. Повторный вызов ничего не делает.
+## Забег окончен, добыча уходит в копилку. Повторный вызов ничего не делает.
 func finish() -> void:
-	if _finished:
-		return
+	_bank()
 	_finished = true
-	Profile.finish_run(Router.location.id, blood, kills)
 
 
 ## Партия не считается: добыча и рекорд не сохранятся.
 func discard() -> void:
 	_finished = true
+
+
+## Кладёт в копилку то, чего там ещё нет.
+func _bank() -> void:
+	if _finished:
+		return
+	Profile.bank(Router.location.id, blood - _banked, kills)
+	_banked = blood
 
 
 func _on_enemy_defeated(enemy: Enemy, was_absorbed: bool) -> void:
@@ -61,6 +69,8 @@ func _on_enemy_defeated(enemy: Enemy, was_absorbed: bool) -> void:
 	if enemy == boss:
 		EventBus.boss_defeated.emit(boss)
 		boss = null
+		# До следующего босса далеко: если игра вылетит, пропадёт только остаток.
+		_bank()
 	if boss == null and kills >= _next_boss:
 		_next_boss += kills_per_boss
 		boss_due.emit()

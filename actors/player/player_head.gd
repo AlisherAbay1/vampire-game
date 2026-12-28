@@ -1,6 +1,7 @@
 class_name PlayerHead
 extends Camera3D
 ## Взгляд игрока: поворот мышью, тряска, угол обзора и прицеливание.
+## Камера плывёт между шагами физики, а прицел считается от настоящего места глаз.
 
 const EYES := 1.68
 const FALLEN := 0.35
@@ -16,6 +17,9 @@ var lean := 0.0
 ## Во сколько раз вампир выше обычного.
 var height := 1.0
 
+## Высота глаз над землёй.
+var _eye := EYES
+var _smoother := StepSmoother.new()
 var _shake := 0.0
 var _dip := 0.0
 var _tilt := 0.0
@@ -24,6 +28,15 @@ var _roll_speed := 0.0
 
 @onready var arms: FirstPersonArms = $Arms
 @onready var _body: Node3D = get_parent()
+
+
+func begin_step() -> void:
+	_smoother.begin_step(_body.global_position)
+
+
+## Насколько камера сейчас отстаёт от тела.
+func lag() -> Vector3:
+	return _smoother.lag(_body.global_position)
 
 
 func look(relative: Vector2) -> void:
@@ -57,9 +70,10 @@ func update(speed: float, dashing: bool, fallen: bool, delta: float) -> void:
 	fov = lerpf(fov, wanted, minf(delta * 12.0, 1.0))
 	# Поверженный вампир падает на землю.
 	_dip = move_toward(_dip, 0.0, delta * 1.6)
-	position.y = move_toward(
-		position.y, FALLEN if fallen else _eye_level() - _dip, delta * 4.0 * maxf(height, 1.0)
+	_eye = move_toward(
+		_eye, FALLEN if fallen else _eye_level() - _dip, delta * 4.0 * maxf(height, 1.0)
 	)
+	position = Vector3.UP * _eye + _body.global_basis.inverse() * lag()
 	_tilt = lerpf(_tilt, 0.7 if fallen else lean, minf(delta * 7.0, 1.0))
 	_roll_speed += (-_roll * 220.0 - _roll_speed * 20.0) * minf(delta, 0.02)
 	_roll += _roll_speed * minf(delta, 0.02)
@@ -67,7 +81,7 @@ func update(speed: float, dashing: bool, fallen: bool, delta: float) -> void:
 
 
 func eyes() -> Vector3:
-	return global_position
+	return _body.global_position + Vector3.UP * _eye
 
 
 func direction() -> Vector3:
@@ -76,7 +90,7 @@ func direction() -> Vector3:
 
 ## Откуда вылетают снаряды: левая ладонь.
 func hand_position() -> Vector3:
-	return global_position + global_basis * HAND
+	return eyes() + global_basis * HAND
 
 
 ## Великан не пробивает головой потолок.
@@ -106,8 +120,9 @@ func launch_line(ahead: float) -> Array[Vector3]:
 
 ## Точка в мире под прицелом.
 func aim_point(reach := 80.0) -> Vector3:
-	var to := global_position + direction() * reach
+	var from := eyes()
+	var to := from + direction() * reach
 	var mask := Layers.WORLD | Layers.ENEMIES
-	var query := PhysicsRayQueryParameters3D.create(global_position, to, mask)
+	var query := PhysicsRayQueryParameters3D.create(from, to, mask)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	return to if hit.is_empty() else hit.position

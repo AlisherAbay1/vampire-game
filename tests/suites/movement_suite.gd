@@ -48,6 +48,9 @@ func _check_walls() -> void:
 	_tap(&"jump")
 	var clings := func() -> bool: return player.motor.is_in(&"WallRun")
 	check("цепляется за стену", await wait_until(clings, 1.0))
+	player.absorber.started.emit()
+	check("занявшись жертвой, отпускает стену", player.motor.is_in(&"Walk"))
+	check("и цепляется снова", await wait_until(clings, 1.0))
 	await wait(0.4)
 	await shot("1_wall")
 	var on_roof := func() -> bool: return player.is_on_floor() and player.global_position.y > 5.0

@@ -7,4 +7,4 @@ func location() -> LocationData:
 
 
 func bosses() -> Array[BossData]:
-	return newcomers(spawner.bosses, ["city", "snow"], &"bosses")
+	return newcomers(director.bosses, ["city", "snow"], &"bosses")

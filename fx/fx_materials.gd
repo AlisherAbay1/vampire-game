@@ -277,7 +277,9 @@ static func sheet(color: Color, energy: float) -> StandardMaterial3D:
 static func _remember(key: Array, mesh: Mesh) -> Mesh:
 	if _meshes.size() >= MAX_MESHES:
 		# Уходит самая старая: сброс всех разом заставил бы строить их заново посреди боя.
-		_meshes.erase(_meshes.keys()[0])
+		for oldest: Array in _meshes:
+			_meshes.erase(oldest)
+			break
 	_meshes[key] = mesh
 	return mesh
 

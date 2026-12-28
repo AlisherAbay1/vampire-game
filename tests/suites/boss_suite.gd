@@ -10,7 +10,7 @@ func run() -> void:
 
 
 func bosses() -> Array[BossData]:
-	return spawner.bosses
+	return director.bosses
 
 
 ## Просторное место для боя.

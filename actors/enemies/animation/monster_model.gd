@@ -22,6 +22,8 @@ var gaze := Vector2.ZERO
 
 ## Высота существа относительно человека, от неё зависит длина шага.
 var _size := 1.0
+var _figure: Node3D
+var _smoother := StepSmoother.new()
 var _gait: MonsterGait
 var _motion := MonsterMotion.new()
 var _skeleton: Skeleton3D
@@ -47,6 +49,24 @@ var _last_yaw := 0.0
 var _look := Vector2.ZERO
 
 
+func _ready() -> void:
+	set_process(false)
+
+
+## Монитор бывает быстрее физики: между её шагами тело плывёт, а не скачет.
+func _process(_delta: float) -> void:
+	_figure.global_position = global_position + _smoother.lag(global_position)
+
+
+## Хозяин начинает шаг. Вдали и за спиной плавность не разглядеть.
+func begin_step() -> void:
+	_smoother.begin_step(global_position)
+	var seen := _frame_step() == 1
+	if seen != is_processing():
+		set_process(seen)
+		_figure.position = Vector3.ZERO
+
+
 func setup(data: EnemyData) -> void:
 	for child in get_children():
 		child.queue_free()
@@ -55,6 +75,7 @@ func setup(data: EnemyData) -> void:
 	var instance := data.model.instantiate()
 	instance.scale = Vector3.ONE * data.model_scale
 	add_child(instance)
+	_figure = instance
 	_skeleton = instance.find_children("*", "Skeleton3D", true, false)[0]
 	_skin = MonsterSkin.new(instance.find_children("*", "MeshInstance3D", true, false)[0])
 	_bones.clear()

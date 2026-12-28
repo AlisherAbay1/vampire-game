@@ -10,7 +10,7 @@ func run() -> void:
 
 ## Кого проверяем: всех жителей места. Наследники пропускают знакомых по прежним местам.
 func residents() -> Array[EnemyData]:
-	return spawner.roster
+	return director.roster
 
 
 func _reaches_player(data: EnemyData) -> void:

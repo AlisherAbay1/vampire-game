@@ -70,7 +70,7 @@ func _revival() -> void:
 	Router.start_run(Router.location)
 	await wait(0.6)
 	bind_scene()
-	spawner.active = false
+	director.active = false
 	clear_enemies()
 	var deaths := []
 	player.died.connect(func() -> void: deaths.append(true))
@@ -111,7 +111,7 @@ func _crowd_after_revival() -> void:
 
 func _closing() -> void:
 	session._finished = false
-	session.blood = 40
+	session.blood += 40
 	var stock := Profile.blood
 	session.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
 	check("закрытое окно не съедает добычу", Profile.blood == stock + 40)

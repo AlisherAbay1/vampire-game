@@ -30,7 +30,6 @@ script = ExtResource("1")
 script = ExtResource("2")
 
 [node name="Agent" type="NavigationAgent3D" parent="."]
-path_desired_distance = 0.8
 target_desired_distance = 1.0
 
 [node name="Mover" type="Node" parent="."]

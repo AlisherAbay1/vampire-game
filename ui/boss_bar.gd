@@ -15,6 +15,9 @@ func _ready() -> void:
 
 
 func _bind(boss: Boss) -> void:
+	# Прежний босс мог остаться жив, полоса показывает только нового.
+	if is_instance_valid(_boss):
+		_boss.health.changed.disconnect(_on_health)
 	_boss = boss
 	boss.health.changed.connect(_on_health)
 	_on_health(boss.health.current, boss.health.maximum)

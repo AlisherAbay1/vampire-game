@@ -37,6 +37,14 @@ func half_size() -> float:
 	return _location.layout.size() * PITCH * 0.5
 
 
+func nearest_street(place: Vector3) -> Vector3:
+	var best := street_points[0]
+	for point in street_points:
+		if point.distance_squared_to(place) < best.distance_squared_to(place):
+			best = point
+	return best
+
+
 func _build_cell(x: int, z: int) -> void:
 	var center := Vector3(x * PITCH, 0, z * PITCH)
 	var street := _kit.ground("street", _location.street_style, _location.street_color)

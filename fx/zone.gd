@@ -46,6 +46,13 @@ func _ready() -> void:
 		Fx.runes(self, global_position, color, accent, radius, duration)
 
 
+## Область вокруг вампира плывёт вместе с его взглядом.
+func _process(_delta: float) -> void:
+	var bearer := follow as Actor if is_instance_valid(follow) else null
+	if bearer:
+		global_position = bearer.global_position + bearer.visual_lag() + Vector3.UP * 0.1
+
+
 func _physics_process(delta: float) -> void:
 	_time += delta
 	if _time >= duration:

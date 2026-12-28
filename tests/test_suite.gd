@@ -6,6 +6,7 @@ var runner: TestRunner
 var tree: SceneTree
 var player: Player
 var spawner: EnemySpawner
+var director: HuntDirector
 var session: GameSession
 var city: City
 
@@ -14,16 +15,17 @@ func setup(test_runner: TestRunner) -> void:
 	runner = test_runner
 	tree = runner.get_tree()
 	bind_scene()
-	spawner.active = false
+	director.active = false
 	clear_enemies()
 
 
 func bind_scene() -> void:
-	var main := tree.current_scene
-	player = main.get_node("Player")
-	spawner = main.get_node("Spawner")
-	session = main.get_node("Session")
-	city = main.get_node("City")
+	var run_scene: Run = tree.current_scene
+	player = run_scene.player
+	spawner = run_scene.spawner
+	director = run_scene.director
+	session = run_scene.session
+	city = run_scene.city
 
 
 ## Где проходит проверка.

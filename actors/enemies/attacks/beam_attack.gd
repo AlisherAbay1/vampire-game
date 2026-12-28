@@ -26,7 +26,7 @@ func strike(enemy: Enemy) -> void:
 	beam.tick = tick
 	beam.color = enemy.data.color
 	beam.matter = enemy.data.matter()
-	beam.source = func() -> PackedVector3Array:
+	beam.source = func(_time: float) -> PackedVector3Array:
 		if not enemy.is_alive() or enemy.can_be_absorbed():
 			return []
 		aim = aim.move_toward(_aim_at(enemy), tracking * enemy.get_physics_process_delta_time())

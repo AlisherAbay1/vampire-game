@@ -28,6 +28,7 @@ const SUITES: Array[Script] = [
 	preload("res://tests/suites/snow_boss_suite.gd"),
 	preload("res://tests/suites/hell_boss_suite.gd"),
 	preload("res://tests/suites/session_suite.gd"),
+	preload("res://tests/suites/reliability_suite.gd"),
 	preload("res://tests/suites/arms_suite.gd"),
 	preload("res://tests/suites/sound_suite.gd"),
 ]
@@ -53,7 +54,8 @@ func _ready() -> void:
 
 
 func _run() -> void:
-	DirAccess.remove_absolute(TEST_PROFILE)
+	for ending: String in ["", Profile.BACKUP, Profile.BROKEN]:
+		DirAccess.remove_absolute(TEST_PROFILE + ending)
 	# Перестаём быть текущей сценой, чтобы пережить её смену.
 	get_tree().current_scene = null
 	for script in SUITES:

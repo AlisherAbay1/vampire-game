@@ -6,15 +6,26 @@ signal ticked(damage: float, color: Color)
 signal changed
 
 const TICK := 0.5
+const SLOWING: Array[StatusEffect.Kind] = [StatusEffect.Kind.SLOW, StatusEffect.Kind.MIRE]
+const HURTING: Array[StatusEffect.Kind] = [
+	StatusEffect.Kind.BURN, StatusEffect.Kind.POISON, StatusEffect.Kind.BLEED
+]
+
+
+## Эффект, который сейчас держится на существе.
+class Active:
+	var time_left := 0.0
+	var power := 0.0
+
 
 ## 1 значит полную длительность контроля, у боссов меньше.
 var control_scale := 1.0
 ## Сколько секунд после оглушения и заморозки держится иммунитет к ним.
 var control_rest := 0.0
 
-## Kind -> {time, power}
-var _active := {}
-var _tick_timer := TICK
+var _active: Dictionary[StatusEffect.Kind, Active] = {}
+## Начало случайное: толпа, подожжённая разом, не вспыхивает в один кадр.
+var _tick_timer := randf() * TICK
 var _rest_left := 0.0
 
 
@@ -25,15 +36,15 @@ func _physics_process(delta: float) -> void:
 		return
 	var expired := false
 	for kind: StatusEffect.Kind in _active.keys():
-		_active[kind].time -= delta
-		if _active[kind].time <= 0.0:
+		_active[kind].time_left -= delta
+		if _active[kind].time_left <= 0.0:
 			_active.erase(kind)
 			expired = true
 	if expired:
 		changed.emit()
 	_tick_timer -= delta
 	if _tick_timer <= 0.0:
-		_tick_timer = TICK
+		_tick_timer += TICK
 		_tick()
 
 
@@ -48,8 +59,11 @@ func apply(effect: StatusEffect, hit_damage: float) -> void:
 		power *= hit_damage
 	else:
 		time *= control_scale
-	var previous: Dictionary = _active.get(effect.kind, {"time": 0.0, "power": 0.0})
-	_active[effect.kind] = {"time": maxf(previous.time, time), "power": maxf(previous.power, power)}
+	if not _active.has(effect.kind):
+		_active[effect.kind] = Active.new()
+	var active := _active[effect.kind]
+	active.time_left = maxf(active.time_left, time)
+	active.power = maxf(active.power, power)
 	changed.emit()
 
 
@@ -67,7 +81,7 @@ func has(kind: StatusEffect.Kind) -> bool:
 	return _active.has(kind)
 
 
-func kinds() -> Array:
+func kinds() -> Array[StatusEffect.Kind]:
 	return _active.keys()
 
 
@@ -77,15 +91,14 @@ func is_immobilized() -> bool:
 
 func speed_scale() -> float:
 	var slowest := 0.0
-	for kind: StatusEffect.Kind in [StatusEffect.Kind.SLOW, StatusEffect.Kind.MIRE]:
+	for kind in SLOWING:
 		if _active.has(kind):
 			slowest = maxf(slowest, _active[kind].power)
 	return 1.0 - minf(slowest, 0.9)
 
 
+## Урон может снять с существа все эффекты, поэтому каждый проверяется заново.
 func _tick() -> void:
-	for kind: StatusEffect.Kind in [
-		StatusEffect.Kind.BURN, StatusEffect.Kind.POISON, StatusEffect.Kind.BLEED
-	]:
+	for kind in HURTING:
 		if _active.has(kind):
 			ticked.emit(_active[kind].power * TICK, StatusEffect.COLORS[kind])

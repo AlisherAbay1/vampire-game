@@ -9,6 +9,8 @@ const RIGHT := Vector3(0.25, -0.25, -0.5)
 const UPPER := Vector3(0.44, 0.13, -0.62)
 const LOWER := Vector3(0.52, -0.3, -0.62)
 const EXTRA_DELAY := 0.06
+## На сколько градусов дуга лишних рук выше или ниже главной.
+const EXTRA_ROLL := 34.0
 
 ## Руки тянутся к жертве.
 var reaching := false
@@ -26,6 +28,9 @@ var _time := 0.0
 var _sway := Vector2.ZERO
 var _fall := 0.0
 var _swing: ArmSwing
+## Тот же удар другой рукой и ударами лишних пар. Считаются один раз на удар.
+var _mirror: ArmSwing
+var _echoes: Dictionary[Vector2i, ArmSwing] = {}
 var _swing_time := 0.0
 var _hold_time := 0.0
 var _gesture := AbilityData.Gesture.PUSH
@@ -49,13 +54,15 @@ func _ready() -> void:
 func swing(weapon: WeaponData, data: SwingData) -> void:
 	var side := -1.0 if data.hand == SwingData.Hand.LEFT else 1.0
 	_swing = ArmSwing.new(data, side, not weapon.is_claws())
+	_mirror = _swing.mirrored()
+	_echoes.clear()
 	_swing_time = 0.0
 	if data.kind == SwingData.Kind.THRUST:
 		_stab_streak(weapon)
 		return
 	_trail(_swing, weapon)
 	if data.hand == SwingData.Hand.BOTH:
-		_trail(_swing.mirrored(), weapon)
+		_trail(_mirror, weapon)
 
 
 ## Рука вязнет в теле врага: чем тяжелее удар, тем дольше.
@@ -189,13 +196,19 @@ func _pose_extra() -> void:
 			0.5 if above else 0.2, arm.side * 0.35, splay + arm.side * (0.5 if above else -0.3)
 		)
 		var rest := Transform3D(Basis.from_euler(turn), place)
-		var path := _swing_of(arm.side)
-		if path == null and _swing:
-			path = _swing.mirrored()
-		if path:
-			path = path.shifted(34.0 if above else -34.0)
 		var delay := EXTRA_DELAY * (pair + 1)
-		arm.pose(rest, 0.2, path, clampf(_swing_time - delay, 0.0, INF))
+		arm.pose(rest, 0.2, _echo(arm.side, above), maxf(_swing_time - delay, 0.0))
+
+
+## Удар лишней руки: дуга выше или ниже главной.
+func _echo(side: float, above: bool) -> ArmSwing:
+	if _swing == null:
+		return null
+	var key := Vector2i(int(side), int(above))
+	if not _echoes.has(key):
+		var main := _swing_of(side)
+		_echoes[key] = (main if main else _mirror).shifted(EXTRA_ROLL if above else -EXTRA_ROLL)
+	return _echoes[key]
 
 
 ## Удар, который достался руке с этой стороны, или null.
@@ -203,7 +216,7 @@ func _swing_of(side: float) -> ArmSwing:
 	if _swing == null:
 		return null
 	if _is_both():
-		return _swing if side > 0.0 else _swing.mirrored()
+		return _swing if side > 0.0 else _mirror
 	var swings_left := _swing.data.hand == SwingData.Hand.LEFT
 	return _swing if swings_left == (side < 0.0) else null
 
@@ -238,7 +251,7 @@ func _stab_streak(weapon: WeaponData) -> void:
 	tween.tween_callback(
 		func() -> void:
 			var end := to_global(from + Vector3.FORWARD * weapon.reach)
-			SpellFx.streak(get_viewport(), to_global(from), end, weapon.trail_color, 0.07, 0.25)
+			SpellFx.streak(owner.get_parent(), to_global(from), end, weapon.trail_color, 0.07, 0.25)
 	)
 
 

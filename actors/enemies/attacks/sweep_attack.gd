@@ -27,7 +27,6 @@ func strike(enemy: Enemy) -> void:
 
 
 func _spin(enemy: Enemy, start: Vector3, side: float) -> void:
-	var began := Engine.get_physics_frames()
 	var beam := Beam.new()
 	beam.duration = duration
 	beam.width = width
@@ -35,10 +34,9 @@ func _spin(enemy: Enemy, start: Vector3, side: float) -> void:
 	beam.color = enemy.data.color
 	beam.accent = enemy.data.color.lightened(0.5)
 	beam.matter = enemy.data.matter()
-	beam.source = func() -> PackedVector3Array:
+	beam.source = func(time: float) -> PackedVector3Array:
 		if not enemy.is_vulnerable():
 			return []
-		var time := (Engine.get_physics_frames() - began) / float(Engine.physics_ticks_per_second)
 		var dir := start.rotated(Vector3.UP, TAU * turns * time * side)
 		var from := enemy.global_position + Vector3.UP * height + dir * enemy.data.radius
 		return [from, from + dir * reach]

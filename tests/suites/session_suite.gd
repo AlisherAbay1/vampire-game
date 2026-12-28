@@ -4,9 +4,9 @@ extends TestSuite
 
 func run() -> void:
 	make_player_immortal()
-	spawner.active = true
-	spawner.start_count = 0
-	spawner.max_count = 0
+	director.active = true
+	director.start_count = 0
+	director.max_count = 0
 	while session.kills < session.kills_per_boss:
 		if session.boss:
 			check("босс не выходит раньше срока", false)
@@ -21,9 +21,9 @@ func run() -> void:
 		session.boss = null
 	clear_enemies()
 
-	spawner.start_count = 16
-	spawner.max_count = 24
-	spawner.spawn_interval = 0.1
+	director.start_count = 16
+	director.max_count = 24
+	director.spawn_interval = 0.1
 	await wait(11.0)
 	check("толпа собралась", tree.get_nodes_in_group(&"enemies").size() >= 12)
 	await shot("5_crowd")

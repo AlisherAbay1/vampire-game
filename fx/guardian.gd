@@ -42,6 +42,9 @@ func _process(delta: float) -> void:
 	if _time >= duration:
 		queue_free()
 		return
+	var bearer := get_parent() as Actor
+	if bearer:
+		position = bearer.global_basis.inverse() * bearer.visual_lag()
 	var swell := minf(_time * 3.0, 1.0) * minf((duration - _time) * 3.0, 1.0)
 	scale = Vector3.ONE * maxf(swell, 0.01) * (1.0 + sin(_time * 4.0) * 0.02)
 	for i in _wings.size():

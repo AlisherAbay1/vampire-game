@@ -4,17 +4,21 @@ extends PlayerState
 
 ## Прыжок ещё сработает, если шагнуть с края чуть раньше.
 const COYOTE_TIME := 0.12
+## А нажатый чуть раньше приземления сработает, когда ноги коснутся земли.
+const JUMP_MEMORY := 0.12
 const WALL_PAUSE := 0.2
 
 var _air_time := 0.0
 var _wall_pause := 0.0
 var _fall_speed := 0.0
+var _jump_wish := 0.0
 
 
 ## params.wall_pause: сколько не цепляться за стены, например после прыжка от стены.
 func enter(params: Dictionary) -> void:
 	_air_time = COYOTE_TIME
 	_wall_pause = params.get("wall_pause", 0.0)
+	_jump_wish = 0.0
 
 
 func physics_update(delta: float) -> void:
@@ -22,8 +26,11 @@ func physics_update(delta: float) -> void:
 	_track_ground(delta)
 	_drop(delta)
 	_move(delta)
+	_jump_wish -= delta
 	if Input.is_action_just_pressed(&"jump"):
-		_try_jump()
+		_jump_wish = JUMP_MEMORY
+	if _jump_wish > 0.0 and _try_jump():
+		_jump_wish = 0.0
 	if motor.wants_bat():
 		motor.transition(&"Bat")
 	elif _wants_wall():
@@ -63,7 +70,7 @@ func _move(delta: float) -> void:
 	player.velocity.z = move_toward(player.velocity.z, wanted.z, control)
 
 
-func _try_jump() -> void:
+func _try_jump() -> bool:
 	if player.is_on_floor() or _air_time < COYOTE_TIME:
 		_air_time = COYOTE_TIME
 		motor.jump()
@@ -71,6 +78,9 @@ func _try_jump() -> void:
 		motor.jumps_left -= 1
 		motor.jump()
 		Fx.shockwave(player.get_parent(), player.global_position, Color(0.8, 0.1, 0.2), 1.4)
+	else:
+		return false
+	return true
 
 
 ## Вампир цепляется за стену, если прижимается к ней в воздухе.

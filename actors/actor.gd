@@ -16,6 +16,11 @@ func center() -> Vector3:
 	return global_position
 
 
+## Насколько видимое тело отстаёт от настоящего между шагами физики.
+func visual_lag() -> Vector3:
+	return Vector3.ZERO
+
+
 ## Насколько тело шире человеческого: на столько ближе его край.
 func girth() -> float:
 	return 0.0

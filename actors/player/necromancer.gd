@@ -9,6 +9,8 @@ const MAX_SOULS := 16
 ## Во сколько раз слуга бьёт сильнее, чем при жизни: у монстров больше здоровья, чем у вампира.
 const THRALL_POWER := 1.5
 
+## Через него слуги приходят в мир. Назначает Run.
+var spawner: EnemySpawner
 ## Сколько секунд ещё можно воскрешать.
 var rite_left := 0.0
 
@@ -77,7 +79,6 @@ func raise_nearest() -> Enemy:
 
 ## Существо сразу встаёт на сторону вампира.
 func serve(data: EnemyData, at: Vector3, seconds: float, strength: float) -> Enemy:
-	var spawner: EnemySpawner = get_tree().get_first_node_in_group(&"spawner")
 	var thrall := spawner.spawn(data, at)
 	thrall.allegiance.enthrall(seconds, strength * THRALL_POWER)
 	thrall.rise_from_ground()

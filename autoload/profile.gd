@@ -6,6 +6,10 @@ signal changed
 ## Ползунок тянут долго, файл пишется один раз, когда его отпустят.
 const SAVE_DELAY := 0.5
 const UPGRADES_PATH := "res://progression/upgrades/"
+## Прежнее сохранение, оно выручает, если главный файл испорчен.
+const BACKUP := ".bak"
+const UNFINISHED := ".new"
+const BROKEN := ".broken"
 
 ## Собранная кровь, ею платят за улучшения.
 var blood := 0
@@ -63,8 +67,8 @@ func buy(upgrade: UpgradeData) -> bool:
 	return true
 
 
-## Итог забега: кровь в копилку и рекорд места.
-func finish_run(place: StringName, earned: int, kills: int) -> void:
+## Добыча забега: кровь в копилку и рекорд места.
+func bank(place: StringName, earned: int, kills: int) -> void:
 	blood += earned
 	records[place] = maxi(records.get(place, 0), kills)
 	save()
@@ -77,6 +81,8 @@ func set_setting(key: String, value: float) -> void:
 	_saving.start()
 
 
+## Сбой посреди записи не должен стоить игроку прогресса: сперва новый файл пишется
+## целиком рядом, и только потом встаёт на место прежнего.
 func save() -> void:
 	_saving.stop()
 	var file := ConfigFile.new()
@@ -85,27 +91,58 @@ func save() -> void:
 	file.set_value("run", "records", records)
 	for key: String in settings:
 		file.set_value("settings", key, settings[key])
-	file.save(_path)
+	if file.save(_path + UNFINISHED) == OK:
+		_replace(_path, _path + BACKUP)
+		_replace(_path + UNFINISHED, _path)
+	else:
+		push_warning("Не удалось сохранить профиль: %s" % _path)
 	changed.emit()
 
 
 ## Читает другой файл профиля. Проверки так не трогают сохранение игрока.
 func load_from(path: String) -> void:
 	_path = path
-	var file := ConfigFile.new()
-	file.load(path)
-	blood = file.get_value("run", "blood", 0)
-	levels.assign(file.get_value("run", "levels", {}))
-	records.assign(file.get_value("run", "records", {}))
+	var file := _read(path)
+	if file == null:
+		file = _read(path + BACKUP)
+		# Испорченный файл не должен занять место хорошего запасного.
+		_replace(path, path + BROKEN)
+	if file == null:
+		file = ConfigFile.new()
+	blood = _value(file, "run", "blood", 0)
+	levels.assign(_value(file, "run", "levels", {}))
+	records.assign(_value(file, "run", "records", {}))
 	_count_bonuses()
 	for key: String in settings:
-		settings[key] = file.get_value("settings", key, settings[key])
+		settings[key] = _value(file, "settings", key, settings[key])
 	changed.emit()
 
 
 func _exit_tree() -> void:
 	if not _saving.is_stopped():
 		save()
+
+
+## Целый файл профиля или null, если его нет или он испорчен.
+func _read(path: String) -> ConfigFile:
+	var file := ConfigFile.new()
+	if not FileAccess.file_exists(path) or file.load(path) != OK:
+		return null
+	return file if file.has_section_key("run", "blood") else null
+
+
+## Значение из файла. Чужой тип значит, что файл правили руками: берётся запасное.
+func _value(file: ConfigFile, section: String, key: String, fallback: Variant) -> Variant:
+	var found: Variant = file.get_value(section, key, fallback)
+	return found if typeof(found) == typeof(fallback) else fallback
+
+
+func _replace(from: String, to: String) -> void:
+	if not FileAccess.file_exists(from):
+		return
+	var error := DirAccess.rename_absolute(from, to)
+	if error != OK:
+		push_warning("Не удалось переименовать %s: %s" % [from, error_string(error)])
 
 
 func _count_bonuses() -> void:

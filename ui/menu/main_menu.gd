@@ -12,7 +12,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	for location in LocationData.all():
 		var card := LocationCard.create(location, Profile.records.get(location.id, 0))
-		card.pressed.connect(Router.enter.bind(location))
+		card.pressed.connect(Rehearsal.enter.bind(get_tree(), location))
 		_places.add_child(card)
 	for upgrade in Profile.upgrades():
 		var card := UpgradeCard.create(upgrade)

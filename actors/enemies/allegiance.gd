@@ -122,4 +122,4 @@ func _nearest_prey() -> Actor:
 
 
 func _master() -> Player:
-	return get_tree().get_first_node_in_group(&"player")
+	return _body.spawner.player

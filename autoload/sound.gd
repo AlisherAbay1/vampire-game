@@ -36,6 +36,13 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 
 
+## Недоигранный звук держал бы файлы в памяти после выхода.
+func _exit_tree() -> void:
+	for voice in get_children():
+		voice.stop()
+		voice.stream = null
+
+
 ## Без места звук слышен одинаково отовсюду: свои удары, меню, сердце.
 func play(effect: StringName, at := NOWHERE, pitch := 1.0, volume_db := 0.0) -> void:
 	if hushed:

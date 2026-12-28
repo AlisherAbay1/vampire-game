@@ -8,6 +8,9 @@ const REPATH_TIME := 0.3
 ## С такой разницы высот цель считается стоящей на крыше.
 const ROOF_HEIGHT := 2.5
 const FLOAT_SPEED := 6.0
+## С такого расстояния поворот пути считается пройденным.
+const SMALL_STEP := 0.8
+const BIG_STEP := 1.2
 ## Раз в столько кадров враг проверяет, не теснят ли его соседи.
 const CROWD_FRAMES := 5
 
@@ -30,10 +33,10 @@ var _crowd_push := Vector3.ZERO
 ## Крупные твари ходят по своей карте, чтобы не застревать в щелях.
 func setup(data: EnemyData) -> void:
 	airborne = data.travel == EnemyData.Travel.AIR
-	if data.is_big():
-		var city: City = get_tree().get_first_node_in_group(&"city")
-		_agent.set_navigation_map(city.navigation.big_map)
-		_agent.path_desired_distance = 1.2
+	var big := data.is_big()
+	var human_map := _enemy.get_world_3d().navigation_map
+	_agent.set_navigation_map(_enemy.spawner.city.navigation.big_map if big else human_map)
+	_agent.path_desired_distance = BIG_STEP if big else SMALL_STEP
 
 
 func begin_frame() -> void:

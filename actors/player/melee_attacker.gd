@@ -63,7 +63,7 @@ func equip(new_weapon: WeaponData, duration: float, context: CastContext) -> voi
 
 func reach() -> float:
 	var own := weapon.reach + (_player.stats.claw_reach() if weapon.is_claws() else 0.0)
-	return own * _player.body.reach()
+	return own * _player.body.reach
 
 
 func claw_damage() -> float:
@@ -88,7 +88,7 @@ func attack() -> void:
 	_closes_combo = weapon.is_last(_step)
 	_step += 1
 	_idle = 0.0
-	var haste := _player.buffs.speed_scale() * _player.status.speed_scale() * _player.body.haste()
+	var haste := _player.buffs.speed_scale() * _player.status.speed_scale() * _player.body.haste
 	_timer = weapon.cooldown / haste
 	if swing.lunge > 0.0:
 		_player.velocity += _player.look_forward() * swing.lunge

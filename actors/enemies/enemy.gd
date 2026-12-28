@@ -9,6 +9,8 @@ const MIRE_DEPTH := 0.4
 
 @export var data: EnemyData
 
+## Кто создал врага: через него враг знает город и вампира и зовёт подмогу.
+var spawner: EnemySpawner
 ## Множитель здоровья: растёт по ходу игры.
 var toughness := 1.0
 ## Множитель урона, у боссов растёт от раза к разу.
@@ -30,7 +32,7 @@ var attack_cooldown := 0.0
 
 
 func _ready() -> void:
-	target = get_tree().get_first_node_in_group(&"player")
+	target = spawner.player
 	attack_cooldown = randf_range(0.3, 1.0)
 	hint.visible = false
 	status.changed.connect(_on_status_changed)
@@ -39,7 +41,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	model.begin_step()
 	allegiance.update(delta)
+	_react()
 	mover.begin_frame()
 	attack_cooldown -= delta
 	_sink(delta)
@@ -147,6 +151,11 @@ func rise_from_ground() -> void:
 	var glow := allegiance.aura()
 	Fx.runes(get_parent(), global_position + Vector3.UP * 0.1, data.color, glow, 2.5, 1.2)
 	Fx.pillar(get_parent(), global_position, glow, data.color, 0.9 + data.radius, 7.0)
+
+
+## Что существо делает по собственной воле раньше любого состояния. Нужно боссам.
+func _react() -> void:
+	pass
 
 
 ## Трясина затягивает, а воскрешённый поднимается из-под земли.

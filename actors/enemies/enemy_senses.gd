@@ -2,15 +2,23 @@ class_name EnemySenses
 extends Node
 ## Что враг знает о жертве: где она, видна ли, и какой атакой её достать.
 
+## Раз в столько секунд враг проверяет лучом, не закрыта ли жертва стеной.
+const GLANCE_TIME := 0.1
+
 static var _dice := RandomNumberGenerator.new()
 
 ## Сколько ещё перезаряжается каждая из редких атак.
 var _spent: Dictionary[EnemyAttack, float] = {}
 
+var _glance_left := 0.0
+var _sees := false
+var _glanced_at: Actor
+
 @onready var _body: Enemy = owner
 
 
 func _physics_process(delta: float) -> void:
+	_glance_left -= delta
 	for attack: EnemyAttack in _spent.keys():
 		_spent[attack] -= delta
 		if _spent[attack] <= 0.0:
@@ -42,9 +50,14 @@ func target_point() -> Vector3:
 	return _body.target.center()
 
 
+## Спрашивают на каждую дальнюю атаку, поэтому ответ недолго помнится.
 func sees_target() -> bool:
-	var from := _body.global_position + Vector3.UP * minf(_body.data.height * 0.75, 2.2)
-	return Targeting.is_clear(_body.get_world_3d(), from, target_point())
+	if _glance_left <= 0.0 or not is_same(_glanced_at, _body.target):
+		_glance_left = GLANCE_TIME
+		_glanced_at = _body.target
+		var from := _body.global_position + Vector3.UP * minf(_body.data.height * 0.75, 2.2)
+		_sees = Targeting.is_clear(_body.get_world_3d(), from, target_point())
+	return _sees
 
 
 ## Куда повернуть голову, чтобы смотреть на жертву.

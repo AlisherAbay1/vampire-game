@@ -12,7 +12,7 @@ extends AbilityDelivery
 func cast(context: CastContext) -> void:
 	var at := context.position()
 	context.caster.body.take_form(form, essences, context, duration)
-	context.caster.body.channel(self, context, duration)
+	context.caster.channels.open(self, context, duration)
 	Blast.play(
 		context.world(),
 		at,

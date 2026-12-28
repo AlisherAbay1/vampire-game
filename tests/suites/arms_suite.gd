@@ -8,6 +8,7 @@ func run() -> void:
 	await _claws()
 	await _sword()
 	await _gestures()
+	await _thrust()
 
 
 func _claws() -> void:
@@ -50,6 +51,17 @@ func _gestures() -> void:
 		await wait(0.2)
 		await shot("9_gesture_%s" % id)
 		await wait(1.0)
+
+
+## След выпада живёт в мире забега, а не поверх всех экранов.
+func _thrust() -> void:
+	var swing := SwingData.new()
+	swing.kind = SwingData.Kind.THRUST
+	var outside := tree.root.get_child_count()
+	player.head.arms.swing(player.melee.claws, swing)
+	await wait(swing.duration * ArmSwing.WINDUP + 0.05)
+	check("след выпада не покидает забега", tree.root.get_child_count() == outside)
+	await wait(0.4)
 
 
 func _dummy() -> Enemy:

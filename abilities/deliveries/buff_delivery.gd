@@ -29,7 +29,7 @@ func cast(context: CastContext) -> void:
 	)
 	Guardian.surround(context.caster, guardian, duration, context.color(), context.accent())
 	context.strike_area(context.position(), burst_radius)
-	context.caster.body.channel(self, context, duration)
+	context.caster.channels.open(self, context, duration)
 
 
 func role() -> Role:

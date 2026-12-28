@@ -41,7 +41,8 @@ func _forms_come_and_go() -> void:
 		var stronger := is_equal_approx(player.buffs.damage_scale(), damage * form.damage)
 		check("%s: урон облика" % id, stronger)
 		player.body.revert()
-		player.buffs.apply(form.id, 0.0)
+		var weaker := is_equal_approx(player.buffs.damage_scale(), damage)
+		check("%s: сила ушла вместе с обликом" % id, weaker)
 		await wait(0.8)
 		check("%s: всё проходит" % id, player.body.forms().is_empty() and _is_usual())
 

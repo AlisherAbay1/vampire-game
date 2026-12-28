@@ -11,7 +11,7 @@ extends AbilityDelivery
 
 func cast(context: CastContext) -> void:
 	context.caster.melee.equip(_forged(), duration, context)
-	context.caster.body.channel(self, context, duration)
+	context.caster.channels.open(self, context, duration)
 	Fx.burst(
 		context.world(), context.position() + context.forward() + Vector3.UP, context.color(), 1.2
 	)

@@ -57,10 +57,10 @@ func _split() -> void:
 	var data := _body.data
 	if data.split_into == null:
 		return
-	var spawner: EnemySpawner = get_tree().get_first_node_in_group(&"spawner")
 	for i in data.split_count:
 		var side := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / data.split_count)
-		spawner.spawn.call_deferred(data.split_into, _body.global_position + side * data.radius)
+		var place := _body.global_position + side * data.radius
+		_body.spawner.spawn.call_deferred(data.split_into, place)
 
 
 func _on_status_tick(damage: float, color: Color) -> void:

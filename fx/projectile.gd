@@ -138,7 +138,8 @@ func _explode(point: Vector3, collider: Object) -> void:
 func _steer(delta: float) -> void:
 	# Жертва могла исчезнуть, пока снаряд летел.
 	var quarry: Actor = prey if is_instance_valid(prey) else null
-	if quarry == null:
+	# Сам ищет цель только снаряд вампира: монстру незачем сворачивать к своим.
+	if quarry == null and target_mask & Layers.ENEMIES:
 		quarry = Targeting.nearest(get_tree(), global_position, HOMING_REACH)
 	if quarry == null:
 		return

@@ -1,12 +1,10 @@
 class_name PlayerBody
 extends Node
-## Временные превращения тела и силы, которые вырываются с ударами.
-## Облики складываются, поэтому остальные спрашивают здесь, каков вампир сейчас.
+## Временные превращения тела. Облики складываются, поэтому остальные спрашивают здесь,
+## каков вампир сейчас.
 
 signal changed
 
-## Доля урона силы, которая вырывается с последним ударом серии.
-const FINISHER_SHARE := 0.5
 const EXTRA_BLOW_SHARE := 0.45
 const EXTRA_BLOW_DELAY := 0.09
 ## Такой путь великан проходит за шаг.
@@ -23,30 +21,28 @@ class Worn:
 	var time_left := 0.0
 
 
-## Сила, которая ждёт завершающего удара.
-class Channel:
-	var delivery: AbilityDelivery
-	var context: CastContext
-	var time_left := 0.0
-
+## Во сколько раз вампир выше обычного, прыгает выше, страдает от ран, дальше и чаще бьёт.
+## Множители всех обликов перемножены заранее: их спрашивают каждый кадр.
+var height := 1.0
+var jump := 1.0
+var hurt := 1.0
+var reach := 1.0
+var haste := 1.0
 
 var _worn: Array[Worn] = []
-var _channels: Array[Channel] = []
 var _walked := 0.0
 
 @onready var _player: Player = owner
 
 
 func _physics_process(delta: float) -> void:
-	for worn in _worn:
-		worn.time_left -= delta
-	for channel in _channels:
-		channel.time_left -= delta
-	_channels = _channels.filter(func(channel: Channel) -> bool: return channel.time_left > 0.0)
-	var left := _worn.filter(func(worn: Worn) -> bool: return worn.time_left > 0.0)
-	if left.size() != _worn.size():
-		_worn = left
-		changed.emit()
+	var worn_before := _worn.size()
+	for i in range(worn_before - 1, -1, -1):
+		_worn[i].time_left -= delta
+		if _worn[i].time_left <= 0.0:
+			_worn.remove_at(i)
+	if _worn.size() != worn_before:
+		_refresh()
 	_stomp(delta)
 
 
@@ -63,23 +59,7 @@ func take_form(
 	_player.buffs.apply(form.id, seconds, form.speed, form.damage)
 	if form.wings:
 		Guardian.surround(_player, Guardian.Kind.DEMON, seconds, context.color(), context.accent())
-	changed.emit()
-
-
-## Груз силы вырывается сразу, а потом с последним ударом каждой серии.
-func channel(delivery: AbilityDelivery, context: CastContext, seconds: float) -> void:
-	if delivery.payload.is_empty():
-		return
-	_channels = _channels.filter(
-		func(known: Channel) -> bool: return known.context.ability != context.ability
-	)
-	var added := Channel.new()
-	added.delivery = delivery
-	added.context = context
-	added.time_left = seconds
-	_channels.append(added)
-	for part in delivery.payload:
-		part.cast(context.again(part))
+	_refresh()
 
 
 func has_form(id: StringName) -> bool:
@@ -93,34 +73,15 @@ func forms() -> Array[BodyForm]:
 	return result
 
 
-## Всё прошло: вампир снова в своём теле.
+## Всё прошло: вампир снова в своём теле, и сила обликов ушла вместе с ними.
 func revert() -> void:
+	for worn in _worn:
+		_player.buffs.remove(worn.form.id)
 	_worn.clear()
-	_channels.clear()
-	changed.emit()
+	_refresh()
 
 
 # --- Каков вампир сейчас ---
-
-
-func height() -> float:
-	return _product(&"height")
-
-
-func jump() -> float:
-	return _product(&"jump")
-
-
-func hurt() -> float:
-	return _product(&"hurt")
-
-
-func reach() -> float:
-	return _product(&"reach")
-
-
-func haste() -> float:
-	return _product(&"haste")
 
 
 func dodges() -> bool:
@@ -186,18 +147,19 @@ func repeat_blow(blow: Callable) -> void:
 		tween.tween_callback(blow.bind(EXTRA_BLOW_SHARE))
 
 
-func _product(property: StringName) -> float:
-	var result := 1.0
+func _refresh() -> void:
+	height = 1.0
+	jump = 1.0
+	hurt = 1.0
+	reach = 1.0
+	haste = 1.0
 	for worn in _worn:
-		result *= worn.form.get(property)
-	return result
-
-
-## Завершающий удар серии выпускает всё, что вложено в оружие и тело.
-func release() -> void:
-	for channel in _channels:
-		for part in channel.delivery.payload:
-			part.cast(channel.context.again(part, FINISHER_SHARE))
+		height *= worn.form.height
+		jump *= worn.form.jump
+		hurt *= worn.form.hurt
+		reach *= worn.form.reach
+		haste *= worn.form.haste
+	changed.emit()
 
 
 func _stomp(delta: float) -> void:

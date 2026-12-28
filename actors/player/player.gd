@@ -16,6 +16,7 @@ const ABSORBED_EXPERIENCE := 0.5
 @onready var thirst: BloodThirst = $Thirst
 @onready var motor: PlayerMotor = $Motor
 @onready var body: PlayerBody = $Body
+@onready var channels: PowerChannels = $Channels
 @onready var melee: MeleeAttacker = $Melee
 @onready var absorber: Absorber = $Absorber
 @onready var necromancer: Necromancer = $Necromancer
@@ -33,8 +34,9 @@ func _ready() -> void:
 	melee.swung.connect(_on_swung)
 	melee.landed.connect(_on_blow_landed)
 	melee.weapon_changed.connect(head.arms.hold)
-	melee.finished.connect(body.release)
+	melee.finished.connect(channels.release)
 	motor.landed.connect(body.land)
+	absorber.started.connect(motor.let_go)
 	body.changed.connect(melee.refresh_claws)
 	body.changed.connect(func() -> void: head.arms.reshape(body))
 	caster.casted.connect(head.arms.cast)
@@ -61,6 +63,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	head.begin_step()
 	if is_dead():
 		motor.stop()
 		motor.fall(delta)
@@ -73,6 +76,10 @@ func _physics_process(delta: float) -> void:
 		if motor.leaves_hands_free():
 			_process_actions()
 	move_and_slide()
+
+
+## Взгляд и руки рисуются в каждом кадре, а не в каждом шаге физики.
+func _process(delta: float) -> void:
 	_update_view(delta)
 
 
@@ -82,6 +89,10 @@ func is_dead() -> bool:
 
 func center() -> Vector3:
 	return global_position + Vector3.UP * 1.2
+
+
+func visual_lag() -> Vector3:
+	return head.lag()
 
 
 ## Во время поглощения, рывка и сразу после воскрешения вампира не достать.
@@ -111,7 +122,7 @@ func take_hit(hit: Hit) -> void:
 		angle = atan2(to.x, -to.z)
 	damaged.emit(angle)
 	stats.train(PlayerStats.Kind.VITALITY, hit.amount * 0.25)
-	health.damage(hit.amount * body.hurt())
+	health.damage(hit.amount * body.hurt)
 
 
 func _process_actions() -> void:
@@ -128,7 +139,7 @@ func _process_actions() -> void:
 func _update_view(delta: float) -> void:
 	var speed := Vector2(velocity.x, velocity.z).length()
 	var steady := not (is_on_floor() or motor.is_in(&"WallRun")) or motor.is_dashing()
-	head.height = body.height()
+	head.height = body.height
 	head.update(speed, motor.is_dashing() or motor.is_bat(), is_dead(), delta)
 	head.arms.visible = not (is_dead() or motor.is_bat())
 	head.arms.reaching = absorber.is_absorbing()

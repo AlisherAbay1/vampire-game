@@ -35,8 +35,6 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_guard.update(delta)
 	_frenzy_left -= delta
-	if _is_signature_due():
-		_show_signature()
 	super(delta)
 
 
@@ -89,6 +87,12 @@ func enter_frenzy(seconds: float, power: float) -> void:
 func exhaust() -> void:
 	status.clear()
 	states.transition(&"Transform" if stage < stage_count() - 1 else &"Weakened")
+
+
+## Цель к этому мигу уже выбрана заново: прежняя могла исчезнуть.
+func _react() -> void:
+	if _is_signature_due():
+		_show_signature()
 
 
 func _is_signature_due() -> bool:

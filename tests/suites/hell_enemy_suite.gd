@@ -7,4 +7,4 @@ func location() -> LocationData:
 
 
 func residents() -> Array[EnemyData]:
-	return newcomers(spawner.roster, ["city", "snow"], &"roster")
+	return newcomers(director.roster, ["city", "snow"], &"roster")

@@ -8,14 +8,20 @@ const BLOOD := Color(0.62, 0.0, 0.03)
 static var _flashes := 0
 
 
-## Одноразовый предмет эффекта: сетка без тени в нужной точке.
+## Одноразовый предмет эффекта: сетка без тени в нужной точке мира.
 static func prop(parent: Node, mesh: Mesh, material: Material, pos: Vector3) -> MeshInstance3D:
+	var node := part(parent, mesh, material)
+	node.global_position = pos
+	return node
+
+
+## Деталь, которая стоит в начале координат своего хозяина.
+static func part(parent: Node, mesh: Mesh, material: Material = null) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.material_override = material
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(node)
-	node.global_position = pos
 	return node
 
 

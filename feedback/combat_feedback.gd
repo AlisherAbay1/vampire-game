@@ -6,8 +6,11 @@ extends Node
 const IMPACT_REACH := 26.0
 const HURT_VOICE_CHANCE := 0.4
 const DEEP_VOICE_RADIUS := 0.6
+const TICKS := 60
 
 @export var player: Player
+
+var _slowdown: Tween
 
 
 func _ready() -> void:
@@ -32,7 +35,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	Engine.time_scale = 1.0
+	_set_pace(1.0)
 
 
 ## Крупные рычат ниже.
@@ -99,7 +102,17 @@ func _shake_from(point: Vector3, strength: float) -> void:
 
 ## Время течёт медленнее, пока босс падает. seconds: по настоящим часам.
 func _slow_down(share: float, seconds: float) -> void:
+	# Прежнее замедление вернуло бы обычный ход посреди нового.
+	if _slowdown:
+		_slowdown.kill()
+	_set_pace(share)
+	_slowdown = create_tween().set_ignore_time_scale()
+	_slowdown.tween_interval(seconds * 0.6)
+	_slowdown.tween_method(_set_pace, share, 1.0, seconds * 0.4)
+
+
+## Шагов физики на игровую секунду становится больше, поэтому и в замедлении
+## мир движется плавно, а не пятнадцать раз в секунду.
+func _set_pace(share: float) -> void:
 	Engine.time_scale = share
-	var tween := create_tween().set_ignore_time_scale()
-	tween.tween_interval(seconds * 0.6)
-	tween.tween_property(Engine, "time_scale", 1.0, seconds * 0.4)
+	Engine.physics_ticks_per_second = roundi(TICKS / share)

@@ -24,11 +24,9 @@ func place(parent: Node, at: Vector3) -> void:
 
 
 func _ready() -> void:
-	var ring := Fx.prop(self, _ring_mesh(color), null, Vector3.ZERO)
-	ring.position = Vector3.ZERO
+	var ring := Fx.part(self, _ring_mesh(color))
 	ring.scale = Vector3(radius, radius * 0.3, radius)
-	_fill = Fx.prop(self, _disk_mesh(color), null, Vector3.ZERO)
-	_fill.position = Vector3.ZERO
+	_fill = Fx.part(self, _disk_mesh(color))
 	_fill_up(0.05)
 
 

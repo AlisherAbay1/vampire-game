@@ -1,23 +1,27 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=20 format=3]
 
-[ext_resource type="Script" path="res://core/pause_controller.gd" id="1"]
+[ext_resource type="Script" path="res://ui/menu/pause_controller.gd" id="1"]
 [ext_resource type="Script" path="res://world/city.gd" id="2"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_spawner.gd" id="3"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://actors/enemies/enemy.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://actors/enemies/boss/boss.tscn" id="7"]
-[ext_resource type="Script" path="res://core/game_session.gd" id="8"]
+[ext_resource type="Script" path="res://session/game_session.gd" id="8"]
 [ext_resource type="Script" path="res://world/city_navigation.gd" id="9"]
 [ext_resource type="PackedScene" path="res://ui/grimoire/grimoire.tscn" id="10"]
 [ext_resource type="Script" path="res://world/atmosphere.gd" id="11"]
 [ext_resource type="Script" path="res://world/weather.gd" id="12"]
 [ext_resource type="PackedScene" path="res://ui/menu/pause_menu.tscn" id="13"]
-[ext_resource type="Script" path="res://core/feedback/combat_feedback.gd" id="14"]
-[ext_resource type="Script" path="res://core/feedback/body_sounds.gd" id="15"]
-[ext_resource type="Script" path="res://core/feedback/music_director.gd" id="16"]
+[ext_resource type="Script" path="res://feedback/combat_feedback.gd" id="14"]
+[ext_resource type="Script" path="res://feedback/body_sounds.gd" id="15"]
+[ext_resource type="Script" path="res://feedback/music_director.gd" id="16"]
+[ext_resource type="Script" path="res://session/run.gd" id="17"]
+[ext_resource type="Script" path="res://session/hunt_director.gd" id="18"]
+[ext_resource type="Script" path="res://world/fall_guard.gd" id="19"]
 
 [node name="Main" type="Node3D"]
+script = ExtResource("17")
 
 [node name="Atmosphere" type="Node3D" parent="." node_paths=PackedStringArray("player")]
 script = ExtResource("11")
@@ -33,7 +37,7 @@ directional_shadow_max_distance = 80.0
 [node name="Weather" type="CPUParticles3D" parent="Atmosphere"]
 script = ExtResource("12")
 
-[node name="City" type="NavigationRegion3D" parent="." groups=["city"]]
+[node name="City" type="NavigationRegion3D" parent="."]
 script = ExtResource("2")
 
 [node name="Navigation" type="Node" parent="City"]
@@ -45,13 +49,22 @@ script = ExtResource("8")
 [node name="Player" parent="." instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 6)
 
-[node name="Spawner" type="Node" parent="." node_paths=PackedStringArray("session", "city", "player") groups=["spawner"]]
+[node name="Spawner" type="Node" parent="." node_paths=PackedStringArray("city", "player")]
 script = ExtResource("3")
 enemy_scene = ExtResource("6")
 boss_scene = ExtResource("7")
-session = NodePath("../Session")
 city = NodePath("../City")
 player = NodePath("../Player")
+
+[node name="Director" type="Node" parent="." node_paths=PackedStringArray("session", "spawner", "player")]
+script = ExtResource("18")
+session = NodePath("../Session")
+spawner = NodePath("../Spawner")
+player = NodePath("../Player")
+
+[node name="FallGuard" type="Node" parent="." node_paths=PackedStringArray("city")]
+script = ExtResource("19")
+city = NodePath("../City")
 
 [node name="Hud" parent="." node_paths=PackedStringArray("player", "session") instance=ExtResource("4")]
 player = NodePath("../Player")

@@ -31,9 +31,9 @@ func _check_spawner() -> void:
 	clear_enemies()
 	_stand_on_roof()
 	session.kills = 60
-	spawner.active = true
-	spawner.start_count = 14
-	spawner.spawn_interval = 0.1
+	director.active = true
+	director.start_count = 14
+	director.spawn_interval = 0.1
 	await wait(0.6)
 	_stand_on_roof()
 	await wait(9.0)

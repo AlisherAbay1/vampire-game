@@ -9,8 +9,10 @@ var color := Color.WHITE
 var accent := Color.WHITE
 ## Огненный луч это струя пламени, остальные светятся ровно.
 var matter := Matter.Kind.ENERGY
-## source() -> [начало, конец]. Пустой ответ гасит луч раньше срока.
+## source(time: float) -> [начало, конец]. Пустой ответ гасит луч раньше срока.
 var source: Callable
+## Из чьих рук бьёт луч. С ним луч плывёт вместе с взглядом, а не раз в шаг физики.
+var bearer: Actor
 ## on_tick(from: Vector3, to: Vector3)
 var on_tick: Callable
 
@@ -39,12 +41,21 @@ func _ready() -> void:
 	add_child(_light)
 
 
+func _process(_delta: float) -> void:
+	if not is_instance_valid(bearer) or _time == 0.0:
+		return
+	var ends: PackedVector3Array = source.call(_time)
+	if not ends.is_empty():
+		var from := ends[0] + bearer.visual_lag()
+		_stretch(from, _stop_at_wall(from, ends[1]))
+
+
 func _physics_process(delta: float) -> void:
 	_time += delta
 	if _time >= duration:
 		queue_free()
 		return
-	var ends: PackedVector3Array = source.call()
+	var ends: PackedVector3Array = source.call(_time)
 	if ends.is_empty():
 		queue_free()
 		return

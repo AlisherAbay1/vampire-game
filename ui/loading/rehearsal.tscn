@@ -43,5 +43,5 @@ show_percentage = false
 [node name="Hint" type="Label" parent="Cover/Center/Column"]
 modulate = Color(1, 1, 1, 0.7)
 theme_override_font_sizes/font_size = 16
-text = "Вампир пробуждает силы. Долго бывает только в первый раз"
+text = "Вампир пробуждает силы. Долго бывает только в первый раз. Esc: пропустить"
 horizontal_alignment = 1

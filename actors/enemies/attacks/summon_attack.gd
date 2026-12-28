@@ -20,8 +20,7 @@ func sound() -> StringName:
 
 
 func strike(enemy: Enemy) -> void:
-	if enemy.get_tree().get_nodes_in_group(&"enemies").size() > crowd_limit:
+	if Targeting.all(enemy.get_tree()).size() > crowd_limit:
 		return
-	var spawner: EnemySpawner = enemy.get_tree().get_first_node_in_group(&"spawner")
 	for i in count:
-		spawner.spawn(minion, spawner.random_point())
+		enemy.spawner.spawn(minion, enemy.spawner.random_point())
