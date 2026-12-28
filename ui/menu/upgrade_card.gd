@@ -19,7 +19,7 @@ func refresh() -> void:
 	var level := Profile.level_of(_upgrade)
 	var price := "куплено всё"
 	if level < _upgrade.max_level:
-		price = "%d крови" % _upgrade.cost(level)
+		price = "%s крови" % Amount.brief(_upgrade.cost(level))
 	text = (
 		"%s  %d/%d   (%s)\n%s"
 		% [_upgrade.title, level, _upgrade.max_level, price, _upgrade.description]

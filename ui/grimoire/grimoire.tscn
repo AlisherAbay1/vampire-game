@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://ui/grimoire/grimoire.gd" id="1"]
 [ext_resource type="Theme" path="res://ui/theme.tres" id="2"]
 [ext_resource type="Script" path="res://ui/grimoire/ability_shelf.gd" id="3"]
 [ext_resource type="Script" path="res://ui/grimoire/fusion_altar.gd" id="4"]
 [ext_resource type="Script" path="res://ui/grimoire/toggle_row.gd" id="5"]
+[ext_resource type="Script" path="res://ui/grimoire/scroll_text.gd" id="6"]
 
 [node name="Grimoire" type="Control"]
 process_mode = 3
@@ -80,17 +81,33 @@ unique_name_in_owner = true
 theme_override_font_sizes/font_size = 24
 autowrap_mode = 3
 
-[node name="Description" type="Label" parent="Margin/Rows/Columns/Side"]
+[node name="Numbers" type="Label" parent="Margin/Rows/Columns/Side"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 104)
+modulate = Color(1, 1, 1, 0.7)
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 3
+
+[node name="Description" type="ScrollContainer" parent="Margin/Rows/Columns/Side"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 66)
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+script = ExtResource("6")
+
+[node name="Text" type="Label" parent="Margin/Rows/Columns/Side/Description"]
+size_flags_horizontal = 3
+theme_override_constants/line_spacing = 0
 theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
 
-[node name="SlotsHint" type="Label" parent="Margin/Rows/Columns/Side"]
+[node name="Place" type="HBoxContainer" parent="Margin/Rows/Columns/Side"]
+theme_override_constants/separation = 12
+
+[node name="SlotsHint" type="Label" parent="Margin/Rows/Columns/Side/Place"]
 theme_override_font_sizes/font_size = 15
 text = "Положить в ячейку:"
 
-[node name="Slots" type="HBoxContainer" parent="Margin/Rows/Columns/Side"]
+[node name="Slots" type="HBoxContainer" parent="Margin/Rows/Columns/Side/Place"]
 unique_name_in_owner = true
 
 [node name="Offer" type="Button" parent="Margin/Rows/Columns/Side"]
@@ -101,6 +118,8 @@ custom_minimum_size = Vector2(0, 42)
 
 [node name="Altar" type="VBoxContainer" parent="Margin/Rows/Columns/Side"]
 unique_name_in_owner = true
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.6
 theme_override_constants/separation = 7
 script = ExtResource("4")
 
@@ -114,9 +133,16 @@ unique_name_in_owner = true
 theme_override_constants/separation = 6
 script = ExtResource("5")
 
-[node name="Outcome" type="Label" parent="Margin/Rows/Columns/Side/Altar"]
+[node name="Outcome" type="ScrollContainer" parent="Margin/Rows/Columns/Side/Altar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 104)
+custom_minimum_size = Vector2(0, 66)
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+script = ExtResource("6")
+
+[node name="Text" type="Label" parent="Margin/Rows/Columns/Side/Altar/Outcome"]
+size_flags_horizontal = 3
+theme_override_constants/line_spacing = 0
 theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
 
@@ -125,3 +151,4 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 theme_override_font_sizes/font_size = 20
 text = "Слить"
+text_overrun_behavior = 3

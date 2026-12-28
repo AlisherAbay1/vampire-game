@@ -8,7 +8,9 @@ var ability: AbilityInstance
 var _frame := StyleBoxFlat.new()
 var _was_active := false
 
-@onready var _label: Label = $Label
+@onready var _lines: VBoxContainer = $Lines
+@onready var _title: Label = %Title
+@onready var _state: Label = %State
 @onready var _shade: ColorRect = $Shade/Fill
 
 
@@ -25,12 +27,13 @@ func display(new_ability: AbilityInstance, chosen: bool) -> void:
 	_shade.anchor_bottom = 0.0
 	if ability == null:
 		_frame.border_color = Color(0.3, 0.3, 0.35, 0.5)
-		_label.modulate = Color(1, 1, 1, 0.4)
-		_label.text = "%d\nпусто" % (index + 1)
+		_lines.modulate = Color(1, 1, 1, 0.4)
+		_title.text = str(index + 1)
+		_state.text = "пусто"
 	else:
 		var color := ability.data.color
 		_frame.border_color = color if chosen else color.darkened(0.6)
-		_label.modulate = Color.WHITE if chosen else Color(0.8, 0.8, 0.8)
+		_lines.modulate = Color.WHITE if chosen else Color(0.8, 0.8, 0.8)
 		_describe()
 
 
@@ -43,9 +46,9 @@ func _process(_delta: float) -> void:
 
 
 func _describe() -> void:
-	var status := "ур. %d из %d" % [ability.level, ability.data.level_cap()]
+	_title.text = "%d. %s" % [index + 1, ability.data.title]
+	_state.text = "ур. %d из %d" % [ability.level, ability.data.level_cap()]
 	if ability.is_mature():
-		status = "ур. %d, предел" % ability.level
+		_state.text = "ур. %d, предел" % ability.level
 	if ability.is_active():
-		status = "действует %.1f с" % ability.active_left
-	_label.text = "%d. %s\n%s" % [index + 1, ability.data.title, status]
+		_state.text = "действует %.1f с" % ability.active_left

@@ -57,12 +57,25 @@ func _soak(parts: Array[AbilityDelivery], source: AbilityData) -> void:
 	var armed := source.deliveries.any(
 		func(part: AbilityDelivery) -> bool: return part is WeaponDelivery
 	)
+	var soaked: Array[String] = []
 	for part in parts:
 		if not _is_vessel(part):
 			continue
 		if spell or (armed and part is not WeaponDelivery):
 			part.infuse(source)
-			_say("%s принимает природу силы «%s»." % [_name_of(part), source.title])
+			if _name_of(part) not in soaked:
+				soaked.append(_name_of(part))
+	_say_soaked(soaked, source)
+
+
+## После нескольких слияний сосудов много, но каждый назван один раз и одной фразой на всех.
+## Имена сил уже стоят в начале описания, поэтому здесь хватает «первой» и «второй».
+func _say_soaked(vessels: Array[String], source: AbilityData) -> void:
+	var whose := "первой" if source == _first else "второй"
+	if vessels.size() == 1:
+		_say("%s принимает природу %s силы." % [vessels[0], whose])
+	elif vessels.size() > 1:
+		_say("Природу %s силы принимают: %s." % [whose, ", ".join(vessels).to_lower()])
 
 
 ## Несколько зверей встают веером, а не друг на друга.
@@ -86,17 +99,17 @@ func _load(
 				cargo.erase(part)
 				loaded = true
 		if loaded:
-			_say(_release_note(carrier) % source.title)
+			_say(_release_note(carrier) % ("первая" if source == _first else "вторая"))
 			return true
 	return false
 
 
 func _release_note(carrier: AbilityDelivery) -> String:
 	if carrier is AllyDelivery:
-		return "Там, где встаёт существо, бьёт «%s»."
+		return "Там, где встаёт существо, бьёт %s сила."
 	if _is_vessel(carrier):
-		return "Последний удар каждой серии выпускает «%s»."
-	return "В точке попадания вырывается «%s»."
+		return "С последним ударом каждой серии вырывается %s сила."
+	return "В точке попадания вырывается %s сила."
 
 
 func _name_of(vessel: AbilityDelivery) -> String:

@@ -29,6 +29,6 @@ func _buy(upgrade: UpgradeData) -> void:
 
 
 func _refresh() -> void:
-	_blood.text = "Запас крови: %d" % Profile.blood
+	_blood.text = "Запас крови: %s" % Amount.brief(Profile.blood)
 	for card: UpgradeCard in _shop.get_children():
 		card.refresh()

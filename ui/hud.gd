@@ -57,8 +57,13 @@ func _show_lives(left: int) -> void:
 
 func _refresh_score() -> void:
 	_score.text = (
-		"Кровь: %d    Побеждено: %d    Поглощено: %d    До босса: %d"
-		% [session.blood, session.kills, session.absorbed, session.kills_to_boss()]
+		"Кровь: %s    Побеждено: %s    Поглощено: %s    До босса: %d"
+		% [
+			Amount.brief(session.blood),
+			Amount.brief(session.kills),
+			Amount.brief(session.absorbed),
+			session.kills_to_boss(),
+		]
 	)
 
 

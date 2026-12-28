@@ -6,8 +6,8 @@ signal resumed
 signal restarted
 signal left
 
-const DEFEAT := """Побеждено: %d    Поглощено: %d
-Добыто крови: %d    Всего в запасе: %d
+const DEFEAT := """Побеждено: %s    Поглощено: %s
+Добыто крови: %s    Всего в запасе: %s
 
 Кровь тратится в меню на улучшения, они остаются навсегда."""
 
@@ -33,7 +33,15 @@ func show_pause() -> void:
 
 func show_defeat(session: GameSession) -> void:
 	_title.text = "Вампир повержен"
-	_summary.text = DEFEAT % [session.kills, session.absorbed, session.blood, Profile.blood]
+	_summary.text = (
+		DEFEAT
+		% [
+			Amount.brief(session.kills),
+			Amount.brief(session.absorbed),
+			Amount.brief(session.blood),
+			Amount.brief(Profile.blood),
+		]
+	)
 	_summary.show()
 	_resume.hide()
 	_settings.hide()

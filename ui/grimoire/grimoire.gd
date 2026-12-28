@@ -9,7 +9,8 @@ var _chosen: StringName
 @onready var _shelf: AbilityShelf = %Cards
 @onready var _altar: FusionAltar = %Altar
 @onready var _title: Label = %Title
-@onready var _description: Label = %Description
+@onready var _numbers: Label = %Numbers
+@onready var _description: ScrollText = %Description
 @onready var _slots: HBoxContainer = %Slots
 @onready var _offer: Button = %Offer
 
@@ -73,8 +74,10 @@ func _show_details() -> void:
 		button.modulate = Color(1, 0.5, 0.6) if _inventory.loadout[i] == _chosen else Color.WHITE
 	if ability == null:
 		_title.text = "Способность не выбрана"
+		_numbers.text = ""
 		_description.text = ""
 		return
 	_title.text = ability.data.title
 	_title.modulate = ability.data.color.lightened(0.3)
-	_description.text = "%s\n\n%s" % [ability.data.description, ability.summary()]
+	_numbers.text = ability.summary()
+	_description.text = ability.data.description

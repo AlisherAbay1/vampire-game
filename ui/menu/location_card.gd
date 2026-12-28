@@ -15,10 +15,14 @@ static func create(location: LocationData, best_kills: int) -> LocationCard:
 		picture.texture = load(path)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	picture.custom_minimum_size.y = 122
+	picture.custom_minimum_size.y = 106
 	var title := _label(location.title, 24)
 	title.modulate = location.color.lightened(0.3)
-	var record := "Рекорд: %d побед" % best_kills if best_kills > 0 else "Ты здесь ещё не охотился"
+	var record := (
+		"Рекорд: %s побед" % Amount.brief(best_kills)
+		if best_kills > 0
+		else "Ты здесь ещё не охотился"
+	)
 	var column := VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
 	for part: Control in [picture, title, _label(location.description, 14), _label(record, 14)]:
