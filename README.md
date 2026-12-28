@@ -406,3 +406,10 @@ python3 tools/check_layers.py
 godot --headless --path . --import
 godot --headless --fixed-fps 60 --path . res://tests/test_runner.tscn
 ```
+
+Исходники и готовая игра это не одно и то же: при экспорте Godot переводит `.tres` в двоичный вид и может потерять значение. Поэтому GitHub гоняет проверки на собранном пакете (набор `Checks` в `export_presets.cfg`, та же игра вместе с `tests`), а способности ещё и движком самого `vampire-game.exe`:
+
+```
+godot --headless --path . --export-pack Checks build/checks.pck
+cd build && godot --headless --fixed-fps 60 --main-pack checks.pck res://tests/test_runner.tscn
+```

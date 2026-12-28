@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"decoy"
 noun = "Приманка"
 description = "Ты отскакиваешь, а двойник остаётся, собирает врагов на себя и взрывается с ними."
-pairs = PackedStringArray("WAVE STEP", "STEP WALL")
+pairs = Array[String](["WAVE STEP", "STEP WALL"])
 gesture = 2
 delivery = SubResource("r1")

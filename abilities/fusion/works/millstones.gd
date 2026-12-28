@@ -12,7 +12,7 @@ var _count := 0
 
 
 func _begin() -> void:
-	global_position = ground(context.aim_point(spec.reach))
+	global_position = ground(context.landing_point(spec.reach))
 	for i in 2:
 		var ring := Node3D.new()
 		ring.position.y = HEIGHTS[i]

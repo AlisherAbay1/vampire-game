@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"tomb"
 noun = "Гробница"
 description = "Вокруг врагов встают плиты, сходятся и давят всех, кто внутри."
-pairs = PackedStringArray("FIELD WALL", "WALL WALL")
+pairs = Array[String](["FIELD WALL", "WALL WALL"])
 gesture = 4
 delivery = SubResource("r1")

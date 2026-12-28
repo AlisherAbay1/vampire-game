@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"trail"
 noun = "Тропа"
 description = "Ты бежишь быстрее, а следы жгут врагов. Замкни круг, и всё внутри взорвётся."
-pairs = PackedStringArray("FIELD STEP")
+pairs = Array[String](["FIELD STEP"])
 gesture = 2
 delivery = SubResource("r1")

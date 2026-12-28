@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"boomerang"
 noun = "Диск"
 description = "Диск летит за твоим взглядом, режет всех насквозь и возвращается. Поймаешь: он почти готов снова."
-pairs = PackedStringArray("SHOT STEP")
+pairs = Array[String](["SHOT STEP"])
 gesture = 3
 delivery = SubResource("r1")

@@ -12,7 +12,7 @@ var _count := 0
 
 
 func _begin() -> void:
-	global_position = ground(context.aim_point(spec.reach))
+	global_position = ground(context.landing_point(spec.reach))
 	_cone = Node3D.new()
 	add_child(_cone)
 	var stone := FxMaterials.stone(color().lerp(Color(0.2, 0.17, 0.16), 0.75))

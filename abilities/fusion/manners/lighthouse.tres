@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"lighthouse"
 noun = "Маяк"
 description = "Столб света метёт улицу лучами по кругу, всё быстрее и быстрее."
-pairs = PackedStringArray("RAY RAY", "RAY WAVE")
+pairs = Array[String](["RAY RAY", "RAY WAVE"])
 gesture = 2
 delivery = SubResource("r1")

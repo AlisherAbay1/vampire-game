@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"rift"
 noun = "Разрез"
 description = "Ты проносишься вперёд, и рассечённый воздух раскрывается, тянет врагов и захлопывается."
-pairs = PackedStringArray("RAY STEP", "STEP BLADE", "STEP STEP")
+pairs = Array[String](["RAY STEP", "STEP BLADE", "STEP STEP"])
 gesture = 3
 delivery = SubResource("r1")

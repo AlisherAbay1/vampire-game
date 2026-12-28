@@ -9,7 +9,7 @@ var _ring := 0
 
 
 func _begin() -> void:
-	global_position = ground(context.aim_point(spec.reach))
+	global_position = ground(context.landing_point(spec.reach))
 	Fx.runes(
 		world(), global_position + Vector3.UP * 0.1, color(), accent(), spec.size, spec.duration
 	)

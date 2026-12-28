@@ -30,7 +30,9 @@ func physics_update(delta: float) -> void:
 		if enemy in _struck:
 			continue
 		_struck.append(enemy)
-		_on_hit.call(enemy, dir)
+		# Творение, начавшее рывок, может исчезнуть раньше его конца.
+		if _on_hit.is_valid():
+			_on_hit.call(enemy, dir)
 		# Сквозь крупную тварь не проскочить.
 		if enemy.data.is_big():
 			_time_left = 0.0

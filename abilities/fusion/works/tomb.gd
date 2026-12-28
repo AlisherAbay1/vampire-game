@@ -9,7 +9,7 @@ var _slabs: Array[Node3D] = []
 
 
 func _begin() -> void:
-	global_position = ground(context.aim_point(spec.reach))
+	global_position = ground(context.landing_point(spec.reach))
 	for i in spec.amount:
 		var slab := Node3D.new()
 		add_child(slab)

@@ -13,7 +13,8 @@ static var _all: Array[FusionManner] = []
 @export var noun := ""
 @export var description := ""
 ## Пары семейств через пробел: "SHOT FIELD".
-@export var pairs: PackedStringArray = []
+## Не PackedStringArray: с умолчанием [] Godot 4.4 теряет такие значения при сборке .exe.
+@export var pairs: Array[String] = []
 @export var gesture := AbilityData.Gesture.PUSH
 @export var delivery: WorkDelivery
 

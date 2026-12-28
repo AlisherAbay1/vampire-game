@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"comet_leap"
 noun = "Комета"
 description = "Ты взмываешь вверх и падаешь туда, куда смотришь, оставляя кратер."
-pairs = PackedStringArray("SKY STEP")
+pairs = Array[String](["SKY STEP"])
 gesture = 2
 delivery = SubResource("r1")

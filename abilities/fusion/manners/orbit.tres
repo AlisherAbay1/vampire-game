@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"orbit"
 noun = "Спутники"
 description = "Сгустки обеих сил кружат вокруг тебя, сами срываются на врагов и вырастают снова."
-pairs = PackedStringArray("SHOT SHOT")
+pairs = Array[String](["SHOT SHOT"])
 gesture = 1
 delivery = SubResource("r1")

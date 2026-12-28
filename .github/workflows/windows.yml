@@ -52,16 +52,28 @@ jobs:
           mkdir -p "$dest" && mv templates/* "$dest/"
           echo "GODOT_BIN=$(cygpath -m "$PWD")/Godot_v${GODOT}_win64_console.exe" >> "$GITHUB_ENV"
 
-      - name: Проверить механику
-        run: |
-          "$GODOT_BIN" --headless --path . --import
-          "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tests/test_runner.tscn
-
-      - name: Собрать exe
+      # Проверяется не исходник, а то, что выходит из экспорта: при нём данные могут потеряться.
+      - name: Собрать exe и пакет с проверками
         run: |
           mkdir -p build
+          "$GODOT_BIN" --headless --path . --import
           "$GODOT_BIN" --headless --path . --export-release Windows build/vampire-game.exe
+          "$GODOT_BIN" --headless --path . --export-pack Checks build/checks.pck
           ls -l build
+
+      - name: Проверить механику на собранном пакете
+        run: |
+          cd build
+          "$GODOT_BIN" --headless --fixed-fps 60 --main-pack checks.pck res://tests/test_runner.tscn 2>&1 \
+            | tee "$RUNNER_TEMP/checks.log"
+          ! grep -E "SCRIPT ERROR|Parse Error|Failed to load" "$RUNNER_TEMP/checks.log"
+
+      - name: Проверить способности движком самого exe
+        run: |
+          cd build
+          timeout 400 ./vampire-game.exe --headless --fixed-fps 60 --log-file "$(cygpath -m "$RUNNER_TEMP")/powers.log" \
+            --main-pack checks.pck res://tests/test_runner.tscn -- --suite=ability,fusion,manner,forge,trophy
+          grep "ИТОГ" "$RUNNER_TEMP/powers.log"
 
       - name: Запустить собранный exe
         run: |

@@ -9,6 +9,7 @@ func run() -> void:
 	await _sword()
 	await _gestures()
 	await _thrust()
+	await _fast_hands()
 
 
 func _claws() -> void:
@@ -51,6 +52,25 @@ func _gestures() -> void:
 		await wait(0.2)
 		await shot("9_gesture_%s" % id)
 		await wait(1.0)
+
+
+## Кнопка зажата, а руку подгоняют усиления: каждый удар всё равно должен дойти до врага.
+func _fast_hands() -> void:
+	player.buffs.apply(&"check", 60.0, 5.0)
+	for file in ResourceLoader.list_directory("res://abilities/weapons/"):
+		var weapon := load("res://abilities/weapons/" + file) as WeaponData
+		if weapon == null:
+			continue
+		var enemy := _dummy()
+		player.melee.equip(weapon, 10.0, null)
+		for i in 60:
+			player.melee.attack()
+			await wait(1.0 / Engine.physics_ticks_per_second)
+		var hurt := enemy.health.current < enemy.health.maximum
+		check("%s: быстрые удары доходят до врага" % file.get_basename(), hurt)
+		player.melee.drop()
+		clear_enemies()
+	player.buffs.remove(&"check")
 
 
 ## След выпада живёт в мире забега, а не поверх всех экранов.

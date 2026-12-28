@@ -4,6 +4,8 @@ extends RefCounted
 
 ## Дольше этого эффекты вокруг метки не живут.
 const ANCHOR_TIME := 6.0
+## Если от прицела до ближайшего врага дальше, взгляд прошёл мимо.
+const MISS := 4.0
 
 var caster: Player
 var ability: AbilityData
@@ -137,6 +139,16 @@ func hand() -> Vector3:
 
 func aim_point(reach := 80.0) -> Vector3:
 	return _spot if is_remote() else caster.head.aim_point(reach)
+
+
+## Куда лечь силе, которую ставят на землю. Взгляд мимо всех уносил бы её в конец улицы,
+## поэтому тогда она ложится под врага, ближайшего к прицелу.
+func landing_point(reach := 80.0) -> Vector3:
+	var aimed := aim_point(reach)
+	if is_remote() or not Targeting.in_radius(tree(), aimed, MISS).is_empty():
+		return aimed
+	var prey := Targeting.along_ray(space(), tree(), eyes(), look_direction(), reach)
+	return prey.center() if prey else aimed
 
 
 ## Откуда и куда выпускать снаряд: [точка, направление].

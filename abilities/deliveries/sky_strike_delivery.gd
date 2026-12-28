@@ -18,7 +18,7 @@ const AIMED_SHARE := 0.6
 
 
 func cast(context: CastContext) -> void:
-	var center := context.position() if around_self else context.aim_point(reach)
+	var center := context.position() if around_self else context.landing_point(reach)
 	var fuse := LandingFuse.new(self, context, count)
 	context.repeat(count, interval, _drop.bind(center, context, fuse))
 

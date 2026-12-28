@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"tsunami"
 noun = "Вал"
 description = "Стена стихии катится по улице, несёт врагов перед собой и обрушивается."
-pairs = PackedStringArray("FIELD WAVE", "WAVE WALL")
+pairs = Array[String](["FIELD WAVE", "WAVE WALL"])
 gesture = 0
 delivery = SubResource("r1")

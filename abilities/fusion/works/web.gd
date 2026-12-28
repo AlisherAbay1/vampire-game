@@ -16,7 +16,7 @@ func _begin() -> void:
 	_slow.kind = StatusEffect.Kind.SLOW
 	_slow.duration = 0.8
 	_slow.strength = 0.6
-	global_position = ground(context.aim_point(spec.reach))
+	global_position = ground(context.landing_point(spec.reach))
 	for i in spec.amount:
 		var node := Node3D.new()
 		node.top_level = true

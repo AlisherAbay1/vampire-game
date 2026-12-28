@@ -13,7 +13,7 @@ var _count := 0
 
 
 func _begin() -> void:
-	global_position = ground(context.aim_point(spec.reach))
+	global_position = ground(context.landing_point(spec.reach))
 	_outer = rod(0, 0.45)
 	_inner = rod(1, 0.6)
 	Fx.runes(world(), global_position + Vector3.UP * 0.1, color(), accent(), spec.size * 1.6, 0.8)

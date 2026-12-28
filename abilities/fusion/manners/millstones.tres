@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"millstones"
 noun = "Жернова"
 description = "Два кольца лезвий крутятся навстречу, затягивают врагов и мелют их."
-pairs = PackedStringArray("FIELD BLADE", "WALL BLADE")
+pairs = Array[String](["FIELD BLADE", "WALL BLADE"])
 gesture = 4
 delivery = SubResource("r1")

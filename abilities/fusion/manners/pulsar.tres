@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"pulsar"
 noun = "Пульсар"
 description = "Шар застывает в толпе и бьётся, как сердце: то сгоняет врагов к себе, то разбрасывает."
-pairs = PackedStringArray("SHOT WAVE")
+pairs = Array[String](["SHOT WAVE"])
 gesture = 0
 delivery = SubResource("r1")

@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"sentinel"
 noun = "Око"
 description = "Глаз повисает над улицей и сам жжёт взглядом нескольких врагов сразу."
-pairs = PackedStringArray("SHOT RAY")
+pairs = Array[String](["SHOT RAY"])
 gesture = 1
 delivery = SubResource("r1")

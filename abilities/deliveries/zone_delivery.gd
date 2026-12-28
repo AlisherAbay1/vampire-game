@@ -36,7 +36,7 @@ func cast(context: CastContext) -> void:
 			var part := payload[count[0] / pause % payload.size()]
 			part.cast(context.landed(part, _somewhere(center, context)))
 		count[0] += 1
-	var at := context.position() if around_self else context.aim_point(reach)
+	var at := context.position() if around_self else context.landing_point(reach)
 	zone.place(context.world(), at)
 
 

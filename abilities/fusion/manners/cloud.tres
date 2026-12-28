@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"cloud"
 noun = "Туча"
 description = "Туча идёт по небу за твоим взглядом и бьёт вниз по каждому, кто под ней."
-pairs = PackedStringArray("FIELD SKY")
+pairs = Array[String](["FIELD SKY"])
 gesture = 1
 delivery = SubResource("r1")

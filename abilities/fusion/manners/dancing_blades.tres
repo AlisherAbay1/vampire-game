@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"dancing_blades"
 noun = "Клинки"
 description = "Мечи висят за твоими плечами, сами пронзают врагов и возвращаются."
-pairs = PackedStringArray("SHOT BLADE", "BLADE BLADE")
+pairs = Array[String](["SHOT BLADE", "BLADE BLADE"])
 gesture = 1
 delivery = SubResource("r1")

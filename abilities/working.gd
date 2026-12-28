@@ -148,7 +148,10 @@ func rod(index := 0, energy := 1.3) -> MeshInstance3D:
 
 func span(made: MeshInstance3D, from: Vector3, to: Vector3, width: float) -> void:
 	var way := to - from
-	var length := maxf(way.length(), 0.05)
+	var length := way.length()
+	made.visible = length > 0.01
+	if not made.visible:
+		return
 	var turn := Basis(Quaternion(Vector3.UP, way / length))
 	var stretch := Basis.from_scale(Vector3(width, length, width))
 	made.global_transform = Transform3D(turn * stretch, (from + to) * 0.5)

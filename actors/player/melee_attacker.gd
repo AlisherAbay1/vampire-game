@@ -79,8 +79,9 @@ func drop() -> void:
 	weapon_changed.emit(weapon)
 
 
+## Новый удар не начинается, пока прежний не дошёл до цели: иначе быстрая рука не попадала бы никогда.
 func attack() -> void:
-	if _timer > 0.0:
+	if _timer > 0.0 or _pending:
 		return
 	if _idle > weapon.combo_window:
 		_step = 0
@@ -93,7 +94,7 @@ func attack() -> void:
 	if swing.lunge > 0.0:
 		_player.velocity += _player.look_forward() * swing.lunge
 	_pending = swing
-	_pending_time = swing.contact_time()
+	_pending_time = swing.contact_time() / maxf(haste, 1.0)
 	_cuts_left = weapon.cuts()
 	swung.emit(weapon, swing)
 

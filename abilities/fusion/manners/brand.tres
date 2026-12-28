@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"brand"
 noun = "Клеймо"
 description = "Один взмах метит всех впереди, и метки рвутся цепью, каждая сильнее прошлой."
-pairs = PackedStringArray("WAVE BLADE", "SKY BLADE")
+pairs = Array[String](["WAVE BLADE", "SKY BLADE"])
 gesture = 3
 delivery = SubResource("r1")

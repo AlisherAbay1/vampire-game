@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"maelstrom"
 noun = "Воронка"
 description = "Тяжёлый шар плывёт вперёд, стягивает врагов, растёт и схлопывается вместе с ними."
-pairs = PackedStringArray("SHOT FIELD", "FIELD FIELD")
+pairs = Array[String](["SHOT FIELD", "FIELD FIELD"])
 gesture = 0
 delivery = SubResource("r1")

@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"sky_pillar"
 noun = "Перст"
 description = "Столб с неба идёт по земле туда, куда ты смотришь."
-pairs = PackedStringArray("RAY SKY")
+pairs = Array[String](["RAY SKY"])
 gesture = 1
 delivery = SubResource("r1")

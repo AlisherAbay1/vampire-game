@@ -11,7 +11,7 @@ var _core: Node3D
 
 
 func _begin() -> void:
-	global_position = ground(context.aim_point(spec.reach))
+	global_position = ground(context.landing_point(spec.reach))
 	_core = orb(0.6)
 	_core.position.y = HEIGHT
 	add_child(_core)

@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"ring_fall"
 noun = "Круги"
 description = "Небо бьёт кольцами наружу и обратно и сгоняет врагов в середину."
-pairs = PackedStringArray("WAVE SKY", "SKY SKY")
+pairs = Array[String](["WAVE SKY", "SKY SKY"])
 gesture = 1
 delivery = SubResource("r1")

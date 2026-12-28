@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"supernova"
 noun = "Сверхновая"
 description = "Звезда перед тобой тянет врагов и пьёт их силу. Чем больше собрала, тем страшнее вспышка."
-pairs = PackedStringArray("WAVE WAVE")
+pairs = Array[String](["WAVE WAVE"])
 gesture = 1
 delivery = SubResource("r1")

@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"splitter"
 noun = "Раскол"
 description = "Ядро при каждом ударе о землю делится на три, и осколки сами летят к врагам."
-pairs = PackedStringArray("SHOT SKY")
+pairs = Array[String](["SHOT SKY"])
 gesture = 0
 delivery = SubResource("r1")

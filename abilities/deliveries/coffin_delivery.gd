@@ -11,7 +11,7 @@ extends AbilityDelivery
 
 
 func cast(context: CastContext) -> void:
-	var point := context.aim_point(reach)
+	var point := context.landing_point(reach)
 	var victims := Targeting.in_radius(context.tree(), point, radius)
 	var fuse := LandingFuse.new(self, context, clampi(victims.size(), 1, limit))
 	if victims.is_empty():

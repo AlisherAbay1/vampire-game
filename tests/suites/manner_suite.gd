@@ -11,6 +11,7 @@ func run() -> void:
 	_every_fusion_is_one_power()
 	_cast_leaves_memory()
 	await _every_manner_hurts()
+	await _near_miss_finds_the_enemy()
 	await _touches_work()
 	await _guest_waits_for_the_finisher()
 	await _guest_leaves_with_the_weapon()
@@ -104,6 +105,19 @@ func _reaches(crowd: Array[Enemy]) -> bool:
 			)
 		await wait(0.1)
 	return false
+
+
+## Прицел чуть выше врага не уносит творение в конец улицы.
+func _near_miss_finds_the_enemy() -> void:
+	await reset_stage(PLACE)
+	var enemy := _statue(front(9.0))
+	player.head.rotation.x = 0.25
+	await wait(0.1)
+	var context := CastContext.new(player, AbilityInstance.new(ability_data("fire")))
+	var gap := enemy.gap_to(context.landing_point(28.0))
+	check("взгляд прошёл мимо: сила ложится под врага (%.1f м)" % gap, gap < 1.0)
+	player.head.rotation.x = 0.0
+	clear_enemies()
 
 
 func _touches_work() -> void:

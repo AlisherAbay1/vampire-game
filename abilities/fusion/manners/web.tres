@@ -20,6 +20,6 @@ script = ExtResource("1")
 id = &"web"
 noun = "Сеть"
 description = "Между узлами натягиваются режущие нити, а потом сеть стягивается вместе с добычей."
-pairs = PackedStringArray("SHOT WALL", "RAY WALL")
+pairs = Array[String](["SHOT WALL", "RAY WALL"])
 gesture = 4
 delivery = SubResource("r1")

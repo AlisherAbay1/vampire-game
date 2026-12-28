@@ -16,7 +16,7 @@ var _beats := 0
 
 func _begin() -> void:
 	_from = context.hand()
-	_to = context.aim_point(spec.reach)
+	_to = context.landing_point(spec.reach)
 	_to.y = ground(_to).y + HEIGHT
 	global_position = _from
 	_core = orb(0.55)
