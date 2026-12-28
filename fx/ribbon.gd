@@ -9,7 +9,6 @@ var _target: Node3D
 var _width := 0.2
 var _points: PackedVector3Array = []
 var _mesh := ImmediateMesh.new()
-var _material: StandardMaterial3D
 var _fade := 1.0
 
 
@@ -17,13 +16,15 @@ static func create(target: Node3D, color: Color, width: float, energy := 1.6) ->
 	var ribbon := Ribbon.new()
 	ribbon._target = target
 	ribbon._width = maxf(width, 0.05)
-	ribbon._material = FxMaterials.glow(Color(color, 0.6), energy)
-	ribbon._material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	ribbon._material.vertex_color_use_as_albedo = true
+	var glow := FxMaterials.glow(Color(color, 0.6), energy)
+	glow.cull_mode = BaseMaterial3D.CULL_DISABLED
+	glow.vertex_color_use_as_albedo = true
 	# Лента, которая прилетает к самым глазам, не должна закрыть вид.
-	ribbon._material.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
-	ribbon._material.distance_fade_min_distance = 1.2
-	ribbon._material.distance_fade_max_distance = 5.0
+	glow.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	glow.distance_fade_min_distance = 1.2
+	glow.distance_fade_max_distance = 5.0
+	# Сетка поначалу пуста, поэтому материал надет на узел: так его видит репетиция.
+	ribbon.material_override = glow
 	ribbon.mesh = ribbon._mesh
 	ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ribbon.top_level = true
@@ -48,7 +49,7 @@ func _draw() -> void:
 	var eye := get_viewport().get_camera_3d()
 	if _points.size() < 2 or eye == null:
 		return
-	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP, _material)
+	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	for i in _points.size():
 		var share := float(i) / (_points.size() - 1)
 		var along := _points[mini(i + 1, _points.size() - 1)] - _points[maxi(i - 1, 0)]

@@ -28,7 +28,8 @@ static var _playing: Rehearsal
 
 var _location: LocationData
 var _run: Run
-var _fresh: Array[GeometryInstance3D] = []
+## Все, кого сейчас видно, кроме самого города.
+var _on_stage: Dictionary[GeometryInstance3D, bool] = {}
 var _next_extra := 0
 ## Игрок не хочет ждать: репетиция сворачивается на ближайшем шаге.
 var _is_cut := false
@@ -58,6 +59,7 @@ static func enter(tree: SceneTree, location: LocationData) -> void:
 func _ready() -> void:
 	_title.text = _location.title
 	get_tree().node_added.connect(_on_node_added)
+	get_tree().node_removed.connect(_on_node_removed)
 	_play()
 
 
@@ -73,11 +75,10 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	# Материал часто надевают уже после выхода на сцену, поэтому смотрим кадром позже.
-	for shown in _fresh:
-		if is_instance_valid(shown):
-			Wardrobe.keep_all(shown)
-	_fresh.clear()
+	# Лента одевается, когда снаряд пролетит немного, а враг вспыхивает от раны,
+	# поэтому смотрим на всех в каждом кадре, а не только на выходе.
+	for shown in _on_stage:
+		Wardrobe.keep_all(shown)
 
 
 func _play() -> void:
@@ -110,6 +111,10 @@ func _open_run() -> void:
 	Router.start_run(_location)
 	await _frames(2)
 	_run = get_tree().current_scene as Run
+	# Город себя уже показал и больше не переодевается.
+	for shown in _on_stage.keys():
+		if _run.city.is_ancestor_of(shown):
+			_on_stage.erase(shown)
 
 
 func _load_program() -> Array[AbilityData]:
@@ -194,7 +199,13 @@ func _call_extra() -> void:
 
 func _on_node_added(node: Node) -> void:
 	if node is GeometryInstance3D:
-		_fresh.append(node)
+		_on_stage[node as GeometryInstance3D] = true
+
+
+## Кто успел прийти и уйти между кадрами, показывается на прощание.
+func _on_node_removed(node: Node) -> void:
+	if node is GeometryInstance3D and _on_stage.erase(node):
+		Wardrobe.keep_all(node)
 
 
 func _frames(count: int) -> void:

@@ -9,8 +9,7 @@ func run() -> void:
 	await _revival()
 	_closing()
 	# Остальным наборам покупки не нужны.
-	DirAccess.remove_absolute(TestRunner.TEST_PROFILE)
-	Profile.load_from(TestRunner.TEST_PROFILE)
+	runner.forget_profile()
 
 
 ## Яд и огонь врага забирают меньше, чем сам удар: иначе один укус смертелен.

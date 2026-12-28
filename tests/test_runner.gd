@@ -2,7 +2,7 @@ class_name TestRunner
 extends Node
 ## Прогоняет проверки на настоящей игровой сцене:
 ##   godot --headless --fixed-fps 60 --path . res://tests/test_runner.tscn
-## Параметры после "--": --suite=ИМЯ запускает один набор, --shots=ПАПКА сохраняет кадры.
+## Параметры после "--": --suite=ИМЯ,ИМЯ запускает только эти наборы, --shots=ПАПКА сохраняет кадры.
 ## Код выхода 0, если всё прошло.
 
 const SUITES: Array[Script] = [
@@ -39,7 +39,7 @@ const TEST_PROFILE := "user://test_profile.cfg"
 var _failed := 0
 var _passed := 0
 var _shots := ""
-var _only := ""
+var _only: PackedStringArray = []
 
 
 func _ready() -> void:
@@ -47,20 +47,19 @@ func _ready() -> void:
 		if argument.begins_with("--shots="):
 			_shots = argument.trim_prefix("--shots=")
 		if argument.begins_with("--suite="):
-			_only = argument.trim_prefix("--suite=")
+			_only = argument.trim_prefix("--suite=").split(",")
 	# Рисуем только сами кадры, иначе без видеокарты проверка идёт очень долго.
 	RenderingServer.render_loop_enabled = false
 	_run.call_deferred()
 
 
 func _run() -> void:
-	for ending: String in ["", Profile.BACKUP, Profile.BROKEN]:
-		DirAccess.remove_absolute(TEST_PROFILE + ending)
+	forget_profile()
 	# Перестаём быть текущей сценой, чтобы пережить её смену.
 	get_tree().current_scene = null
 	for script in SUITES:
 		var suite_name := script.resource_path.get_file().trim_suffix("_suite.gd")
-		if _only != "" and _only != suite_name:
+		if _only and suite_name not in _only:
 			continue
 		print("== ", suite_name)
 		var suite: TestSuite = script.new()
@@ -69,6 +68,13 @@ func _run() -> void:
 		await suite.run()
 	print("ИТОГ: пройдено %d, провалено %d" % [_passed, _failed])
 	get_tree().quit(1 if _failed > 0 or _passed == 0 else 0)
+
+
+## Чистый профиль. Запасную копию тоже надо убрать, иначе игра честно вернёт из неё покупки.
+func forget_profile() -> void:
+	for ending: String in ["", Profile.BACKUP, Profile.BROKEN]:
+		DirAccess.remove_absolute(TEST_PROFILE + ending)
+	Profile.load_from(TEST_PROFILE)
 
 
 func check(what: String, ok: bool) -> void:

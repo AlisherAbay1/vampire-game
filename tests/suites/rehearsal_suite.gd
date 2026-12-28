@@ -1,6 +1,11 @@
 extends TestSuite
 ## Репетиция эффектов: играет один раз, ничего не засчитывает и открывает чистый забег.
 
+var _cast_now := ""
+var _on_stage: Dictionary[GeometryInstance3D, bool] = {}
+var _strangers: Dictionary[String, bool] = {}
+var _checked: Dictionary[int, bool] = {}
+
 
 func run() -> void:
 	var blood := Profile.blood
@@ -37,19 +42,50 @@ func run() -> void:
 
 
 ## Всё, во что одеты эффекты в бою, видеокарта уже видела на репетиции.
+## Смотрим в каждом кадре: лента одевается на лету, а враг вспыхивает от раны.
 func _nothing_new_in_battle() -> void:
-	var strangers: Array[String] = []
-	var inspect := func(node: Node) -> void:
-		if node is GeometryInstance3D:
-			for material in Wardrobe.materials(node):
-				if not Wardrobe.knows(material):
-					strangers.append(node.name)
-	tree.node_added.connect(inspect)
-	for id: String in ["fire", "corn_bomb", "tornado", "frost", "toad_call", "bone_spears"]:
-		player.caster.cast(AbilityInstance.new(ability_data(id)))
-		await wait(0.4)
-	tree.node_added.disconnect(inspect)
-	check("в бою нет незнакомых материалов: %s" % [strangers.slice(0, 3)], strangers.is_empty())
+	director.active = false
+	make_player_immortal()
+	tree.node_added.connect(_watch)
+	tree.node_removed.connect(_let_go)
+	tree.process_frame.connect(_inspect_all)
+	for file in ResourceLoader.list_directory("res://abilities/data/"):
+		_cast_now = file.get_basename()
+		await reset_stage(Vector3(18, 0.1, 18))
+		spawner.spawn(enemy_data("thug"), front(5.0)).health.setup(INF)
+		player.caster.cast(AbilityInstance.new(ability_data(_cast_now)))
+		player.melee.attack()
+		await wait(0.3)
+	await wait(2.0)
+	tree.node_added.disconnect(_watch)
+	tree.node_removed.disconnect(_let_go)
+	tree.process_frame.disconnect(_inspect_all)
+	var few := _strangers.keys().slice(0, 3)
+	check("в бою нет незнакомых материалов: %s" % [few], _strangers.is_empty())
+
+
+func _watch(node: Node) -> void:
+	if node is GeometryInstance3D:
+		_on_stage[node as GeometryInstance3D] = true
+
+
+func _let_go(node: Node) -> void:
+	if node is GeometryInstance3D and _on_stage.erase(node):
+		_inspect(node)
+
+
+func _inspect_all() -> void:
+	for shown in _on_stage:
+		_inspect(shown)
+
+
+func _inspect(shown: GeometryInstance3D) -> void:
+	for material in Wardrobe.materials(shown):
+		if _checked.has(material.get_instance_id()):
+			continue
+		_checked[material.get_instance_id()] = true
+		if not Wardrobe.knows(material):
+			_strangers["%s: %s" % [_cast_now, shown.name]] = true
 
 
 ## Esc сворачивает репетицию, и забег начинается как обычно.
