@@ -24,12 +24,7 @@ func _begin() -> void:
 		_from += half
 		_to -= half
 	elif not context.is_caster_busy():
-		context.caster.motor.dash(
-			DASH_SPEED * spec.size / 3.0,
-			DASH_TIME,
-			1.4,
-			func(enemy: Enemy, dir: Vector3) -> void: hit(enemy, 0.5, dir * 2.0)
-		)
+		context.caster.motor.dash(DASH_SPEED * spec.size / 3.0, DASH_TIME, 1.4, _brush)
 	var dark := FxMaterials.glow(Color(accent().darkened(0.85), 0.8), 0.6)
 	dark.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_gap = Fx.part(self, FxMaterials.ball(), dark)
@@ -42,6 +37,11 @@ func _begin() -> void:
 		var cut := Fx.part(self, FxShapes.arc(1.7, 0.6), mat)
 		cut.top_level = true
 		_cuts.append(cut)
+
+
+## Метод, а не замыкание: рывок узнает, что разреза уже нет, и не тронет чужую память.
+func _brush(enemy: Enemy, dir: Vector3) -> void:
+	hit(enemy, 0.5, dir * 2.0)
 
 
 func _work(_delta: float) -> void:
