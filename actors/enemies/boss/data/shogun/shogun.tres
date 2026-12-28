@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BossData" load_steps=25 format=3]
+[gd_resource type="Resource" script_class="BossData" load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/boss/boss_data.gd" id="1"]
 [ext_resource type="Resource" path="res://actors/enemies/boss/data/shogun/stage_1.tres" id="2"]
@@ -13,6 +13,10 @@
 [ext_resource type="Script" path="res://actors/enemies/attacks/barrage_attack.gd" id="11"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/rift_attack.gd" id="12"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/drift_attack.gd" id="13"]
+[ext_resource type="Script" path="res://core/status_effect.gd" id="14"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/wall_attack.gd" id="15"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/clone_attack.gd" id="16"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/rings_attack.gd" id="17"]
 
 [sub_resource type="Resource" id="r101"]
 script = ExtResource("8")
@@ -110,8 +114,76 @@ pose = &"roar"
 parts = Array[ExtResource("6")]([SubResource("r108"), SubResource("r109"), SubResource("r110")])
 gap = 0.8
 
+[sub_resource type="Resource" id="m1"]
+script = ExtResource("14")
+kind = 2
+duration = 2.0
+strength = 5.0
+
+[sub_resource type="Resource" id="m2"]
+script = ExtResource("15")
+min_distance = 0.0
+max_distance = 45.0
+damage = 20.0
+windup = 0.9
+cooldown = 2.4
+recharge = 14.0
+weight = 1.4
+pose = &"roar"
+count = 17
+speed = 9.5
+size = 0.36
+shape = 1
+volleys = 3
+volley_gap = 1.3
+spacing = 1.5
+opening = 3
+title = "Строй клинков!"
+statuses = Array[ExtResource("14")]([SubResource("m1")])
+
+[sub_resource type="Resource" id="m3"]
+script = ExtResource("16")
+min_distance = 0.0
+max_distance = 40.0
+damage = 0.0
+windup = 0.8
+cooldown = 1.8
+recharge = 17.0
+weight = 1.2
+pose = &"cast"
+count = 4
+scatter = 7.0
+share = 0.4
+lifetime = 10.0
+title = "Тени сёгуна!"
+
+[sub_resource type="Resource" id="m4"]
+script = ExtResource("14")
+kind = 0
+duration = 2.0
+strength = 5.0
+
+[sub_resource type="Resource" id="m5"]
+script = ExtResource("17")
+min_distance = 0.0
+max_distance = 22.0
+damage = 26.0
+windup = 0.8
+cooldown = 2.6
+recharge = 14.0
+weight = 1.4
+pose = &"slam"
+bands = 6
+band_width = 3.2
+waves = 3
+delay = 1.1
+gap = 1.0
+title = "Круги огня!"
+statuses = Array[ExtResource("14")]([SubResource("m4")])
+
 [resource]
 script = ExtResource("1")
 id = &"shogun"
 stages = Array[ExtResource("5")]([ExtResource("2"), ExtResource("3"), ExtResource("4")])
 signatures = Array[ExtResource("6")]([SubResource("r103"), SubResource("r107"), SubResource("r111")])
+masteries = Array[ExtResource("6")]([SubResource("m2"), SubResource("m3"), SubResource("m5")])

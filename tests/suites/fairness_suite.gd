@@ -161,7 +161,7 @@ func _damage_does_not_grow() -> void:
 	check("седьмой босс крепче первого", seventh.health.maximum > first.health.maximum)
 	check("но бьёт так же", is_equal_approx(seventh.strength(), first.strength()))
 	check("первый приходит без повадок", first.traits.is_empty())
-	check("седьмой с тремя разными", seventh.traits.size() == TraitDeck.MOST)
+	check("седьмой со всеми сразу", seventh.traits.size() == TraitDeck.MOST)
 	var kinds := {}
 	for habit in seventh.traits:
 		kinds[habit.get_script()] = habit.title()

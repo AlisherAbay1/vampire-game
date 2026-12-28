@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/totem.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"totem"
+title = "Тотем"
+model = ExtResource("2")
+color = Color(1, 0.4, 0.15, 1)
+height = 2.6
+radius = 0.5
+health = 130.0
+speed = 0.0
+blood = 2.0
+blood_color = Color(0.3, 0.25, 0.2, 1)

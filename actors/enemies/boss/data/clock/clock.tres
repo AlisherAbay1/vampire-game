@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BossData" load_steps=27 format=3]
+[gd_resource type="Resource" script_class="BossData" load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/boss/boss_data.gd" id="1"]
 [ext_resource type="Resource" path="res://actors/enemies/boss/data/clock/stage_1.tres" id="2"]
@@ -14,6 +14,9 @@
 [ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="12"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/sweep_attack.gd" id="13"]
 [ext_resource type="Script" path="res://actors/enemies/attacks/wave_attack.gd" id="14"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/spiral_attack.gd" id="15"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/rings_attack.gd" id="16"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/clone_attack.gd" id="17"]
 
 [sub_resource type="Resource" id="r101"]
 script = ExtResource("9")
@@ -124,8 +127,61 @@ pose = &"roar"
 parts = Array[ExtResource("6")]([SubResource("r109"), SubResource("r110"), SubResource("r111")])
 gap = 1.0
 
+[sub_resource type="Resource" id="m1"]
+script = ExtResource("15")
+min_distance = 0.0
+max_distance = 32.0
+damage = 13.0
+windup = 0.8
+cooldown = 2.6
+recharge = 15.0
+weight = 1.4
+pose = &"spin"
+count = 6
+speed = 9.0
+size = 0.24
+shape = 2
+duration = 3.6
+step = 0.17
+turns = 0.12
+title = "Бег стрелок!"
+
+[sub_resource type="Resource" id="m2"]
+script = ExtResource("16")
+min_distance = 0.0
+max_distance = 22.0
+damage = 26.0
+windup = 0.8
+cooldown = 2.6
+recharge = 14.0
+weight = 1.4
+pose = &"slam"
+bands = 6
+band_width = 3.2
+waves = 4
+delay = 1.1
+gap = 0.9
+title = "Двенадцать ударов!"
+
+[sub_resource type="Resource" id="m3"]
+script = ExtResource("17")
+min_distance = 0.0
+max_distance = 40.0
+damage = 0.0
+windup = 0.8
+cooldown = 1.8
+recharge = 17.0
+weight = 1.2
+pose = &"cast"
+count = 3
+scatter = 7.0
+share = 0.4
+lifetime = 10.0
+title = "Вчерашний я!"
+
 [resource]
 script = ExtResource("1")
 id = &"clock"
 stages = Array[ExtResource("5")]([ExtResource("2"), ExtResource("3"), ExtResource("4")])
 signatures = Array[ExtResource("6")]([SubResource("r105"), SubResource("r108"), SubResource("r112")])
+masteries = Array[ExtResource("6")]([SubResource("m1"), SubResource("m2"), SubResource("m3")])

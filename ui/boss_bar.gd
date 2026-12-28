@@ -30,7 +30,10 @@ func _bind(boss: Boss) -> void:
 
 
 func _refresh(boss: Boss) -> void:
-	_label.text = "%s    стадия %d из %d" % [boss.data.title, boss.stage + 1, boss.stage_count()]
+	var fame := "    ранг %d" % (boss.rank + 1) if boss.rank > 0 else ""
+	_label.text = (
+		"%s%s    стадия %d из %d" % [boss.data.title, fame, boss.stage + 1, boss.stage_count()]
+	)
 
 
 func _on_health(current: float, maximum: float) -> void:

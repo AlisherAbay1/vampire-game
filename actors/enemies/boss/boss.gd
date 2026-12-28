@@ -15,10 +15,15 @@ const FURIOUS_TEMPO := 0.5
 const PATIENCE := 3
 ## Через сколько секунд после конца коронного приёма он выдыхается.
 const BREATH := 1.0
+## Насколько вырастает с каждым рангом и сколько рангов это длится.
+const GROWTH := 0.05
+const GROWING_RANKS := 5
 
 @export var boss_data: BossData
 
 var stage := 0
+## Сколько боссов вампир уже встретил до него: столько приёмов мастерства этот и знает.
+var rank := 0
 var guard := BossGuard.new()
 ## Повадки, с которыми он пришёл. Назначает EnemySpawner до выхода босса.
 var traits: Array[BossTrait] = []
@@ -49,6 +54,10 @@ func _physics_process(delta: float) -> void:
 	_frenzy_left -= delta
 	_tire(delta)
 	super(delta)
+
+
+func apply_data(new_data: EnemyData) -> void:
+	super(_seasoned(new_data) if rank > 0 else new_data)
 
 
 func stage_count() -> int:
@@ -105,8 +114,13 @@ func enter_frenzy(seconds: float, power: float) -> void:
 func miss() -> void:
 	_misses += 1
 	if _misses >= PATIENCE:
-		_misses = 0
-		_breath_left = 0.0
+		collapse()
+
+
+## Силы кончились: выдохнется, как только закончит начатый удар.
+func collapse() -> void:
+	_misses = 0
+	_breath_left = 0.0
 
 
 ## Сила босса заживляет все раны разом.
@@ -117,6 +131,14 @@ func nourishment() -> float:
 func exhaust() -> void:
 	status.clear()
 	states.transition(&"Transform" if stage < stage_count() - 1 else &"Weakened")
+
+
+## Босс с рангом крупнее и знает приёмы, которых не было у первого.
+func _seasoned(plain: EnemyData) -> EnemyData:
+	var better: EnemyData = plain.duplicate()
+	better.attacks = plain.attacks + boss_data.masteries.slice(0, rank)
+	better.model_scale *= 1.0 + GROWTH * mini(rank, GROWING_RANKS)
+	return better
 
 
 ## Босс один, и каждый его шаг на счету.

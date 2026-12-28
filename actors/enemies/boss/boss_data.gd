@@ -6,3 +6,5 @@ extends Resource
 @export var stages: Array[EnemyData] = []
 ## Коронный приём каждой стадии.
 @export var signatures: Array[EnemyAttack] = []
+## Приёмы мастерства. Первый босс забега их не знает, каждый следующий приходит ещё с одним.
+@export var masteries: Array[EnemyAttack] = []

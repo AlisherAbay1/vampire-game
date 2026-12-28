@@ -32,8 +32,9 @@ func strike(enemy: Enemy) -> void:
 func _fire(enemy: Enemy, volley: int) -> void:
 	if not enemy.is_alive() or enemy.can_be_absorbed() or not is_instance_valid(enemy.target):
 		return
-	var height := 1.1 if ring else enemy.data.height * 0.62
-	var from := enemy.global_position + Vector3.UP * height
+	var from := enemy.global_position + Vector3.UP * enemy.data.height * 0.62
+	if ring:
+		from = _knee_high(enemy)
 	var aim := (enemy.senses.target_point() - from).normalized()
 	for i in count:
 		var dir := aim
@@ -44,6 +45,11 @@ func _fire(enemy: Enemy, volley: int) -> void:
 			var share := float(i) / (count - 1) - 0.5
 			dir = aim.rotated(Vector3.UP, deg_to_rad(spread_degrees) * share)
 		_launch(enemy, from + dir * (enemy.data.radius + 0.3), dir)
+
+
+## Невысоко над землёй, даже если враг парит: иначе кольцо прошло бы над головами.
+func _knee_high(enemy: Enemy) -> Vector3:
+	return Surface.below(enemy.get_world_3d(), enemy.global_position + Vector3.UP) + Vector3.UP
 
 
 func _launch(enemy: Enemy, from: Vector3, dir: Vector3) -> void:

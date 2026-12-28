@@ -2,7 +2,8 @@ class_name EnemySpawner
 extends Node
 ## Создаёт врагов и знакомит их с миром. Кого и когда звать, решает не он, а HuntDirector.
 
-## Каждый следующий босс немного крепче, но бьёт так же: вместо урона у него больше повадок.
+## Каждый следующий босс немного крепче, но бьёт так же: вместо урона у него
+## больше повадок и приёмов мастерства.
 const BOSS_TOUGHNESS_STEP := 0.5
 
 @export var enemy_scene: PackedScene
@@ -47,6 +48,7 @@ func spawn_phantom(data: EnemyData, at: Vector3, might: float, seconds: float) -
 func spawn_boss(data: BossData, at: Vector3) -> Boss:
 	var boss: Boss = boss_scene.instantiate()
 	boss.boss_data = data
+	boss.rank = _bosses_spawned
 	boss.toughness = 1.0 + BOSS_TOUGHNESS_STEP * _bosses_spawned
 	boss.traits = TraitDeck.deal(_bosses_spawned)
 	_bosses_spawned += 1

@@ -440,4 +440,34 @@ def baphomet():
     return m
 
 
-ALL = [chain_fiend, hell_mortar, locust, locust_lord, bone_legate, behemoth, baphomet]
+def totem():
+    """Ритуальный тотем: столб из черепов и рогов с горящими рунами."""
+    m = Model("totem", {"hips": (None, V(0, 0.2, 0)), "spine": ("hips", V(0, 0.7, 0)), "chest": ("spine", V(0, 1.2, 0)), "neck": ("chest", V(0, 1.5, 0)), "head": ("neck", V(0, 1.65, 0))}, 1.35)
+    rock = m.group("stone", k=0.012, res=0.0125, bump=0.008, bump_freq=9)
+    stone, bone = (0.2, 0.17, 0.18), (0.62, 0.55, 0.42)
+    rock.add(cone(V(0, -0.05, 0), V(0, 0.18, 0), 0.4, 0.3), "hips", stone)
+    rock.add(cone(V(0, 0.1, 0), V(0, 1.5, 0), 0.21, 0.15), "spine", stone)
+    for i in range(9):
+        a = i / 9 * 2 * np.pi
+        root = V(np.cos(a) * 0.3, 0.02, np.sin(a) * 0.3)
+        rock.add(cone(root, root + V(np.cos(a) * 0.14, 0.34, np.sin(a) * 0.14), 0.07, 0.004), "hips", np.array(stone) * 1.4)
+    for i in range(3):
+        for k in range(3):
+            a = k / 3 * 2 * np.pi + i * 0.5
+            out = V(np.sin(a), 0, -np.cos(a))
+            trophy(m, V(0, 0.42 + 0.4 * i, 0) + out * (0.2 - 0.02 * i), 1.35, "spine" if i < 2 else "chest", a)
+    horn = m.group("bone", k=0.004, res=0.0095, keep=0.45)
+    for x, _ in SIDES:
+        for f in curve([V(x * 0.1, 1.45, 0), V(x * 0.42, 1.55, 0), V(x * 0.5, 1.95, -0.05)], 0.07, 0.006, 10):
+            horn.add(f, "head", bone)
+        for f in curve([V(x * 0.14, 0.95, 0), V(x * 0.38, 1.0, 0.02), V(x * 0.44, 1.22, 0)], 0.045, 0.005, 8):
+            horn.add(f, "chest", bone)
+    fire = m.group("rune", k=0.006, res=0.0105, keep=0.45, glow=(*LAVA, 4.5))
+    for i in range(3):
+        fire.add(turned(belt(V(0, 0, 0), 0.215 - 0.02 * i, 0.215 - 0.02 * i, 0.012), V(0, 0.24 + 0.4 * i, 0), basis(V(0.12 * (-1) ** i, 1, 0.1))), "spine", LAVA)
+    fire.add(ell(V(0, 1.72, 0), V(0.11, 0.14, 0.11)), "head", LAVA)
+    flames(m, [(V(0, 1.75, 0), V(np.cos(a) * 0.35, 1, np.sin(a) * 0.35), "head") for a in np.linspace(0, 2 * np.pi, 7)[:-1]], 0.38, seed=2, width=0.06)
+    return m
+
+
+ALL = [totem, chain_fiend, hell_mortar, locust, locust_lord, bone_legate, behemoth, baphomet]

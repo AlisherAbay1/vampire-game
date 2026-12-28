@@ -74,7 +74,8 @@ func _on_boss_roar(boss: Boss) -> void:
 func _on_boss_stage(boss: Boss) -> void:
 	Sound.play(&"boss_change")
 	_slow_down(0.35, 0.6)
-	get_tree().create_timer(1.6).timeout.connect(_on_boss_roar.bind(boss))
+	# Срок идёт у самого босса: если он исчезнет, рычать будет некому.
+	boss.create_tween().tween_callback(_on_boss_roar.bind(boss)).set_delay(1.6)
 
 
 func _on_player_damaged(_angle: float) -> void:
