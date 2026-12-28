@@ -50,6 +50,7 @@ func _can_be_absorbed(data: EnemyData) -> void:
 		await wait(0.3)
 	check("%s: ослаб от когтей" % data.title, enemy.can_be_absorbed())
 	enemy.global_position = front(1.8 + data.radius)
+	_dismiss_minions(enemy)
 	# Яд от последнего укуса не должен спорить с лечением.
 	player.status.clear()
 	player.health.restore(50.0)
@@ -64,3 +65,11 @@ func _can_be_absorbed(data: EnemyData) -> void:
 		)
 		check("%s: отдал способность" % data.title, learned)
 	clear_enemies()
+
+
+## Ослабевший призванный скелет мог встать ближе и достаться вампиру вместо хозяина.
+func _dismiss_minions(summoner: Enemy) -> void:
+	for enemy in Targeting.all(tree).duplicate():
+		if enemy != summoner:
+			enemy.remove_from_group(&"enemies")
+			enemy.queue_free()
