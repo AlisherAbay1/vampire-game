@@ -8,9 +8,7 @@ func run() -> void:
 
 
 func _climb_castle() -> void:
-	player.global_position = Vector3(0, 0.2, -90)
-	player.rotation.y = 0.0
-	player.velocity = Vector3.ZERO
+	put_player(block_center("T") + Vector3(0, 0.2, 18))
 	await wait(0.2)
 	var foot := player.global_position.y
 	Input.action_press(&"move_forward")
@@ -28,9 +26,9 @@ func location() -> LocationData:
 func views() -> Dictionary[String, Array]:
 	return {
 		"snow_start": [Vector3(0, 0, 12), Vector3(0, 6, -30)],
-		"snow_castle": [Vector3(-10, 0, -78), Vector3(0, 16, -108)],
-		"snow_pagoda": [Vector3(-54, 0, -56), Vector3(-72, 10, -72)],
-		"snow_market": [Vector3(0, 0, -19), Vector3(0, 3, -40)],
-		"snow_bamboo": [Vector3(-36, 0, 18), Vector3(-36, 4, -8)],
-		"snow_village": [Vector3(18, 0, 54), Vector3(40, 5, 76)],
+		"snow_castle": [Vector3(-10, 0, -114), Vector3(0, 16, -144)],
+		"snow_dragon": [block_center("D") + Vector3(0, 0, 30), block_center("D") + Vector3.UP * 4],
+		"snow_hill": [block_center("H") + Vector3(0, 0, 34), block_center("H") + Vector3.UP * 8],
+		"snow_onsen": [block_center("O") + Vector3(0, 0, 16), block_center("O") + Vector3.UP * 2],
+		"snow_daruma": [block_center("U") + Vector3(0, 0, 16), block_center("U") + Vector3.UP * 4],
 	}

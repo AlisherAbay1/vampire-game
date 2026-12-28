@@ -266,6 +266,75 @@ def fuse(_v):
     return reverb(mix((a * (t(s) / s) ** 1.5, 0, 0.35), (whoosh(s, [200, 4500], 400), 0, 0.6), (explosion(1), s, 0.8), (new_power(0), s, 0.8)), 1.6, 0.3)
 
 
+def bounce(_v):
+    s = 0.5
+    return sine(sweep([110, 420, 260], s), s) * env(s, 0.004, 0.13)
+
+
+def tram(_v):
+    """Два звонка и нарастающий стук колёс."""
+    s = 3.0
+    bell = sum(sine(f, 1.1) * env(1.1, 0.002, 0.3 / (i + 1)) / (i + 1) for i, f in enumerate((1180, 2390, 3610)))
+    rumble = band(noise(s, 420), 40, 240) * (t(s) / s) ** 1.5 * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 7 * t(s))))
+    return reverb(mix((bell, 0, 0.6), (bell, 0.55, 0.6), (rumble, 0, 1.6)), 1.6, 0.35)
+
+
+def harvester(_v):
+    """Рёв дизеля и лязг ножей."""
+    s = 3.0
+    engine = growl([38, 55, 74], s, 430, 26) * (0.35 + 0.65 * t(s) / s)
+    blades = band(noise(s, 431), 1800, 6000) * np.maximum(np.sin(2 * np.pi * 13 * t(s)), 0) ** 4 * (t(s) / s)
+    horn = (saw(196, 0.9, 18) + saw(247, 0.9, 18)) * env(0.9, 0.03, 0.6)
+    return reverb(mix((engine, 0, 1.2), (blades, 0, 0.8), (band(horn, 150, 2400), 0, 0.7)), 1.0, 0.2)
+
+
+def cart(_v):
+    """Вагонетка: визг железа и стоны."""
+    s = 2.8
+    squeal = sine(sweep([2100, 2600, 1900], s) * (1 + 0.01 * np.sin(2 * np.pi * 9 * t(s))), s) * 0.16
+    rattle = band(noise(s, 440), 60, 700) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 11 * t(s))))
+    souls = growl([240, 330, 210], s, 441, 9) * env(s, 0.6, 1.4) * 0.7
+    return reverb(mix((squeal, 0, 1), (rattle * t(s) / s, 0, 1.4), (souls, 0, 1)), 2.0, 0.45)
+
+
+def locomotive(_v):
+    """Два низких гудка тепловоза и стук колёс."""
+    s = 3.0
+    tone = band(sum(saw(f, 0.9, 20) for f in (155, 185, 233)), 90, 1800)
+    horn = tone * env(0.9, 0.05, 1.2) * np.minimum((0.9 - t(0.9)) / 0.1, 1)
+    wheels = band(noise(s, 445), 40, 300) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 6 * t(s)))) * (t(s) / s)
+    return reverb(mix((horn, 0, 0.8), (horn, 1.15, 1.0), (wheels, 0, 1.6)), 2.4, 0.4)
+
+
+def hunt(_v):
+    """Далёкий рог охоты и дробь копыт: чем ближе, тем громче."""
+    call = sweep([147, 220, 220, 294], 2.2)
+    horn = band(saw(call, 2.2, 16) + saw(call * 1.005, 2.2, 16), 120, 1500) * env(2.2, 0.15, 2.0)
+    hooves = []
+    for i in range(24):
+        hoof = band(noise(0.12, 446 + i), 60, 500) * env(0.12, 0.002, 0.03)
+        hooves.append((hoof, 0.36 * (i // 3) + (0, 0.09, 0.2)[i % 3], 0.3 + i / 18))
+    return reverb(mix((horn, 0, 0.7), *hooves), 3.0, 0.5)
+
+
+def geyser(_v):
+    s = 1.4
+    hiss = moving_band(noise(s, 450), [400, 2600, 5200], 0.8) * env(s, 0.02, 0.4)
+    return reverb(mix((hiss, 0, 1.6), (sine(sweep([90, 34], 0.6, 0.4), 0.6) * env(0.6, 0.003, 0.15), 0, 1.2)), 1.0, 0.25)
+
+
+def rumble(_v):
+    s = 1.3
+    return band(noise(s, 460), 30, 190) * np.sin(np.pi * t(s) / s) * 2 + growl([42, 60], s, 461, 16) * (t(s) / s) * 0.6
+
+
+def thunder(v):
+    s = 3.4
+    crack = band(noise(0.25, 470 + v), 900, 7000) * env(0.25, 0.001, 0.05)
+    roll = band(noise(s, 480 + v), 28, 260) * (env(s, 0.03, 0.9) + 0.5 * np.maximum(np.sin(2 * np.pi * (1.1 + v * 0.3) * t(s)), 0) * env(s, 0.5, 0.9))
+    return reverb(mix((crack, 0, 0.6), (drive(roll * 2.4, 1.6), 0.02, 1.5)), 2.4, 0.4)
+
+
 # Имя -> (как сделать, сколько вариантов, громкость).
 EFFECTS = {
     "claw_swing": (claw_swing, 3, 0.45), "sword_swing": (sword_swing, 3, 0.5), "heavy_swing": (heavy_swing, 2, 0.6),
@@ -279,5 +348,8 @@ EFFECTS = {
     "wind": (wind, 1, 0.6), "blood_magic": (blood_magic, 2, 0.6), "dash": (dash, 2, 0.55), "bat": (bat, 1, 0.6),
     "step": (step, 4, 0.3), "jump": (jump, 1, 0.35), "land": (land, 1, 0.55), "heartbeat": (heartbeat, 1, 0.7),
     "frenzy": (frenzy, 1, 0.8), "shot": (shot, 2, 0.4), "chain": (chain, 1, 0.55),
+    "bounce": (bounce, 1, 0.6), "tram": (tram, 1, 0.9), "harvester": (harvester, 1, 0.9), "cart": (cart, 1, 0.85),
+    "locomotive": (locomotive, 1, 0.9), "hunt": (hunt, 1, 0.9),
+    "geyser": (geyser, 1, 0.7), "rumble": (rumble, 1, 0.6), "thunder": (thunder, 2, 0.8),
     "ui_click": (ui_click, 1, 0.3), "ui_buy": (ui_buy, 1, 0.5), "fuse": (fuse, 1, 0.75),
 }

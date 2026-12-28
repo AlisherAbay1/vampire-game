@@ -1,7 +1,7 @@
 extends TestSuite
 ## Каждого врага можно ослабить и поглотить, и вся книга способностей достижима.
 
-const PLACES := ["city", "snow", "hell"]
+const PLACES := ["city", "snow", "hell", "desert", "farm", "port", "grove"]
 
 
 func run() -> void:

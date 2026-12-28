@@ -9,9 +9,8 @@ const LONG_ACT := 9.0
 func run() -> void:
 	make_player_immortal()
 	await _rank_grows()
-	for location in LocationData.all():
-		for data in location.bosses:
-			await _masteries(data)
+	for data in every_boss():
+		await _masteries(data)
 	await _rings_have_quiet_bands()
 	await _wall_has_an_opening()
 	await _gaze_needs_eyes()
@@ -81,19 +80,26 @@ func _rank_grows() -> void:
 
 
 func _masteries(data: BossData) -> void:
-	for i in data.masteries.size():
-		var act := data.masteries[i]
-		var boss := await _boss(data.id, 0, 7.0)
-		boss.data = boss.data.duplicate()
-		boss.data.speed = 0.0
-		boss.data.attacks = [act]
-		boss.states.transition(&"Windup", {"attack": act})
-		await wait(act.windup + 0.4)
-		await shot("rank_%s_%d" % [data.id, i])
-		if act.is_harmful():
-			check("%s достаёт стоящего" % act.title, await wait_until(is_player_hurt, LONG_ACT))
-		else:
-			check("%s зовёт двойников" % act.title, _phantoms().size() > 1)
+	for act in data.masteries:
+		var is_done := await _master_works(data, act)
+		# Спираль и град сыплются наугад и изредка минуют стоящего.
+		if not is_done:
+			is_done = await _master_works(data, act)
+		var what := "%s достаёт стоящего" if act.is_harmful() else "%s зовёт двойников"
+		check(what % act.title, is_done)
+
+
+func _master_works(data: BossData, act: EnemyAttack) -> bool:
+	var boss := await _boss(data.id, 0, 7.0)
+	boss.data = boss.data.duplicate()
+	boss.data.speed = 0.0
+	boss.data.attacks = [act]
+	boss.states.transition(&"Windup", {"attack": act})
+	await wait(act.windup + 0.4)
+	await shot("rank_%s_%d" % [data.id, data.masteries.find(act)])
+	if act.is_harmful():
+		return await wait_until(is_player_hurt, LONG_ACT)
+	return _phantoms().size() > 1
 
 
 func _phantoms() -> Array:

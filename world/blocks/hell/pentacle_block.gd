@@ -15,6 +15,9 @@ func build(kit: CityKit, center: Vector3) -> void:
 	for i in 40:
 		var turn := TAU * i / 40.0
 		_line(kit, center + _on_circle(turn), center + _on_circle(turn + TAU / 40.0), fire)
+	var rim := kit.flat("iron", Color(0.05, 0.05, 0.06), 0.5, 0.6)
+	kit.cylinder(center + Vector3.UP * 0.06, 2.9, 0.12, rim, false)
+	kit.attach(BloodSpring.create(center + Vector3.UP * 0.16, 2.4))
 	kit.light(center + Vector3.UP * 2.0, Color(1.0, 0.15, 0.08), 3.0, 16.0)
 
 

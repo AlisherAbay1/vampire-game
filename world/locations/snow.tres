@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LocationData" load_steps=53 format=3]
+[gd_resource type="Resource" script_class="LocationData" load_steps=58 format=3]
 
 [ext_resource type="Script" path="res://world/blocks/snow/pond_block.gd" id="1"]
 [ext_resource type="Script" path="res://world/blocks/snow/village_block.gd" id="2"]
@@ -52,6 +52,11 @@
 [ext_resource type="Resource" path="res://actors/enemies/data/banner_lord.tres" id="50"]
 [ext_resource type="Resource" path="res://actors/enemies/data/gaki.tres" id="51"]
 [ext_resource type="Resource" path="res://actors/enemies/data/ryujin.tres" id="52"]
+[ext_resource type="Script" path="res://world/blocks/snow/dragon_lake_block.gd" id="53"]
+[ext_resource type="Script" path="res://world/blocks/snow/shrine_hill_block.gd" id="54"]
+[ext_resource type="Script" path="res://world/blocks/snow/onsen_block.gd" id="55"]
+[ext_resource type="Script" path="res://world/blocks/snow/daruma_block.gd" id="56"]
+[ext_resource type="Script" path="res://world/features/snowball.gd" id="57"]
 
 [resource]
 script = ExtResource("7")
@@ -61,9 +66,11 @@ description = "Снег, пагоды и бамбук в горной долин
 color = Color(0.5, 0.8, 1.0, 1)
 music = &"snow"
 map_seed = 11
-layout = Array[String](["BBVTVBB", "BPVMVPB", "VVMVMVV", "BMV*VMB", "VVMVMVV", "BPVMVPB", "BBVVVBB"])
-blocks = Dictionary[String, Script]({"*": ExtResource("1"), "V": ExtResource("2"), "P": ExtResource("3"), "T": ExtResource("4"), "B": ExtResource("5"), "M": ExtResource("6")})
+layout = Array[String](["BBVVTVVBB", "BPVVMVD.B", "VVMOVM..V", "VMVVMVVUV", "BMOV*VVMB", "VVVVMVMVV", "BH.MVVOVP", "B..VVMVPB", "BBVUVVVBB"])
+blocks = Dictionary[String, Script]({"*": ExtResource("1"), "V": ExtResource("2"), "P": ExtResource("3"), "T": ExtResource("4"), "B": ExtResource("5"), "M": ExtResource("6"), "D": ExtResource("53"), "H": ExtResource("54"), "O": ExtResource("55"), "U": ExtResource("56")})
 border = ExtResource("8")
+express = ExtResource("57")
+express_street = 5
 street_style = 4
 street_color = Color(0.6, 0.67, 0.78, 1)
 has_traffic = false

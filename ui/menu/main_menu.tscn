@@ -52,9 +52,11 @@ theme_override_font_sizes/font_size = 24
 theme_override_font_sizes/font_size = 16
 text = "Выбери, где охотиться"
 
-[node name="Places" type="HBoxContainer" parent="Margin/Rows"]
+[node name="Places" type="GridContainer" parent="Margin/Rows"]
 unique_name_in_owner = true
-theme_override_constants/separation = 24
+columns = 4
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
 
 [node name="ShopHeader" type="HBoxContainer" parent="Margin/Rows"]
 theme_override_constants/separation = 24
@@ -71,7 +73,7 @@ script = ExtResource("4")
 [node name="Shop" type="GridContainer" parent="Margin/Rows"]
 unique_name_in_owner = true
 columns = 4
-theme_override_constants/h_separation = 14
+theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 6
 
 [node name="Footer" type="HBoxContainer" parent="Margin/Rows"]

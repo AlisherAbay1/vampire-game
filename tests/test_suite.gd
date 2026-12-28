@@ -17,6 +17,9 @@ func setup(test_runner: TestRunner) -> void:
 	bind_scene()
 	director.active = false
 	clear_enemies()
+	# Трамвай сбил бы вампира посреди чужой проверки. Его проверяют отдельно.
+	for express: Express in features(Express):
+		express.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 func bind_scene() -> void:
@@ -35,6 +38,16 @@ func location() -> LocationData:
 
 func place(id: String) -> LocationData:
 	return load("res://world/locations/%s.tres" % id)
+
+
+## Все боссы игры, каждый по одному разу, хотя многие живут в нескольких местах.
+func every_boss() -> Array[BossData]:
+	var bosses: Array[BossData] = []
+	for home in LocationData.all():
+		for data in home.bosses:
+			if data not in bosses:
+				bosses.append(data)
+	return bosses
 
 
 ## Те из жителей, кого нет в уже проверенных местах. property: roster или bosses.
@@ -149,3 +162,10 @@ func clear_enemies() -> void:
 		for enemy in tree.get_nodes_in_group(group):
 			enemy.remove_from_group(group)
 			enemy.queue_free()
+
+
+## Все части места одного рода: источники, гейзеры, подбрасыватели.
+func features(kind: Script) -> Array[Node]:
+	return city.find_children("*", "", true, false).filter(
+		func(node: Node) -> bool: return is_instance_of(node, kind)
+	)

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LocationData" load_steps=64 format=3]
+[gd_resource type="Resource" script_class="LocationData" load_steps=68 format=3]
 
 [ext_resource type="Script" path="res://world/blocks/city/plaza_block.gd" id="1"]
 [ext_resource type="Script" path="res://world/blocks/city/residential_block.gd" id="2"]
@@ -63,6 +63,10 @@
 [ext_resource type="Resource" path="res://actors/enemies/data/bone_legate.tres" id="61"]
 [ext_resource type="Resource" path="res://actors/enemies/data/automaton.tres" id="62"]
 [ext_resource type="Resource" path="res://actors/enemies/data/blood_matriarch.tres" id="63"]
+[ext_resource type="Script" path="res://world/blocks/city/arena_block.gd" id="64"]
+[ext_resource type="Script" path="res://world/blocks/city/clock_tower_block.gd" id="65"]
+[ext_resource type="Script" path="res://world/blocks/city/canal_block.gd" id="66"]
+[ext_resource type="Script" path="res://world/features/tram.gd" id="67"]
 
 [resource]
 script = ExtResource("13")
@@ -72,12 +76,12 @@ description = "Неон, готика и заводы под кровавой л
 color = Color(1.0, 0.25, 0.3, 1)
 music = &"city"
 map_seed = 7
-layout = Array[String](["GGGKNNN", "GCGPNTN", "GGRPRNN", "PRR*RRP", "MPRRIII", "MMPSIFI", "MPSSIII"])
-blocks = Dictionary[String, Script]({"*": ExtResource("1"), "R": ExtResource("2"), "N": ExtResource("3"), "T": ExtResource("4"), "G": ExtResource("5"), "C": ExtResource("6"), "K": ExtResource("7"), "P": ExtResource("8"), "M": ExtResource("9"), "S": ExtResource("10"), "I": ExtResource("11"), "F": ExtResource("12")})
+layout = Array[String](["GGGGKNNNN", "GCGGPNTNN", "GGGPLNNNN", "W..RRRA.N", "PRPR*R..P", "PPRRRRRII", "MMPRSPIFI", "MMMSSSIII", "MPMPSPIII"])
+blocks = Dictionary[String, Script]({"*": ExtResource("1"), "R": ExtResource("2"), "N": ExtResource("3"), "T": ExtResource("4"), "G": ExtResource("5"), "C": ExtResource("6"), "K": ExtResource("7"), "P": ExtResource("8"), "M": ExtResource("9"), "S": ExtResource("10"), "I": ExtResource("11"), "F": ExtResource("12"), "A": ExtResource("64"), "L": ExtResource("65"), "W": ExtResource("66")})
 border = ExtResource("14")
+express = ExtResource("67")
 street_style = 0
 street_color = Color(0.1, 0.1, 0.12, 1)
-has_traffic = true
 environment = ExtResource("15")
 light_color = Color(0.78, 0.66, 0.95, 1)
 light_energy = 0.75

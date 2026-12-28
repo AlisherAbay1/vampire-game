@@ -177,6 +177,11 @@ func _main_menu() -> void:
 	await wait(0.1)
 	_check_screen("главное меню", menu)
 	await shot("9_layout_menu_%d" % _window.x)
+	for card: LocationCard in menu._places.get_children():
+		card.mouse_entered.emit()
+	await wait(0.05)
+	_check_screen("описания мест", menu)
+	await shot("9_layout_places_%d" % _window.x)
 	menu._show_tier(UpgradeData.Tier.ANCIENT)
 	await wait(0.1)
 	_check_screen("полка древней крови", menu)

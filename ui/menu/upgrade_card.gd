@@ -9,6 +9,7 @@ static func create(upgrade: UpgradeData) -> UpgradeCard:
 	var card := UpgradeCard.new()
 	card._upgrade = upgrade
 	card.custom_minimum_size = Vector2(282, 74)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	card.add_theme_font_size_override(&"font_size", 14)

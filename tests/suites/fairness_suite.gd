@@ -74,24 +74,22 @@ func _one_attack_is_one_wound() -> void:
 ## Каждый босс показывает коронный приём, вампир без прокачки стоит столбом.
 ## Раны сразу залечиваются, поэтому считается всё, что прилетело, а не до первой гибели.
 func _nobody_kills_in_a_second() -> void:
-	for location in LocationData.all():
-		for data in location.bosses:
-			await _rest()
-			var boss := spawn_first_boss(data, front(5.0))
-			boss.target = player
-			boss.states.transition(&"Windup", {"attack": data.signatures[2]})
-			var lost: Array[float] = []
-			var worst := 0.0
-			for i in 50:
-				await wait(0.1)
-				lost.append(1.0 - player.health.share())
-				heal_player()
-				var second: Array = lost.slice(-10)
-				worst = maxf(worst, second.reduce(func(a: float, b: float) -> float: return a + b))
-			check(
-				"%s не убивает за секунду (%.2f)" % [data.stages[0].title, worst],
-				worst < WORST_SECOND
-			)
+	for data in every_boss():
+		await _rest()
+		var boss := spawn_first_boss(data, front(5.0))
+		boss.target = player
+		boss.states.transition(&"Windup", {"attack": data.signatures[2]})
+		var lost: Array[float] = []
+		var worst := 0.0
+		for i in 50:
+			await wait(0.1)
+			lost.append(1.0 - player.health.share())
+			heal_player()
+			var second: Array = lost.slice(-10)
+			worst = maxf(worst, second.reduce(func(a: float, b: float) -> float: return a + b))
+		check(
+			"%s не убивает за секунду (%.2f)" % [data.stages[0].title, worst], worst < WORST_SECOND
+		)
 	await _rest()
 	for i in 20:
 		player.take_hit(Hit.new(_full))

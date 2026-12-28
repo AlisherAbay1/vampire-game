@@ -1,5 +1,5 @@
 shader_type spatial;
-// Земля: асфальт, плитка, брусчатка, трава, снег, лёд, базальт или лава, по мировым координатам.
+// Земля по мировым координатам: от асфальта до лавы. Стили те же, что в CityKit.Ground.
 
 const int ASPHALT = 0;
 const int TILES = 1;
@@ -9,6 +9,11 @@ const int SNOW = 4;
 const int ICE = 5;
 const int BASALT = 6;
 const int LAVA = 7;
+const int WATER = 8;
+const int SAND = 9;
+const int DIRT = 10;
+const int MOSS = 11;
+const int PLANKS = 12;
 
 uniform int style = 0;
 uniform vec3 color : source_color = vec3(0.08, 0.08, 0.1);
@@ -101,6 +106,51 @@ void fragment() {
 		albedo = vec3(0.05, 0.02, 0.02);
 		EMISSION = mix(color * 0.25, mix(color, vec3(1.0, 0.75, 0.25), crust), crust) * 2.8;
 		puddle = 0.0;
+	} else if (style == WATER) {
+		// Рябь наклоняет поверхность, на гребнях остаётся пена.
+		vec2 drift = vec2(TIME * 0.35, TIME * 0.22);
+		float here = noise(p * 0.9 + drift) + noise(p * 2.3 - drift * 1.6) * 0.45;
+		float east = noise((p + vec2(0.12, 0.0)) * 0.9 + drift) + noise((p + vec2(0.12, 0.0)) * 2.3 - drift * 1.6) * 0.45;
+		float north = noise((p + vec2(0.0, 0.12)) * 0.9 + drift) + noise((p + vec2(0.0, 0.12)) * 2.3 - drift * 1.6) * 0.45;
+		vec3 slope = normalize(vec3((here - east) * 2.2, 1.0, (here - north) * 2.2));
+		NORMAL = normalize((VIEW_MATRIX * vec4(slope, 0.0)).xyz);
+		float foam = smoothstep(1.02, 1.2, here);
+		albedo = mix(color * (0.35 + here * 0.5), vec3(0.7, 0.82, 0.85), foam * 0.35);
+		EMISSION = color * smoothstep(0.75, 1.2, here) * 0.18;
+		puddle = 0.0;
+		rough = mix(0.06, 0.5, foam);
+	} else if (style == SAND) {
+		// Ветер гонит по песку мелкие волны.
+		float bend = noise(p * 0.16) * 9.0 + noise(p * 0.7) * 1.6;
+		float ripple = sin(p.x * 2.6 + p.y * 5.2 + bend) * 0.5 + 0.5;
+		albedo = color * (0.62 + large * 0.42 + ripple * 0.17) * (0.92 + small * 0.16);
+		albedo += step(0.992, hash(floor(p * 42.0))) * 0.16;
+		puddle = 0.0;
+		rough = 1.0;
+	} else if (style == DIRT) {
+		float rut = noise(p * vec2(1.6, 1.4) + 9.0);
+		float straw = smoothstep(0.74, 0.8, noise(p * vec2(17.0, 3.4))) * step(0.45, large);
+		albedo = color * (0.5 + large * 0.6) * (0.65 + rut * 0.6) * (0.85 + small * 0.3);
+		albedo = mix(albedo, vec3(0.42, 0.33, 0.14), straw * 0.55);
+		puddle *= 0.55;
+		rough = 1.0;
+	} else if (style == MOSS) {
+		float tuft = noise(p * 3.1) * 0.6 + noise(p * 11.0) * 0.4;
+		float spores = smoothstep(0.8, 0.9, noise(p * 1.7 + 30.0)) * step(0.82, hash(floor(p * 9.0)));
+		albedo = color * (0.4 + large * 0.75) * (0.55 + tuft * 0.85);
+		EMISSION = vec3(0.2, 0.95, 0.75) * spores * (0.55 + 0.45 * sin(TIME * 1.1 + p.x + p.y));
+		puddle *= 0.35;
+		rough = 1.0;
+	} else if (style == PLANKS) {
+		vec2 cell = p / vec2(0.34, 4.2);
+		cell.y += hash(vec2(floor(cell.x), 3.0));
+		vec2 f = fract(cell);
+		float seam = max(step(0.93, f.x), step(0.985, f.y));
+		float grain = noise(p * vec2(34.0, 1.8));
+		albedo = color * (0.65 + 0.55 * hash(floor(cell))) * (0.72 + grain * 0.5);
+		albedo = mix(albedo, color * 0.15, seam);
+		puddle *= 0.45;
+		rough = 0.8;
 	}
 	ALBEDO = mix(albedo, albedo * 0.35, puddle);
 	ROUGHNESS = mix(rough, 0.07, puddle);

@@ -12,6 +12,7 @@ extends Resource
 @export_group("Карта")
 @export var map_seed := 7
 ## Одна буква на квартал, север сверху. Размер нечётный, игра начинается в середине.
+## Точка значит, что клетку занимает большая постройка: её буква левее или выше.
 @export var layout: Array[String] = []
 ## Буква -> скрипт-наследник CityBlock.
 @export var blocks: Dictionary[String, Script] = {}
@@ -19,6 +20,10 @@ extends Resource
 @export var street_style := CityKit.Ground.ASPHALT
 @export var street_color := Color(0.1, 0.1, 0.12)
 @export var has_traffic := true
+## Наследник Express, который носится по улице, или пусто.
+@export var express: Script
+## По какой улице с запада он ездит: 1 первая.
+@export var express_street := 5
 
 @export_group("Атмосфера")
 @export var environment: Environment
@@ -34,6 +39,6 @@ extends Resource
 ## Список всех мест в порядке показа.
 static func all() -> Array[LocationData]:
 	var list: Array[LocationData] = []
-	for id: String in ["city", "snow", "hell"]:
+	for id: String in ["city", "snow", "hell", "desert", "farm", "port", "grove"]:
 		list.append(load("res://world/locations/%s.tres" % id))
 	return list

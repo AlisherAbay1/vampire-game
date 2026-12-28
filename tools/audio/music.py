@@ -1,4 +1,4 @@
-"""Музыка: пять петель. Хвосты нот переносятся в начало, поэтому стык не слышен."""
+"""Музыка: по петле на каждое место, бой с боссом и меню. Хвосты нот переносятся в начало, поэтому стык не слышен."""
 import numpy as np
 
 from synth import RATE, band, drive, env, growl, moving_band, noise, reverb, saw, sine, square, sweep, t
@@ -113,6 +113,23 @@ def lead(note, seconds, cut=3000):
     return band(x, None, cut) * env(seconds, 0.01, seconds * 0.8) * np.minimum((seconds - t(seconds)) / 0.04, 1)
 
 
+def calliope(note, seconds):
+    """Паровой орган: свисток с сильной дрожью."""
+    wobble = 1 + 0.012 * np.sin(2 * np.pi * 6.5 * t(seconds))
+    x = sum(sine(hz(note) * k * wobble, seconds) * g for k, g in ((1, 1), (2, 0.35), (3, 0.2)))
+    return x * env(seconds, 0.03, 4.0) * np.minimum((seconds - t(seconds)) / 0.06, 1)
+
+
+def accordion(notes, seconds):
+    x = sum(square(hz(n) * d, seconds, 14) for n in notes for d in (0.997, 1.004))
+    return band(x, 200, 2500) * env(seconds, 0.04, 4.0) * np.minimum((seconds - t(seconds)) / 0.08, 1)
+
+
+def kalimba(note):
+    x = sum(sine(hz(note) * k, 1.4) * np.exp(-t(1.4) * d) * g for k, d, g in ((1, 3.2, 1), (3.01, 9, 0.35), (6.2, 18, 0.18)))
+    return x * env(1.4, 0.002, 1.4)
+
+
 # --- Темы ---
 
 def city():
@@ -214,6 +231,146 @@ def hell():
     return m.mixdown(guitar=0.36, bass=0.36, drums=0.62, choir=0.32, organ=0.13, growl=0.16)
 
 
+def desert():
+    """Уд, рамочный барабан и дудук. Двойной гармонический лад от ре."""
+    m = Track(96, 24)
+    scale = [50, 51, 54, 55, 57, 58, 61, 62, 63, 66, 67, 69, 70]
+    rng = np.random.RandomState(31)
+    phrases = [[7, 8, 9, 8, 7, 6, 5], [4, 5, 6, 7, 6, 5, 4], [9, 10, 11, 10, 9, 8, 7], [5, 4, 3, 2, 1, 0]]
+    groove = [(0, 0.75, 1), (0.75, 1.5, .4), (1.5, 0.95, .8), (2, 0.75, .9), (2.75, 1.5, .5), (3, 1.1, .7), (3.5, 1.5, .4)]
+    cries = [((0, 7, 2.5), (2.5, 8, .5), (3, 7, 1)), ((0, 9, 1.5), (1.5, 8, .5), (2, 6, 2)), ((0, 11, 2), (2, 12, .5), (2.5, 11, 1.5)), ((0, 8, 1), (1, 7, 2.8))]
+    for bar in range(24):
+        at = bar * 4
+        for i, degree in enumerate(phrases[bar % 4]):
+            m.add("oud", pluck(scale[degree], 1.2, 0.72), at + i * 0.5, 1 if i % 2 == 0 else 0.6)
+            m.add("oud", pluck(scale[degree], 0.7, 0.72), at + i * 0.5 + 0.25, 0.32)
+        if bar % 2 == 0:
+            m.add("drone", pad((38, 45, 50) if bar % 8 < 4 else (39, 46, 51), m.beat * 8 + 1.5, 700, 0.35), at)
+        if bar >= 4:
+            for beat, low, loud in groove:
+                m.add("drum", taiko(low), at + beat, loud)
+            for i in range(8):
+                m.add("shaker", hat(0.05, i + 40), at + i * 0.5 + rng.uniform(0, 0.02), 0.5 if i % 2 else 0.25)
+        if bar % 8 >= 4:
+            for beat, degree, length in cries[bar % 4]:
+                m.add("ney", flute(scale[degree], length * m.beat), at + beat)
+        if bar >= 16:
+            m.add("choir", choir((50, 57, 62) if bar % 2 == 0 else (51, 58, 63), m.beat * 4 + 0.4), at)
+    m.wet("oud", 1.8, 0.28)
+    m.wet("ney", 3.0, 0.5)
+    m.wet("drum", 1.4, 0.2)
+    m.wet("choir", 3.0, 0.5)
+    return m.mixdown(oud=0.42, drone=0.26, drum=0.6, shaker=0.12, ney=0.26, choir=0.18)
+
+
+def farm():
+    """Кривой ярмарочный вальс: банджо, каллиопа и расстроенная шкатулка, ми минор."""
+    m = Track(132, 32, 3)
+    chords = [(40, 52, 55, 59), (40, 52, 55, 59), (45, 52, 57, 60), (40, 52, 55, 59), (36, 52, 55, 60), (35, 51, 54, 59), (40, 52, 55, 59), (35, 51, 54, 57)]
+    tune = [(0, 71, 2), (2, 72, 1), (3, 71, 1), (4, 67, 2), (6, 69, 2), (8, 72, 1), (9, 71, 3), (12, 76, 2), (14, 75, 1), (15, 78, 1), (16, 75, 1), (17, 71, 1), (18, 76, 3), (21, 71, 3)]
+    for bar in range(32):
+        at = bar * 3
+        root, *upper = chords[bar % 8]
+        m.add("bass", bass(root, m.beat * 0.8, 1.6, 420), at)
+        for beat in (1, 2):
+            m.add("oom", organ(tuple(upper), m.beat * 0.34), at + beat, 0.8)
+        for i in range(6):
+            m.add("banjo", pluck(upper[(i * 2) % 3] + 12 * (i % 3 == 1), 0.5, 0.86), at + i * 0.5, 1 if i % 2 == 0 else 0.6)
+        if bar >= 8:
+            m.add("drums", kick(0.6), at)
+            m.add("drums", snare(3), at + 1, 0.3)
+            m.add("drums", snare(3), at + 2, 0.3)
+            m.add("drums", hat(0.05, bar), at + 2.5, 0.3)
+        if bar >= 8 and bar % 8 == 0:
+            for beat, note, length in tune:
+                m.add("pipe", calliope(note + 12, length * m.beat), at + beat)
+                if bar >= 16:
+                    m.add("box", pluck(note + 24, 1.6, 0.35), at + beat + 0.04)
+        if bar % 16 == 12:
+            m.add("caw", growl([520, 380, 300], 0.5, bar, 22) * env(0.5, 0.02, 0.15), at + 1)
+            m.add("caw", growl([500, 360, 290], 0.5, bar + 1, 22) * env(0.5, 0.02, 0.15), at + 2)
+    m.wet("oom", 1.2, 0.25)
+    m.wet("pipe", 2.0, 0.35)
+    m.wet("box", 2.6, 0.5)
+    m.wet("banjo", 1.0, 0.18)
+    m.wet("caw", 2.6, 0.6)
+    return m.mixdown(bass=0.4, oom=0.2, banjo=0.34, drums=0.45, pipe=0.2, box=0.16, caw=0.07)
+
+
+def port():
+    """Моряцкая песня с того света: гармонь, хор, колокол бакена. До минор."""
+    m = Track(92, 24)
+    roots = [36, 36, 32, 34, 36, 41, 31, 36]
+    shapes = {36: (48, 55, 60, 63), 32: (48, 56, 60, 63), 34: (46, 53, 58, 65), 41: (48, 53, 56, 65), 31: (47, 55, 59, 62)}
+    tune = [(0, 67, 1.5), (1.5, 68, .5), (2, 67, 1), (3, 63, 1), (4, 60, 3), (7, 62, 1), (8, 63, 1.5), (9.5, 65, .5), (10, 63, 1), (11, 60, 1), (12, 62, 3), (15, 65, 1),
+            (16, 67, 1.5), (17.5, 72, .5), (18, 70, 1), (19, 67, 1), (20, 68, 2), (22, 65, 2), (24, 67, 1), (25, 65, 1), (26, 62, 1), (27, 59, 1), (28, 60, 4)]
+    for bar in range(24):
+        at = bar * 4
+        root = roots[bar % 8]
+        for beat, loud in ((0, 1), (1.5, .4), (2, .8), (3.5, .5)):
+            m.add("bass", bass(root, m.beat * 0.9, 2.4, 380), at + beat, loud)
+        if bar % 2 == 0:
+            m.add("drone", choir(shapes[root][:3], m.beat * 8 + 0.8, ((420, 1.0), (800, 0.5), (2100, 0.12))), at)
+        if bar >= 4:
+            m.add("drums", taiko(0.7), at)
+            m.add("drums", taiko(0.7), at + 2, 0.7)
+            m.add("drums", snare(12), at + 1, 0.35)
+            m.add("drums", snare(12), at + 3, 0.45)
+            for i in (0.5, 1.5, 2.5, 3.5):
+                m.add("reed", accordion(shapes[root][1:], m.beat * 0.4), at + i)
+        if bar in (8, 16):
+            for beat, note, length in tune:
+                m.add("lead", accordion((note,), length * m.beat), at + beat)
+                if bar == 16:
+                    m.add("men", choir((note - 12, note - 24), length * m.beat + 0.2, ((500, 1.0), (900, 0.7), (2300, 0.2))), at + beat)
+        if bar % 4 == 2:
+            toll = sum(sine(hz(60) * k, 4.0) * env(4.0, 0.002, 1.6 / k) / k for k in (1, 2.02, 2.76, 5.4))
+            m.add("bell", toll, at + 0.5)
+        waves = moving_band(noise(m.beat * 4 + 0.5, 90 + bar), [160, 520, 200], 0.6)
+        m.add("sea", waves * np.hanning(len(waves)), at)
+    m.wet("drone", 3.0, 0.5)
+    m.wet("lead", 1.8, 0.3)
+    m.wet("men", 2.6, 0.45)
+    m.wet("bell", 3.4, 0.5)
+    m.wet("drums", 1.6, 0.25)
+    return m.mixdown(bass=0.42, drone=0.26, drums=0.58, reed=0.15, lead=0.2, men=0.2, bell=0.16, sea=0.1)
+
+
+def grove():
+    """Калимба, шёпот и низкая флейта. Лидийский лад, который вдруг темнеет."""
+    m = Track(100, 24)
+    chords = [(41, 53, 60, 64, 71), (41, 53, 60, 64, 71), (38, 50, 57, 65, 69), (43, 50, 55, 62, 71), (41, 53, 60, 64, 71), (37, 49, 56, 64, 68), (38, 50, 57, 65, 69), (40, 52, 56, 62, 71)]
+    top = {41: (76, 2.6), 37: (75, 2.6), 38: (77, 2.6), 43: (74, 2.6), 40: (71, 3.4)}
+    rng = np.random.RandomState(9)
+    for bar in range(24):
+        at = bar * 4
+        chord = chords[bar % 8]
+        for i in range(12):
+            if rng.uniform() < 0.78:
+                m.add("kalimba", kalimba(chord[1 + (i * 3 + bar) % 4] + 12), at + i / 3, rng.uniform(0.5, 1))
+        if bar % 2 == 0:
+            m.add("pad", pad(chord[1:4], m.beat * 8 + 1.5, 1100, 0.3), at)
+        m.add("bass", bass(chord[0], m.beat * 2.4, 1.4, 260), at)
+        m.add("bass", bass(chord[0] + 7, m.beat * 1.2, 1.4, 260), at + 2.5, 0.6)
+        if bar >= 4:
+            m.add("drums", taiko(0.85), at)
+            m.add("drums", taiko(1.3), at + 1.66, 0.45)
+            m.add("drums", taiko(1.1), at + 2.66, 0.6)
+            for i in range(6):
+                m.add("shaker", hat(0.04, i + 60), at + i * 2 / 3, 0.4 if i % 3 else 0.7)
+        if bar % 8 >= 4 or bar >= 16:
+            note, length = top[chord[0]]
+            m.add("voice", flute(note, length * m.beat), at + (bar % 2) * 0.5)
+            m.add("voice", flute(note - 5, 1.2 * m.beat), at + 2.8, 0.6)
+        whisper = moving_band(noise(1.6, 200 + bar), [1800, 3400, 2300], 0.5) * np.maximum(np.sin(2 * np.pi * 3.4 * t(1.6)), 0) ** 2
+        m.add("whisper", whisper * np.hanning(len(whisper)), at + rng.uniform(0, 2.4), rng.uniform(0.4, 1))
+    m.wet("kalimba", 2.4, 0.35)
+    m.wet("voice", 3.0, 0.55)
+    m.wet("whisper", 3.0, 0.6)
+    m.wet("drums", 1.6, 0.22)
+    return m.mixdown(kalimba=0.42, pad=0.26, bass=0.36, drums=0.55, shaker=0.09, voice=0.18, whisper=0.05)
+
+
 def boss():
     """Бой с боссом: хор, тайко и рваные струнные, до минор."""
     m = Track(148, 24)
@@ -264,4 +421,7 @@ def menu():
     return m.mixdown(organ=0.22, choir=0.24, bell=0.3, heart=0.4)
 
 
-THEMES = {"city": city, "snow": snow, "hell": hell, "boss": boss, "menu": menu}
+THEMES = {
+    "city": city, "snow": snow, "hell": hell, "desert": desert, "farm": farm, "port": port, "grove": grove,
+    "boss": boss, "menu": menu,
+}

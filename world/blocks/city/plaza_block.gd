@@ -9,11 +9,10 @@ func ground(kit: CityKit, center: Vector3) -> void:
 
 func build(kit: CityKit, center: Vector3) -> void:
 	var stone := kit.flat("stone", Color(0.3, 0.28, 0.33))
-	var blood := kit.flat("blood", Color(0.35, 0.0, 0.02), 0.05)
 	var gem := kit.glow("blood_gem", Color(1.0, 0.05, 0.12))
 	var middle := center + Vector3(0, 0, -5)
 	kit.cylinder(middle + Vector3.UP * 0.35, 3.4, 0.7, stone)
-	kit.cylinder(middle + Vector3.UP * 0.71, 3.0, 0.04, blood, false)
+	kit.attach(BloodSpring.create(middle + Vector3.UP * 0.74, 3.0))
 	kit.box(middle + Vector3.UP * 1.0, Vector3(2.0, 1.4, 2.0), stone, false)
 	kit.box(middle + Vector3.UP * 4.0, Vector3(1.1, 5.0, 1.1), stone)
 	kit.pyramid(middle + Vector3.UP * 7.1, 0.78, 1.2, stone)

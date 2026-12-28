@@ -1,6 +1,6 @@
 class_name PondBlock
 extends SnowBlock
-## Замёрзший пруд с изогнутым мостом. Здесь начинается игра.
+## Замёрзший пруд с изогнутым мостом и кровавой полыньёй. Здесь начинается игра.
 
 
 func build(kit: CityKit, center: Vector3) -> void:
@@ -19,5 +19,8 @@ func build(kit: CityKit, center: Vector3) -> void:
 		SnowProps.stone_lantern(kit, center + Vector3(9.8 * side, 0, 3.0))
 		SnowProps.pine(kit, center + Vector3(10.0 * side, 0, -10.0), 9.0)
 		SnowProps.pine(kit, center + Vector3(10.2 * side, 0, 9.5), 7.0)
+	# Кровь протопила во льду полынью.
+	kit.cylinder(center + Vector3(0, 0.07, 1.2), 2.4, 0.08, SnowProps.snow(kit), false)
+	kit.attach(BloodSpring.create(center + Vector3(0, 0.16, 1.2), 2.1))
 	SnowProps.torii(kit, center + Vector3(0, 0, -10.6), 1.2)
 	kit.light(center + Vector3.UP * 4.0, Color(0.5, 0.75, 1.0), 2.0, 18.0)

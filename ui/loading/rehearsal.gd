@@ -233,6 +233,8 @@ func _show_bosses() -> void:
 			for move in _boss_moves(data, i):
 				if not is_instance_valid(boss):
 					break
+				# Двойник, в которого босс целился, мог исчезнуть кадром раньше.
+				boss.target = _run.player
 				move.prepare(boss)
 				move.strike(boss)
 				_progress.value += 1

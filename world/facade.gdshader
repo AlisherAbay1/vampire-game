@@ -5,6 +5,8 @@ const int FLATS = 0;
 const int GLASS = 1;
 const int GOTHIC = 2;
 const int BRICK = 3;
+// Глухая кладка из крупных блоков, без окон.
+const int MASONRY = 4;
 
 uniform int style = 0;
 uniform vec3 wall_color : source_color = vec3(0.12, 0.11, 0.15);
@@ -69,7 +71,16 @@ void fragment() {
 	vec3 wall = wall_color * (0.75 + grime) * dirt;
 	ROUGHNESS = 0.88;
 	if (n.y > 0.5) {
-		ALBEDO = wall * 0.6;
+		ALBEDO = wall * (style == MASONRY ? 0.9 : 0.6);
+	} else if (style == MASONRY) {
+		vec2 cell = at / vec2(2.3, 1.15);
+		cell.x += 0.5 * mod(floor(cell.y), 2.0) + hash(vec3(floor(cell.y), 2.0, 8.0)) * 0.3;
+		vec2 f = fract(cell);
+		float seam = 1.0 - boxed(f, vec2(0.018, 0.035), vec2(0.982, 0.965));
+		float worn = noise(at * 0.8) * 0.3 + noise(at * 5.0) * 0.25;
+		ALBEDO = wall * (0.72 + 0.32 * hash(vec3(floor(cell), 4.0)) + worn);
+		ALBEDO = mix(ALBEDO, wall * 0.35, seam);
+		ROUGHNESS = 0.95;
 	} else {
 		vec2 size = vec2(1.9, 2.9);
 		if (style == GLASS) {

@@ -17,12 +17,11 @@ func _mild_statuses() -> void:
 	for file in ResourceLoader.list_directory("res://actors/enemies/data/"):
 		var data: EnemyData = load("res://actors/enemies/data/" + file)
 		_are_mild(data.title, data.attacks)
-	for location in LocationData.all():
-		for boss in location.bosses:
-			for stage in boss.stages:
-				_are_mild(stage.title, stage.attacks)
-			_are_mild("%s: коронные приёмы" % boss.id, boss.signatures)
-			_are_mild("%s: мастерство" % boss.id, boss.masteries)
+	for boss in every_boss():
+		for stage in boss.stages:
+			_are_mild(stage.title, stage.attacks)
+		_are_mild("%s: коронные приёмы" % boss.id, boss.signatures)
+		_are_mild("%s: мастерство" % boss.id, boss.masteries)
 
 
 func _are_mild(title: String, attacks: Array[EnemyAttack]) -> void:

@@ -10,7 +10,7 @@ const TIERS: Dictionary[UpgradeData.Tier, String] = {
 var _tier := UpgradeData.Tier.YOUNG
 
 @onready var _blood: Label = %Blood
-@onready var _places: HBoxContainer = %Places
+@onready var _places: GridContainer = %Places
 @onready var _shop: GridContainer = %Shop
 @onready var _tiers: ToggleRow = %Tiers
 
@@ -22,6 +22,9 @@ func _ready() -> void:
 		var card := LocationCard.create(location, Profile.records.get(location.id, 0))
 		card.pressed.connect(Rehearsal.enter.bind(get_tree(), location))
 		_places.add_child(card)
+	var surprise := LocationCard.create_random()
+	surprise.pressed.connect(_enter_anywhere)
+	_places.add_child(surprise)
 	for tier: UpgradeData.Tier in TIERS:
 		_tiers.add_toggle(TIERS[tier])
 	_tiers.toggled.connect(_show_tier)
@@ -29,6 +32,10 @@ func _ready() -> void:
 	%Quit.pressed.connect(get_tree().quit)
 	Profile.changed.connect(_refresh)
 	_refresh()
+
+
+func _enter_anywhere() -> void:
+	Rehearsal.enter(get_tree(), LocationData.all().pick_random())
 
 
 ## Лавка показывает одну полку: всё сразу на экран не помещается.

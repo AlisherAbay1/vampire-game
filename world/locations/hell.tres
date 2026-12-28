@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LocationData" load_steps=56 format=3]
+[gd_resource type="Resource" script_class="LocationData" load_steps=60 format=3]
 
 [ext_resource type="Script" path="res://world/blocks/hell/pentacle_block.gd" id="1"]
 [ext_resource type="Script" path="res://world/blocks/hell/lava_block.gd" id="2"]
@@ -55,6 +55,10 @@
 [ext_resource type="Resource" path="res://actors/enemies/data/gaki.tres" id="53"]
 [ext_resource type="Resource" path="res://actors/enemies/data/automaton.tres" id="54"]
 [ext_resource type="Resource" path="res://actors/enemies/data/baphomet.tres" id="55"]
+[ext_resource type="Script" path="res://world/blocks/hell/lava_sea_block.gd" id="56"]
+[ext_resource type="Script" path="res://world/blocks/hell/colossus_block.gd" id="57"]
+[ext_resource type="Script" path="res://world/blocks/hell/vents_block.gd" id="58"]
+[ext_resource type="Script" path="res://world/features/soul_cart.gd" id="59"]
 
 [resource]
 script = ExtResource("8")
@@ -64,9 +68,11 @@ description = "Лава, кости и чёрные башни с мостами
 color = Color(1.0, 0.45, 0.1, 1)
 music = &"hell"
 map_seed = 23
-layout = Array[String](["SSLCLSS", "SBRFRBS", "LRSLSRL", "FLR*RLF", "LRSLSRL", "SBRFRBS", "SSLBLSS"])
-blocks = Dictionary[String, Script]({"*": ExtResource("1"), "L": ExtResource("2"), "S": ExtResource("3"), "B": ExtResource("4"), "C": ExtResource("5"), "F": ExtResource("6"), "R": ExtResource("7")})
+layout = Array[String](["SSLLCLLSS", "SBRFRGBRS", "LRSGSRX.L", "FBD.SR..F", "LG..*RLBG", "FRSRGSRLF", "LX.BRSGRL", "S..FRBRFS", "SSLBLGLSS"])
+blocks = Dictionary[String, Script]({"*": ExtResource("1"), "L": ExtResource("2"), "S": ExtResource("3"), "B": ExtResource("4"), "C": ExtResource("5"), "F": ExtResource("6"), "R": ExtResource("7"), "X": ExtResource("56"), "D": ExtResource("57"), "G": ExtResource("58")})
 border = ExtResource("9")
+express = ExtResource("59")
+express_street = 5
 street_style = 6
 street_color = Color(0.085, 0.06, 0.065, 1)
 has_traffic = false

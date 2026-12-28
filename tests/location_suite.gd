@@ -1,6 +1,7 @@
 class_name LocationSuite
 extends TestSuite
-## Общие проверки места: до каждой улицы можно дойти, ни один враг не появится в стене.
+## Общие проверки места: карта сложена верно, до каждой улицы можно дойти, ни один враг
+## не появится в стене, источник лечит, а то, что носится по улице, сбивает с ног.
 
 
 ## Имя кадра -> [откуда смотреть, куда].
@@ -17,8 +18,11 @@ func run() -> void:
 		var lost := city.street_points.filter(
 			func(point: Vector3) -> bool: return not _reachable(map, point)
 		)
-		check("все улицы связаны, недоступно точек: %d" % lost.size(), lost.is_empty())
-	check("все виды кварталов на карте", _districts() == location().blocks.size())
+		check("все улицы связаны, недоступны точки: %s" % [lost], lost.is_empty())
+	_check_layout()
+	_check_card()
+	await _check_spring()
+	await _check_express()
 	var frames := views()
 	for name in frames:
 		await _look(name, frames[name][0], frames[name][1])
@@ -31,12 +35,104 @@ func _reachable(map: RID, point: Vector3) -> bool:
 	return not path.is_empty() and path[-1].distance_to(point) < 1.0
 
 
-func _districts() -> int:
-	var kinds := {}
-	for row in location().layout:
-		for letter in row:
+## Каждая клетка занята ровно одной постройкой, и все виды построек на карте есть.
+func _check_layout() -> void:
+	var owners: Dictionary[Vector2i, int] = {}
+	var kinds: Dictionary[String, bool] = {}
+	var spare := 0
+	var layout := location().layout
+	for z in layout.size():
+		for x in layout[z].length():
+			var letter := layout[z][x]
+			if letter == City.TAKEN:
+				spare += 1
+				continue
 			kinds[letter] = true
-	return kinds.size()
+			var span := (location().blocks[letter].new() as CityBlock).span()
+			for i in span.x * span.y:
+				var cell := Vector2i(x + i % span.x, z + i / span.x)
+				owners[cell] = owners.get(cell, 0) + 1
+				spare -= int(i > 0)
+	var cells := layout.size() * layout.size()
+	var is_whole: bool = owners.size() == cells and owners.values().max() == 1 and spare == 0
+	check("клетки карты заняты по одному разу: %d из %d" % [owners.size(), cells], is_whole)
+	check("все виды кварталов на карте", kinds.size() == location().blocks.size())
+
+
+func _check_card() -> void:
+	var picture := LocationCard.PICTURE % location().id
+	check("у места есть картинка в меню", ResourceLoader.exists(picture))
+	check("место есть в меню", location() in LocationData.all())
+
+
+## Середина постройки, чья буква стоит на карте раньше других таких же.
+func block_center(letter: String) -> Vector3:
+	var layout := location().layout
+	for z in layout.size():
+		var x := layout[z].find(letter)
+		if x >= 0:
+			var span := (location().blocks[letter].new() as CityBlock).span()
+			var cell := Vector2(x, z) + Vector2(span) * 0.5
+			return (
+				Vector3(cell.x, 0, cell.y) * CityBlock.PITCH
+				- Vector3(1, 0, 1) * layout.size() * CityBlock.PITCH * 0.5
+			)
+	return Vector3.ZERO
+
+
+func put_player(at: Vector3, facing := 0.0) -> void:
+	player.global_position = at
+	player.rotation.y = facing
+	player.velocity = Vector3.ZERO
+
+
+## Источник лечит, потом иссякает и только спустя время наполняется.
+func _check_spring() -> void:
+	var springs := features(BloodSpring)
+	check("источников крови на карте: %d" % springs.size(), springs.size() >= 2)
+	var spring: BloodSpring = springs[0]
+	player.health.restore(player.health.maximum * 0.2)
+	var before := player.health.share()
+	put_player(spring.global_position + Vector3.UP * 0.2)
+	await wait(1.0)
+	put_player(spring.global_position + Vector3.UP * 0.2)
+	check("источник лечит", player.health.share() > before + 0.08)
+	for i in 6:
+		put_player(spring.global_position + Vector3.UP * 0.2)
+		await wait(0.5)
+	var filled := player.health.share()
+	await wait(1.0)
+	check(
+		"источник иссякает, вылечив на %d%%" % roundi((filled - before) * 100.0),
+		is_equal_approx(player.health.share(), filled) and filled < before + 0.45
+	)
+	check("пустой источник наполняется", spring.fullness > 0.0 and spring.fullness < 1.0)
+	heal_player()
+
+
+## Экипаж предупреждает, проносится, ранит вставшего на пути врага и вампира.
+func _check_express() -> void:
+	var express: Express = features(Express)[0]
+	var victim := spawner.spawn(enemy_data("brute"), Vector3(express.position.x, 0.1, 0))
+	victim.set_physics_process(false)
+	express.process_mode = Node.PROCESS_MODE_INHERIT
+	express.depart()
+	var hurt := func() -> bool: return victim.health.share() < 1.0
+	check("по улице проносится и сбивает врагов", await wait_until(hurt, 14.0))
+	check("но не убивает целого", victim.health.share() > 0.3)
+	clear_enemies()
+	await _wait_for_pass(express)
+	heal_player()
+	put_player(Vector3(express.position.x, 0.1, city.half_size() * 0.5))
+	express.depart()
+	check("вампира сбивает тоже", await wait_until(is_player_hurt, 16.0))
+	await _wait_for_pass(express)
+	express.process_mode = Node.PROCESS_MODE_DISABLED
+	heal_player()
+
+
+func _wait_for_pass(express: Express) -> void:
+	await wait_until(func() -> bool: return not express.visible, 20.0)
 
 
 func _look(name: String, from: Vector3, to: Vector3) -> void:

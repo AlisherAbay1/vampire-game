@@ -1,0 +1,41 @@
+[gd_resource type="Environment" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://world/night_sky.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="sky_material"]
+shader = ExtResource("1")
+shader_parameter/top_color = Color(0.07, 0.03, 0.13, 1)
+shader_parameter/horizon_color = Color(0.78, 0.31, 0.12, 1)
+shader_parameter/moon_color = Color(1, 0.6, 0.24, 1)
+shader_parameter/moon_direction = Vector3(-0.12, 0.34, -0.93)
+shader_parameter/moon_size = 0.17
+shader_parameter/eclipse = 1.0
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+radiance_size = 2
+
+[resource]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.5, 0.66, 1)
+ambient_light_energy = 0.95
+reflected_light_source = 2
+tonemap_mode = 2
+tonemap_exposure = 1.25
+tonemap_white = 4.0
+ssao_enabled = true
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 0.8
+glow_bloom = 0.04
+fog_enabled = true
+fog_light_color = Color(0.5, 0.24, 0.13, 1)
+fog_density = 0.006
+fog_sky_affect = 0.0
+fog_height = 3.0
+fog_height_density = 0.03
+adjustment_enabled = true
+adjustment_contrast = 1.06
+adjustment_saturation = 1.02

@@ -17,6 +17,8 @@ func _ready() -> void:
 	Profile.changed.connect(_apply_sharpness)
 	_apply_sharpness()
 	_weather.start(location.weather, player)
+	if location.weather == Weather.Kind.RAIN:
+		add_child(Storm.create(player))
 
 
 ## Меньше точек в трёхмерной картинке, больше кадров. Надписи остаются чёткими.

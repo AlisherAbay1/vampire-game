@@ -6,6 +6,7 @@ extends RefCounted
 const FACADE_SHADER := preload("res://world/facade.gdshader")
 const FOLIAGE_SHADER := preload("res://world/foliage.gdshader")
 const PAINT_SHADER := preload("res://world/paint.gdshader")
+const SWAY_SHADER := preload("res://world/sway.gdshader")
 const GROUND_SHADER := preload("res://world/ground.gdshader")
 ## Стены по стилям: в каждом несколько цветов, чтобы дома не повторялись.
 const WALLS: Dictionary[CityKit.Facade, Array] = {
@@ -34,6 +35,8 @@ const LIT_SHARE: Dictionary[CityKit.Facade, float] = {
 	CityKit.Facade.BRICK: 0.35
 }
 
+## Номер кладки в facade.gdshader: у неё нет окон, поэтому её нет среди фасадов.
+const MASONRY_STYLE := 4
 const PAINT := "paint"
 ## Столько цветов вмещает paint.gdshader.
 const PALETTE_SIZE := 128
@@ -44,8 +47,9 @@ var _paints: Dictionary[String, Color] = {}
 var _colors := PackedColorArray()
 
 
-func flat(name: String, color: Color, roughness := 0.8, metallic := 0.0) -> String:
-	return _paint(name, color, Color(roughness, metallic, 0.0))
+## shine: собственный свет поверх освещения, для кристаллов и призраков.
+func flat(name: String, color: Color, roughness := 0.8, metallic := 0.0, shine := 0.0) -> String:
+	return _paint(name, color, Color(roughness, metallic, shine))
 
 
 func glow(name: String, color: Color, energy := 4.0) -> String:
@@ -65,11 +69,39 @@ func facade(style: CityKit.Facade, index: int) -> String:
 	return name
 
 
+## Глухая каменная кладка любого цвета.
+func masonry(name: String, color: Color) -> String:
+	if not _materials.has(name):
+		var material := ShaderMaterial.new()
+		material.shader = FACADE_SHADER
+		material.set_shader_parameter(&"style", MASONRY_STYLE)
+		material.set_shader_parameter(&"wall_color", color)
+		_materials[name] = material
+	return name
+
+
+## Листва ли это: её рваному краю хватает сетки попроще.
+func is_leafy(material: String) -> bool:
+	var shader := _materials.get(material) as ShaderMaterial
+	return shader != null and shader.shader == FOLIAGE_SHADER
+
+
 func foliage(name: String, color: Color) -> String:
 	if not _materials.has(name):
 		var material := ShaderMaterial.new()
 		material.shader = FOLIAGE_SHADER
 		material.set_shader_parameter(&"color", color)
+		_materials[name] = material
+	return name
+
+
+## Листья на ветру: у корня color, у верхушки tip.
+func sway(name: String, color: Color, tip: Color) -> String:
+	if not _materials.has(name):
+		var material := ShaderMaterial.new()
+		material.shader = SWAY_SHADER
+		material.set_shader_parameter(&"color", color)
+		material.set_shader_parameter(&"tip_color", tip)
 		_materials[name] = material
 	return name
 

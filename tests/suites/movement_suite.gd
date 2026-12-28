@@ -110,14 +110,15 @@ func _highest(action: Callable, time: float) -> float:
 
 ## Ближайшая к улице высокая стена.
 func _find_wall() -> Dictionary:
-	var space := player.get_world_3d().direct_space_state
 	for z in range(-80, 80, 3):
-		var from := Vector3(18, 5.0, z)
-		var query := PhysicsRayQueryParameters3D.create(
-			from, from + Vector3.LEFT * 14.0, Layers.WORLD
-		)
-		var hit := space.intersect_ray(query)
-		if not hit.is_empty() and absf(hit.normal.y) < 0.1:
+		var hit := _look_left(z, 5.0)
+		if not hit.is_empty() and absf(hit.normal.y) < 0.1 and _look_left(z, 13.0).is_empty():
 			hit.position.y = 0.0
 			return hit
 	return {}
+
+
+func _look_left(z: float, height: float) -> Dictionary:
+	var from := Vector3(18, height, z)
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.LEFT * 14.0, Layers.WORLD)
+	return player.get_world_3d().direct_space_state.intersect_ray(query)

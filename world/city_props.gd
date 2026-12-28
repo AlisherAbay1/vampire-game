@@ -145,3 +145,65 @@ static func crate(kit: CityKit, at: Vector3, size: float) -> void:
 static func barrel(kit: CityKit, at: Vector3) -> void:
 	var rust := kit.flat("rust", Color(0.3, 0.12, 0.06), 0.75, 0.4)
 	kit.cylinder(at + Vector3.UP * 0.5, 0.36, 1.0, rust)
+
+
+## Подъём вокруг квадратной башни: sides маршей, у каждого угла площадка.
+static func spiral(
+	kit: CityKit,
+	at: Vector3,
+	half: float,
+	height: float,
+	sides: int,
+	width: float,
+	material: String
+) -> void:
+	var away := half + width * 0.5
+	var rise := height / sides
+	for i in sides:
+		var spin := Basis.from_euler(Vector3(0, PI * 0.5 * i, 0))
+		var low := at + spin * Vector3(away, rise * i, half) + Vector3.UP * 0.02
+		var high := at + spin * Vector3(away, rise * (i + 1), -half) + Vector3.UP * 0.02
+		if i == 0:
+			low += spin * Vector3(0, 0, width)
+		kit.ramp(low, high, width, material, 0.4)
+		var corner := at + spin * Vector3(away, rise * (i + 1) - 0.2, -away)
+		kit.box(corner, Vector3(width, 0.4, width), material)
+
+
+## Лодка: борта сходятся к носу и корме. length вдоль оси X до поворота.
+static func boat(
+	kit: CityKit, at: Vector3, turn: float, wood: String, length: float, solid := false
+) -> void:
+	var spin := Basis.from_euler(Vector3(0, turn, 0))
+	var wide := length * 0.28
+	kit.box(
+		at + Vector3.UP * wide * 0.14,
+		Vector3(length * 0.6, wide * 0.18, wide),
+		wood,
+		solid,
+		Vector3(0, turn, 0)
+	)
+	for end: float in [-1.0, 1.0]:
+		for side: float in [-1.0, 1.0]:
+			var middle := Vector3(0, wide * 0.42, wide * 0.5 * side)
+			var bow := Vector3(length * 0.5 * end, wide * 0.72, 0)
+			var waist := Vector3(length * 0.26 * end, wide * 0.42, wide * 0.5 * side)
+			for part: Array in [[middle, waist], [waist, bow]]:
+				var from: Vector3 = part[0]
+				var to: Vector3 = part[1]
+				var way := spin * (to - from)
+				kit.box(
+					at + spin * (from + to) * 0.5,
+					Vector3(wide * 0.09, wide * 0.62, way.length() + wide * 0.05),
+					wood,
+					solid,
+					Basis.looking_at(way).get_euler()
+				)
+	for bench: float in [-0.16, 0.16]:
+		kit.box(
+			at + spin * Vector3(length * bench, wide * 0.5, 0),
+			Vector3(length * 0.07, wide * 0.08, wide * 0.95),
+			wood,
+			false,
+			Vector3(0, turn, 0)
+		)
