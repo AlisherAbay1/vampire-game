@@ -25,7 +25,7 @@ func _physics_process(delta: float) -> void:
 
 ## Та же способность второй раз заменяет свой прежний груз.
 func open(delivery: AbilityDelivery, context: CastContext, seconds: float) -> void:
-	if delivery.payload.is_empty():
+	if delivery.releases().is_empty():
 		return
 	_open = _open.filter(
 		func(known: Channel) -> bool: return known.context.ability != context.ability
@@ -47,6 +47,7 @@ func forget_weapon(_new_weapon: WeaponData) -> void:
 ## Завершающий удар серии выпускает очередную силу.
 func release() -> void:
 	for channel in _open:
-		var part := channel.delivery.payload[channel.turn % channel.delivery.payload.size()]
+		var parts := channel.delivery.releases()
+		var part := parts[channel.turn % parts.size()]
 		channel.turn += 1
 		part.cast(channel.context.again(part))

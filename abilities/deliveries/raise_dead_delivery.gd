@@ -41,7 +41,7 @@ func active_time() -> float:
 	return window
 
 
-func absorb(other: AbilityDelivery) -> bool:
+func absorb(other: AbilityDelivery, _own: AbilityData, _added: AbilityData) -> bool:
 	if other is not RaiseDeadDelivery:
 		return false
 	limit += 1

@@ -3,18 +3,23 @@ extends Resource
 ## Один удар из серии: как идёт рука и насколько он силён.
 
 enum Hand { RIGHT, LEFT, BOTH }
-enum Kind { SLASH, THRUST }
+## WHIRL: рука на месте, а оружие крутится в кисти и бьёт всех вокруг.
+enum Kind { SLASH, THRUST, WHIRL }
 
 @export var hand := Hand.RIGHT
 @export var kind := Kind.SLASH
 ## Наклон дуги: 0 вдоль горизонта, 90 сверху вниз.
 @export var roll_degrees := 0.0
 ## Углы дуги от взгляда: плюс справа (или сверху), минус слева (или снизу).
+## У вращения это путь самого оружия, он бывает больше полного круга.
 @export var from_degrees := 75.0
 @export var to_degrees := -75.0
 @export var duration := 0.42
 ## Доля времени, когда удар достигает цели.
 @export var contact := 0.32
+
+## Во сколько раз оружие вытягивается в этом ударе: столп растёт, цепь разматывается.
+@export var stretch := 1.0
 
 @export_group("Сила")
 @export var power := 1.0

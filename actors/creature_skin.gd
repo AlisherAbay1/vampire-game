@@ -8,6 +8,8 @@ const STYLES: Array[StringName] = [
 	&"skin", &"cloth", &"leather", &"metal", &"bone", &"stone", &"ice", &"jelly"
 ]
 const GLOW := &"glow"
+## Вторая половина выкованного оружия светится отдельно от первой.
+const SECOND_GLOW := &"glow_second"
 
 static var _materials: Dictionary[StringName, ShaderMaterial] = {}
 
@@ -15,7 +17,7 @@ static var _materials: Dictionary[StringName, ShaderMaterial] = {}
 static func apply(instance: MeshInstance3D) -> void:
 	for i in instance.mesh.get_surface_count():
 		var source := instance.mesh.surface_get_material(i) as BaseMaterial3D
-		if source and source.resource_name != GLOW:
+		if source and source.resource_name not in [GLOW, SECOND_GLOW]:
 			instance.set_surface_override_material(i, _material_for(source))
 
 

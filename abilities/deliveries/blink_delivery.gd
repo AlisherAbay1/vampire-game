@@ -72,7 +72,7 @@ func _move(context: CastContext, to: Vector3) -> void:
 	context.caster.velocity = Vector3.ZERO
 
 
-func absorb(other: AbilityDelivery) -> bool:
+func absorb(other: AbilityDelivery, _own: AbilityData, _added: AbilityData) -> bool:
 	if other is not BlinkDelivery:
 		return false
 	jumps += other.jumps

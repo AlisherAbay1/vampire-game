@@ -53,6 +53,10 @@ func hold(weapon: WeaponData) -> void:
 	_blade.hold(weapon)
 
 
+func toss() -> void:
+	_blade.toss()
+
+
 func is_armed() -> bool:
 	return _blade.is_held()
 

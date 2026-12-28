@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="WeaponPattern" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://abilities/forge/weapon_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/weapon_data.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/swing_data.gd" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/flail.glb" id="4"]
+[ext_resource type="Script" path="res://abilities/deliveries/work_delivery.gd" id="5"]
+[ext_resource type="Script" path="res://abilities/forge/techniques/haul.gd" id="6"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3")
+kind = 0
+roll_degrees = 18.0
+from_degrees = 70.0
+to_degrees = -66.0
+duration = 0.78
+contact = 0.32
+stretch = 1.0
+power = 0.95
+push_scale = 1.0
+lunge = 0.0
+weight = 0.6
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("3")
+kind = 0
+roll_degrees = -18.0
+from_degrees = -66.0
+to_degrees = 70.0
+duration = 0.78
+contact = 0.32
+stretch = 1.0
+power = 0.95
+push_scale = 1.0
+lunge = 0.0
+weight = 0.6
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("3")
+kind = 2
+roll_degrees = 4.0
+from_degrees = 120.0
+to_degrees = -420.0
+duration = 0.85
+contact = 0.36
+stretch = 1.0
+power = 1.2
+push_scale = 1.2
+lunge = 0.0
+weight = 0.6
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("3")
+kind = 0
+roll_degrees = 84.0
+from_degrees = 44.0
+to_degrees = -50.0
+duration = 0.92
+contact = 0.32
+stretch = 1.0
+power = 1.7
+push_scale = 1.8
+lunge = 0.0
+weight = 1.0
+
+[sub_resource type="Resource" id="weapon"]
+script = ExtResource("2")
+kind = 1
+reach = 7.5
+half_angle_degrees = 120.0
+cooldown = 0.68
+push = 14.0
+trail_color = Color(1, 1, 1, 0.9)
+model = ExtResource("4")
+combo = Array[ExtResource("3")]([SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")])
+swing_sound = &"heavy_swing"
+hit_sound = &"hit_blade"
+length = 1.05
+double_ended = false
+
+[sub_resource type="Resource" id="technique"]
+script = ExtResource("5")
+work = ExtResource("6")
+kin = 7
+size = 3.4
+reach = 18.0
+amount = 1
+duration = 0.75
+blows = 2.6
+
+[resource]
+script = ExtResource("1")
+id = &"flail"
+noun = "Кистень"
+description = "Шипастый шар с серпами на цепи. Серия кончается рывком: шар цепляет врагов вдали, тащит к тебе и бьёт о землю."
+first_kind = 2
+second_kind = 3
+weapon = SubResource("weapon")
+technique = SubResource("technique")
+might = 0.65

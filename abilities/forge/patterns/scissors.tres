@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="WeaponPattern" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://abilities/forge/weapon_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/weapon_data.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/swing_data.gd" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/scissors.glb" id="4"]
+[ext_resource type="Script" path="res://abilities/deliveries/work_delivery.gd" id="5"]
+[ext_resource type="Script" path="res://abilities/forge/techniques/snip.gd" id="6"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3")
+kind = 0
+roll_degrees = 12.0
+from_degrees = 58.0
+to_degrees = -56.0
+duration = 0.6
+contact = 0.32
+stretch = 1.0
+power = 0.95
+push_scale = 1.0
+lunge = 0.0
+weight = 0.45
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("3")
+kind = 0
+roll_degrees = -12.0
+from_degrees = -56.0
+to_degrees = 58.0
+duration = 0.6
+contact = 0.32
+stretch = 1.0
+power = 0.95
+push_scale = 1.0
+lunge = 0.0
+weight = 0.45
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("3")
+kind = 1
+roll_degrees = 0.0
+from_degrees = 0.0
+to_degrees = 0.0
+duration = 0.58
+contact = 0.36
+stretch = 1.0
+power = 1.2
+push_scale = 1.0
+lunge = 0.0
+weight = 0.6
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("3")
+kind = 1
+roll_degrees = 0.0
+from_degrees = 0.0
+to_degrees = 0.0
+duration = 0.66
+contact = 0.36
+stretch = 1.0
+power = 1.6
+push_scale = 1.4
+lunge = 3.0
+weight = 0.9
+
+[sub_resource type="Resource" id="weapon"]
+script = ExtResource("2")
+kind = 1
+reach = 5.8
+half_angle_degrees = 85.0
+cooldown = 0.5
+push = 4.0
+trail_color = Color(1, 1, 1, 0.9)
+model = ExtResource("4")
+combo = Array[ExtResource("3")]([SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")])
+swing_sound = &"sword_swing"
+hit_sound = &"hit_blade"
+length = 1.2
+double_ended = false
+
+[sub_resource type="Resource" id="technique"]
+script = ExtResource("5")
+work = ExtResource("6")
+kin = 7
+size = 7.5
+reach = 6.5
+amount = 2
+duration = 0.9
+blows = 2.6
+
+[resource]
+script = ExtResource("1")
+id = &"scissors"
+noun = "Ножницы"
+description = "Две косы на одной оси, щёлкают на каждом ударе. Серия кончается стрижкой: чем сильнее ранен враг, тем больнее."
+first_kind = 2
+second_kind = 2
+weapon = SubResource("weapon")
+technique = SubResource("technique")
+might = 0.85

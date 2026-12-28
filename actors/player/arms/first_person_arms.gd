@@ -79,6 +79,12 @@ func hold(weapon: WeaponData) -> void:
 		arm.hold(weapon)
 
 
+## Оружие брошено: оно соберётся в руках заново.
+func toss() -> void:
+	for arm in _all():
+		arm.toss()
+
+
 ## Тело изменилось: лишние руки, другая кожа и кисти.
 func reshape(body: PlayerBody) -> void:
 	var wanted := body.extra_pairs() * 2
@@ -238,9 +244,9 @@ func _is_both() -> bool:
 
 
 func _trail(path: ArmSwing, weapon: WeaponData) -> void:
-	var trail := SlashTrail.of(path, weapon)
-	add_child(trail)
-	trail.play(path)
+	for trail in SlashTrail.of(path, weapon):
+		add_child(trail)
+		trail.play(path)
 
 
 func _stab_streak(weapon: WeaponData) -> void:
@@ -250,8 +256,12 @@ func _stab_streak(weapon: WeaponData) -> void:
 	tween.tween_interval(delay)
 	tween.tween_callback(
 		func() -> void:
+			var world := owner.get_parent()
 			var end := to_global(from + Vector3.FORWARD * weapon.reach)
-			SpellFx.streak(owner.get_parent(), to_global(from), end, weapon.trail_color, 0.07, 0.25)
+			SpellFx.streak(world, to_global(from), end, weapon.trail_tint(), 0.07, 0.25)
+			if not weapon.halves.is_empty():
+				var beside := to_global(from + Vector3(0.07, 0.03, 0))
+				SpellFx.streak(world, beside, end, weapon.trail_tint(1), 0.045, 0.3)
 	)
 
 

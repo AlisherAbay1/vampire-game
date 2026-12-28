@@ -44,7 +44,7 @@ func landings() -> int:
 
 
 ## Второй призыв теней прибавляет их к первым.
-func absorb(other: AbilityDelivery) -> bool:
+func absorb(other: AbilityDelivery, _own: AbilityData, _added: AbilityData) -> bool:
 	if other is not SummonDelivery:
 		return false
 	count = mini(count + other.count, MAX_MINIONS)

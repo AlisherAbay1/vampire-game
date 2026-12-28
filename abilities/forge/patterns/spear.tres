@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="WeaponPattern" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://abilities/forge/weapon_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/weapon_data.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/swing_data.gd" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/spear.glb" id="4"]
+[ext_resource type="Script" path="res://abilities/deliveries/work_delivery.gd" id="5"]
+[ext_resource type="Script" path="res://abilities/forge/techniques/skewer.gd" id="6"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3")
+kind = 1
+roll_degrees = 0.0
+from_degrees = 0.0
+to_degrees = 0.0
+duration = 0.5
+contact = 0.36
+stretch = 1.0
+power = 0.95
+push_scale = 1.0
+lunge = 0.0
+weight = 0.45
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("3")
+kind = 1
+roll_degrees = 0.0
+from_degrees = 0.0
+to_degrees = 0.0
+duration = 0.46
+contact = 0.36
+stretch = 1.0
+power = 0.95
+push_scale = 1.0
+lunge = 0.0
+weight = 0.45
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("3")
+kind = 0
+roll_degrees = 10.0
+from_degrees = 62.0
+to_degrees = -60.0
+duration = 0.6
+contact = 0.32
+stretch = 1.0
+power = 1.0
+push_scale = 1.0
+lunge = 0.0
+weight = 0.5
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("3")
+kind = 1
+roll_degrees = 0.0
+from_degrees = 0.0
+to_degrees = 0.0
+duration = 0.66
+contact = 0.36
+stretch = 1.25
+power = 1.6
+push_scale = 1.8
+lunge = 5.0
+weight = 0.9
+
+[sub_resource type="Resource" id="weapon"]
+script = ExtResource("2")
+kind = 3
+reach = 8.5
+half_angle_degrees = 50.0
+cooldown = 0.42
+push = 8.0
+trail_color = Color(1, 1, 1, 0.9)
+model = ExtResource("4")
+combo = Array[ExtResource("3")]([SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")])
+swing_sound = &"sword_swing"
+hit_sound = &"hit_blade"
+length = 1.5
+double_ended = false
+
+[sub_resource type="Resource" id="technique"]
+script = ExtResource("5")
+work = ExtResource("6")
+kin = 7
+size = 3.6
+reach = 24.0
+amount = 1
+duration = 2.0
+blows = 2.2
+
+[resource]
+script = ExtResource("1")
+id = &"spear"
+noun = "Копьё"
+description = "Колет быстро и далеко. Серия кончается броском насквозь: копьё нанизывает врагов, тащит за собой и пригвождает к месту."
+first_kind = 1
+second_kind = 4
+weapon = SubResource("weapon")
+technique = SubResource("technique")
+might = 0.95

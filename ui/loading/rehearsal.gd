@@ -124,8 +124,12 @@ func _play() -> void:
 	_run.rehearse()
 	await _frames(1)
 	Engine.time_scale = PACE
-	_progress.max_value = program.size() + _count_boss_moves()
+	var patterns: Array[WeaponPattern] = []
+	if not _knows_abilities:
+		patterns = WeaponPattern.all()
+	_progress.max_value = program.size() + patterns.size() + _count_boss_moves()
 	await _show_abilities(program)
+	await _show_forged(patterns)
 	await _show_bosses()
 	await _steps(CURTAIN_CALL)
 	Engine.time_scale = 1.0
@@ -180,6 +184,35 @@ func _show_abilities(program: Array[AbilityData]) -> void:
 		player.melee.attack()
 		_progress.value += 1
 		await _steps(STEPS_PER_CAST)
+
+
+## Каждое выкованное оружие в руке, его взмах и завершающий приём.
+func _show_forged(patterns: Array[WeaponPattern]) -> void:
+	var player := _run.player
+	var mark := player.global_transform
+	for pattern in patterns:
+		if _is_cut:
+			return
+		_call_extra()
+		player.global_transform = mark
+		var context := CastContext.new(player, AbilityInstance.new(_forged()))
+		player.melee.equip(_held(pattern), pattern.weapon.combo_time(), context)
+		player.melee.attack()
+		pattern.technique.cast(context)
+		_progress.value += 1
+		await _steps(STEPS_PER_CAST)
+
+
+func _forged() -> AbilityData:
+	return AbilityFusion.combine(
+		load(LIBRARY + "sword.tres"), load(LIBRARY + "reaper_scythe.tres"), FusionPath.default()
+	)
+
+
+func _held(pattern: WeaponPattern) -> WeaponData:
+	var weapon: WeaponData = pattern.weapon.duplicate()
+	weapon.halves = [load(LIBRARY + "sword.tres"), load(LIBRARY + "reaper_scythe.tres")]
+	return weapon
 
 
 ## Все облики и приёмы хозяев места, без замахов и пауз.

@@ -76,6 +76,7 @@ weight = 0.9
 
 [resource]
 script = ExtResource("1")
+kind = 1
 trail_color = Color(0.6, 0.3, 1, 0.9)
 light_color = Color(0.6, 0.3, 1, 1)
 model = ExtResource("2")

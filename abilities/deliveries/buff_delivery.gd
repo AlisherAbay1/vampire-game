@@ -36,7 +36,7 @@ func active_time() -> float:
 	return duration
 
 
-func absorb(other: AbilityDelivery) -> bool:
+func absorb(other: AbilityDelivery, _own: AbilityData, _added: AbilityData) -> bool:
 	if other is not BuffDelivery:
 		return false
 	speed = minf(speed + other.speed - 1.0, maxf(speed, MAX_SPEED))

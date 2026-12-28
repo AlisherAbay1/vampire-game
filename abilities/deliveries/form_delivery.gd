@@ -30,7 +30,7 @@ func active_time() -> float:
 
 
 ## Тот же облик второй раз не накладывается, но держится дольше.
-func absorb(other: AbilityDelivery) -> bool:
+func absorb(other: AbilityDelivery, _own: AbilityData, _added: AbilityData) -> bool:
 	if other is not FormDelivery or other.form != form:
 		return false
 	power += other.power

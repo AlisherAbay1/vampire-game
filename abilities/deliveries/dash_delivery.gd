@@ -31,7 +31,7 @@ func _dash(_index: int, context: CastContext, fuse: LandingFuse) -> void:
 	)
 
 
-func absorb(other: AbilityDelivery) -> bool:
+func absorb(other: AbilityDelivery, _own: AbilityData, _added: AbilityData) -> bool:
 	if other is not DashDelivery:
 		return false
 	count += other.count

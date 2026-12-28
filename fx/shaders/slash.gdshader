@@ -8,12 +8,14 @@ uniform float fade = 1.0;
 // Сколько отдельных полос: у когтей четыре, у клинка одна.
 uniform float lines = 1.0;
 uniform float energy = 1.5;
+// Как быстро след тает позади острия.
+uniform float decay = 2.0;
 
 #include "res://shaders/noise2.gdshaderinc"
 
 void fragment() {
 	float behind = head - UV.x;
-	float tail = smoothstep(0.0, 0.03, behind) * exp(-behind * 2.0);
+	float tail = smoothstep(0.0, 0.03, behind) * exp(-behind * decay);
 	float ends = smoothstep(0.0, 0.18, UV.x) * smoothstep(1.0, 0.86, UV.x);
 	float across;
 	float core;

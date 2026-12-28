@@ -44,7 +44,7 @@ func _limits() -> void:
 	var book := player.abilities
 	var buff := BuffDelivery.new()
 	for i in 20:
-		buff.absorb(BuffDelivery.new())
+		buff.absorb(BuffDelivery.new(), null, null)
 	check(
 		"слитые усиления знают меру",
 		buff.speed <= BuffDelivery.MAX_SPEED and buff.damage <= BuffDelivery.MAX_DAMAGE

@@ -11,6 +11,8 @@ signal weapon_changed(weapon: WeaponData)
 
 ## Каждый удар когтями или клинком немного утоляет жажду.
 const BLOOD_PER_HIT := 0.8
+## Через сколько после первого конца двойного оружия врага достаёт второй.
+const SECOND_CUT := 0.1
 
 @export var claws: WeaponData
 
@@ -23,6 +25,7 @@ var _idle := 0.0
 ## Удар, который ещё не достиг цели, и сколько до этого осталось.
 var _pending: SwingData
 var _closes_combo := false
+var _cuts_left := 0
 var _pending_time := 0.0
 var _context: CastContext
 
@@ -34,17 +37,14 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# Серия ждёт с того мига, когда рука снова готова: тяжёлое оружие её не теряет.
+	if _timer <= 0.0:
+		_idle += delta
 	_timer = maxf(_timer - delta, 0.0)
-	_idle += delta
 	if _pending:
 		_pending_time -= delta
 		if _pending_time <= 0.0:
-			_land(_pending)
-			var blow := _pending
-			_player.body.repeat_blow(func(share: float) -> void: _land(blow, share))
-			_pending = null
-			if _closes_combo:
-				finished.emit()
+			_reach_target()
 	if time_left > 0.0:
 		time_left -= delta
 		if time_left <= 0.0:
@@ -94,15 +94,30 @@ func attack() -> void:
 		_player.velocity += _player.look_forward() * swing.lunge
 	_pending = swing
 	_pending_time = swing.contact_time()
+	_cuts_left = weapon.cuts()
 	swung.emit(weapon, swing)
+
+
+func _reach_target() -> void:
+	var blow := _pending
+	_land(blow)
+	_player.body.repeat_blow(func(share: float) -> void: _land(blow, share))
+	_cuts_left -= 1
+	if _cuts_left > 0:
+		_pending_time = SECOND_CUT
+		return
+	_pending = null
+	if _closes_combo:
+		finished.emit()
 
 
 ## Клинок дошёл до цели: задевает всех, кто перед игроком.
 func _land(swing: SwingData, share := 1.0) -> void:
 	var from := _player.global_position
-	var half_angle := deg_to_rad(weapon.half_angle_degrees)
+	var is_around := swing.kind == SwingData.Kind.WHIRL
+	var half_angle := PI if is_around else deg_to_rad(weapon.half_angle_degrees)
 	var victims := Targeting.in_cone(
-		get_tree(), from, _player.look_forward(), reach(), half_angle, 0.6
+		get_tree(), from, _player.look_forward(), reach() * swing.stretch, half_angle, 0.6
 	)
 	for enemy in victims:
 		var push := (enemy.global_position - from).normalized() * weapon.push * swing.push_scale

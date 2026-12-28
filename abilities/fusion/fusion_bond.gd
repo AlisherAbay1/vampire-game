@@ -2,7 +2,8 @@ class_name FusionBond
 extends RefCounted
 ## Во что сплавляются две силы. Два заклинания становятся одним новым творением (FusionManner).
 ## Заклинание вместе с оружием, обликом или зверем живёт внутри него: вырывается с последним
-## ударом серии или из пасти. Два сосуда соединяются в один.
+## ударом серии или из пасти. Два сосуда соединяются в один: два оружия перековываются в новое
+## (WeaponPattern), два зверя становятся одним.
 ## Ни в одном случае слияние не применяет обе исходные силы разом.
 
 const MAX_VESSELS := 3
@@ -68,7 +69,7 @@ func _inhabit() -> void:
 	for part in _first.deliveries.filter(_is_vessel):
 		_result.deliveries.append(part.amplified(_size, part.power))
 	var is_joined := has_vessel(_second) and _join()
-	var host := _result.deliveries[0]
+	var host := _host()
 	var guests: Array[AbilityData] = []
 	for ability: AbilityData in [_first, _second]:
 		var guest := _guest_of(ability)
@@ -85,11 +86,26 @@ func _inhabit() -> void:
 		_load(host, guest)
 	if is_joined:
 		_describe_union(host)
-	elif not guests.is_empty():
+	if not guests.is_empty() and (not is_joined or _is_forged(host)):
 		_describe_guest(host, guests[-1])
 
 
-## Второе оружие, второй облик или второй зверь встают рядом с первым.
+## Кто несёт в себе чужое заклинание. У выкованного оружия уже есть свой приём, и силы чередуются
+## с ним, а не вырываются разом из оружия и облика.
+func _host() -> AbilityDelivery:
+	for vessel in _result.deliveries:
+		if _is_forged(vessel):
+			return vessel
+	return _result.deliveries[0]
+
+
+static func _is_forged(vessel: AbilityDelivery) -> bool:
+	var armed := vessel as WeaponDelivery
+	return armed != null and armed.pattern != null
+
+
+## Второе оружие, второй облик или второй зверь: одинаковые становятся одним, а разные,
+## как меч и крылья, вампир носит вместе.
 func _join() -> bool:
 	var joined := false
 	for part: AbilityDelivery in _second.deliveries.filter(_is_vessel):
@@ -97,7 +113,7 @@ func _join() -> bool:
 		var added := part.amplified(_size, part.power * share)
 		if added.origin == null:
 			added.origin = _second
-		if _result.deliveries.any(func(known: AbilityDelivery) -> bool: return known.absorb(added)):
+		if _merge(added):
 			joined = true
 		elif _is_worn(added) and _is_worn(_result.deliveries[0]):
 			if _result.deliveries.size() < MAX_VESSELS:
@@ -107,6 +123,23 @@ func _join() -> bool:
 		for part in _result.deliveries:
 			part.infuse(_first if part.origin == _second else _second)
 	return joined
+
+
+func _merge(added: AbilityDelivery) -> bool:
+	for known in _result.deliveries:
+		if not known.absorb(added, _first, _second):
+			continue
+		if _is_forged(known):
+			_name_after((known as WeaponDelivery).pattern)
+		return true
+	return false
+
+
+## «Меч огня» и «Коса жатвы» становятся «Глефой огня и жатвы».
+func _name_after(pattern: WeaponPattern) -> void:
+	_result.noun = pattern.noun
+	_result.title = "%s %s и %s" % [pattern.noun, _first.essence, _second.essence]
+	_result.description += " " + pattern.description
 
 
 ## Надето на самого вампира: оружие и облик друг другу не мешают.
@@ -146,16 +179,17 @@ func _load(host: AbilityDelivery, guest: AbilityData) -> void:
 
 
 func _describe_union(host: AbilityDelivery) -> void:
-	match host.role():
-		AbilityDelivery.Role.SERVANT:
-			_result.description += " Одно существо с приёмами обоих."
-		_:
-			_result.description += " Обе силы на тебе сразу, в одном облике."
+	if host.role() == AbilityDelivery.Role.SERVANT:
+		_result.description += " Одно существо с приёмами обоих."
+	elif _result.deliveries.size() > 1 or not _is_forged(host):
+		_result.description += " Обе силы на тебе сразу, в одном облике."
 
 
 func _describe_guest(host: AbilityDelivery, guest: AbilityData) -> void:
 	var line := "Последний удар каждой серии выпускает силу «%s»."
-	if host is AllyDelivery:
+	if _is_forged(host):
+		line = "Через раз вместо своего приёма выпускает силу «%s»."
+	elif host is AllyDelivery:
 		line = "Существо само применяет силу «%s»."
 	elif host is SummonDelivery:
 		line = "Каждая тень, исчезая, выпускает силу «%s»."

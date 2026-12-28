@@ -35,7 +35,7 @@ func landings() -> int:
 
 
 ## Второй зверь не встаёт рядом, а сливается с первым: одно тело, приёмы обоих.
-func absorb(other: AbilityDelivery) -> bool:
+func absorb(other: AbilityDelivery, _own: AbilityData, _added: AbilityData) -> bool:
 	if other is not AllyDelivery:
 		return false
 	form = form.duplicate()

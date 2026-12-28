@@ -69,6 +69,11 @@ func landings() -> int:
 	return 3
 
 
+## Что вырывается из сосуда с последним ударом серии. Если сил несколько, то по очереди.
+func releases() -> Array[AbilityDelivery]:
+	return payload
+
+
 ## Природа другой способности остаётся в сосуде. Лишние не помещаются.
 func infuse(source: AbilityData) -> void:
 	if essences.size() < MAX_ESSENCES and source not in essences:
@@ -89,8 +94,8 @@ func amplified(factor: float, new_power: float) -> AbilityDelivery:
 
 
 ## Пробует вобрать в себя такой же сосуд: второе оружие, второго зверя.
-## Возвращает false, если они уживаются рядом.
-func absorb(_other: AbilityDelivery) -> bool:
+## own и added это силы, из которых пришли оба. Возвращает false, если они уживаются рядом.
+func absorb(_other: AbilityDelivery, _own: AbilityData, _added: AbilityData) -> bool:
 	return false
 
 

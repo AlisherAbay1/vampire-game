@@ -123,6 +123,30 @@ def crystal(a, b, w):
     return bounded(f, (a + b) / 2, length / 2 + w)
 
 
+def plate(outline, half, slope=0.35, shift=(0, 0)):
+    """Плоская пластина по контуру в плоскости XY, к краям сходит на лезвие."""
+    pts = np.asarray(outline, float) + np.asarray(shift, float)
+    ends = np.roll(pts, -1, axis=0)
+
+    def f(p):
+        q = p[:, :2]
+        away = np.full(len(q), 1e9)
+        inside = np.zeros(len(q), bool)
+        for a, b in zip(pts, ends):
+            ba, qa = b - a, q - a
+            t = np.clip(qa @ ba / max(ba @ ba, 1e-12), 0, 1)
+            away = np.minimum(away, np.linalg.norm(qa - t[:, None] * ba, axis=1))
+            crosses = (a[1] > q[:, 1]) != (b[1] > q[:, 1])
+            rise = b[1] - a[1] if abs(b[1] - a[1]) > 1e-12 else 1e-12
+            inside ^= crosses & (q[:, 0] < a[0] + (q[:, 1] - a[1]) / rise * ba[0])
+        d = np.where(inside, -away, away)
+        thick = np.clip(-d * slope, 0.0015, half)
+        return np.maximum(d, np.abs(p[:, 2]) - thick) * 0.85
+    middle = (pts.min(0) + pts.max(0)) / 2
+    radius = np.linalg.norm(pts - middle, axis=1).max() + half
+    return bounded(f, (middle[0], middle[1], 0), radius)
+
+
 def skirt(top, bottom, r0, r1, folds=9, amp=0.02, flat=1.25, rag=0.04):
     """Подол мантии со складками и рваным краем."""
     top, bottom = np.asarray(top, float), np.asarray(bottom, float)
@@ -411,7 +435,8 @@ class Model:
                 m = {"name": mat, "pbrMetallicRoughness": {"metallicFactor": metal, "roughnessFactor": rough}}
             else:
                 rgb = (np.array(glow[:3], float) ** 2.2).tolist()
-                m = {"name": "glow", "emissiveFactor": rgb,
+                # У выкованного оружия две природы: вторая светится отдельно от первой.
+                m = {"name": "glow_second" if mat == "second" else "glow", "emissiveFactor": rgb,
                      "pbrMetallicRoughness": {"baseColorFactor": rgb + [1], "metallicFactor": 0, "roughnessFactor": 0.5},
                      "extensions": {"KHR_materials_emissive_strength": {"emissiveStrength": glow[3]}}}
             if double:

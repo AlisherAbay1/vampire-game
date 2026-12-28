@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="WeaponPattern" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://abilities/forge/weapon_pattern.gd" id="1"]
+[ext_resource type="Script" path="res://abilities/weapon_data.gd" id="2"]
+[ext_resource type="Script" path="res://abilities/swing_data.gd" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/twinblade.glb" id="4"]
+[ext_resource type="Script" path="res://abilities/deliveries/work_delivery.gd" id="5"]
+[ext_resource type="Script" path="res://abilities/forge/techniques/whirl.gd" id="6"]
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("3")
+kind = 0
+roll_degrees = 16.0
+from_degrees = 60.0
+to_degrees = -60.0
+duration = 0.52
+contact = 0.32
+stretch = 1.0
+power = 0.9
+push_scale = 1.0
+lunge = 0.0
+weight = 0.45
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("3")
+kind = 0
+roll_degrees = -14.0
+from_degrees = -60.0
+to_degrees = 60.0
+duration = 0.52
+contact = 0.32
+stretch = 1.0
+power = 0.9
+push_scale = 1.0
+lunge = 0.0
+weight = 0.45
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("3")
+kind = 0
+roll_degrees = 82.0
+from_degrees = 40.0
+to_degrees = -48.0
+duration = 0.55
+contact = 0.32
+stretch = 1.0
+power = 1.1
+push_scale = 1.0
+lunge = 0.0
+weight = 0.6
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("3")
+kind = 2
+roll_degrees = 4.0
+from_degrees = 110.0
+to_degrees = -460.0
+duration = 0.72
+contact = 0.36
+stretch = 1.0
+power = 1.5
+push_scale = 1.2
+lunge = 0.0
+weight = 0.8
+
+[sub_resource type="Resource" id="weapon"]
+script = ExtResource("2")
+kind = 4
+reach = 5.4
+half_angle_degrees = 100.0
+cooldown = 0.44
+push = 8.0
+trail_color = Color(1, 1, 1, 0.9)
+model = ExtResource("4")
+combo = Array[ExtResource("3")]([SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4")])
+swing_sound = &"sword_swing"
+hit_sound = &"hit_blade"
+length = 1.0
+double_ended = true
+
+[sub_resource type="Resource" id="technique"]
+script = ExtResource("5")
+work = ExtResource("6")
+kin = 7
+size = 5.0
+reach = 5.0
+amount = 2
+duration = 1.1
+blows = 6.0
+
+[resource]
+script = ExtResource("1")
+id = &"twinblade"
+noun = "Двулезвие"
+description = "Клинок с обоих концов: каждый взмах режет дважды. Серия кончается круговертью: лезвие вырастает и скашивает всех вокруг."
+first_kind = 1
+second_kind = 1
+weapon = SubResource("weapon")
+technique = SubResource("technique")
+might = 1.25

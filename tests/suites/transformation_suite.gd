@@ -167,11 +167,7 @@ func _servants_keep_both_halves() -> void:
 func _weapons_keep_both_halves() -> void:
 	await reset_stage(Vector3(0, 0.1, 6))
 	var pair := _fuse("sword", "black_blade")
-	_cast(_fuse("sword", "reaper_scythe"))
-	await wait(0.1)
-	check("два оружия ложатся в две руки", player.melee.weapon.offhand != null)
 	check("особые клинки остаются особыми", pair.id == &"eclipse_blade")
-	player.melee.drop()
 	_cast(_fuse("frost", "sword"))
 	await wait(0.4)
 	check("клинок пропитан льдом", not player.melee.weapon.essences.is_empty())

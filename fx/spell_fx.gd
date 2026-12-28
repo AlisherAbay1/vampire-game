@@ -220,56 +220,19 @@ static func force_cone(
 
 ## Цепь с крюком: звенья натягиваются от руки до цели и осыпаются.
 static func chain(parent: Node, from: Vector3, to: Vector3, color: Color) -> void:
-	var links := MultiMesh.new()
-	links.transform_format = MultiMesh.TRANSFORM_3D
-	links.mesh = _link(color)
-	var way := to - from
-	var count := clampi(int(way.length() / 0.17), 3, 220)
-	links.instance_count = count
-	var turn := Basis.looking_at(
-		way.normalized(), Vector3.RIGHT if absf(way.normalized().y) > 0.95 else Vector3.UP
-	)
-	for i in count:
-		var place := way * (i + 0.5) / count + Vector3.DOWN * sin(PI * i / count) * 0.25
-		# Звенья продеты друг в друга, каждое следующее повёрнуто на четверть.
-		links.set_instance_transform(
-			i, Transform3D(turn * Basis(Vector3.BACK, i * PI * 0.5), place)
-		)
-	var node := MultiMeshInstance3D.new()
-	node.multimesh = links
-	parent.add_child(node)
-	node.global_position = from
-	var hook := Fx.prop(node, FxShapes.icicle(color), FxMaterials.sheet(color, 0.6), to)
-	hook.basis = turn.scaled(Vector3.ONE * 0.7)
-	links.visible_instance_count = 0
-	var tween := node.create_tween()
-	tween.tween_property(links, "visible_instance_count", count, 0.07)
+	var line := ChainLine.create(parent, color)
+	var count := line.stretch(from, to)
+	line.multimesh.visible_instance_count = 0
+	var way := (to - from).normalized()
+	var hook := Fx.prop(line, FxShapes.icicle(color), FxMaterials.sheet(color, 0.6), to)
+	var up := Vector3.RIGHT if absf(way.y) > 0.95 else Vector3.UP
+	hook.basis = Basis.looking_at(way, up).scaled(Vector3.ONE * 0.7)
+	var tween := line.create_tween()
+	tween.tween_property(line.multimesh, "visible_instance_count", count, 0.07)
 	tween.tween_interval(0.3)
-	tween.tween_property(node, "position:y", node.position.y - 1.4, 0.18).set_ease(Tween.EASE_IN)
-	tween.tween_callback(node.queue_free)
+	tween.tween_property(line, "position:y", from.y - 1.4, 0.18).set_ease(Tween.EASE_IN)
+	tween.tween_callback(line.queue_free)
 	Fx.sparks(parent, to, color, 1.4)
-
-
-static func _link(color: Color) -> Mesh:
-	return FxMaterials.cached(
-		[&"link", color],
-		func() -> Mesh:
-			var ring := TorusMesh.new()
-			ring.inner_radius = 0.045
-			ring.outer_radius = 0.075
-			ring.rings = 10
-			ring.ring_segments = 5
-			var surface := SurfaceTool.new()
-			surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-			surface.append_from(
-				ring, 0, Transform3D(Basis.from_scale(Vector3(0.8, 1, 1.6)), Vector3.ZERO)
-			)
-			var steel := FxMaterials.sheet(color, 0.35)
-			steel.metallic = 0.7
-			steel.roughness = 0.3
-			surface.set_material(steel)
-			return surface.commit()
-	)
 
 
 ## Костяная кисть с растопыренными пальцами, ладонь смотрит вверх.
