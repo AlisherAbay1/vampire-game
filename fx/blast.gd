@@ -11,6 +11,8 @@ const MIST := Color(0.78, 0.9, 1.0)
 static func play(
 	parent: Node, pos: Vector3, matter: Matter.Kind, color: Color, accent: Color, radius: float
 ) -> void:
+	if FxBudget.share(parent, pos) <= 0.0:
+		return
 	radius = _clear_of_eyes(parent, pos, radius)
 	if radius > 0.8:
 		Fx.flash(parent, pos, color, radius * 3.0, 0.4)
@@ -23,7 +25,7 @@ static func play(
 			_ice(parent, pos, color, radius)
 		Matter.Kind.LIGHTNING:
 			_glint(parent, pos, color, radius * 0.9)
-			Lightning.crackle(parent, pos, color, radius * 1.1, clampi(int(radius * 2.0), 3, 8))
+			Lightning.crackle(parent, pos, color, radius * 1.1, clampi(int(radius * 2.0), 3, 6))
 			Fx.sparks(parent, pos, color, radius)
 		Matter.Kind.EARTH:
 			_earth(parent, pos, color, radius)

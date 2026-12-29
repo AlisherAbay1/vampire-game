@@ -51,7 +51,6 @@ func _physics_process(delta: float) -> void:
 	if _timer > 0.0:
 		return
 	_timer = pace.interval(session.kills)
-	pace.watch_frames(Engine.get_frames_per_second())
 	if _is_roof_hunt():
 		_recall_stranded()
 	_gather_pack()

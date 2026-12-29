@@ -8,6 +8,7 @@ extends Node
 const SUITES: Array[Script] = [
 	preload("res://tests/suites/movement_suite.gd"),
 	preload("res://tests/suites/world_suite.gd"),
+	preload("res://tests/suites/smooth_suite.gd"),
 	preload("res://tests/suites/snow_suite.gd"),
 	preload("res://tests/suites/hell_suite.gd"),
 	preload("res://tests/suites/desert_suite.gd"),

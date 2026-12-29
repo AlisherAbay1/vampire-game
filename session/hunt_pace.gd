@@ -23,12 +23,11 @@ extends Resource
 @export var late_count_with_boss := 12
 
 @export_group("Плавность")
-## Если кадров в секунду меньше, поздняя толпа редеет, пока игра снова не пойдёт ровно.
-@export var steady_frames := 45.0
+## Во сколько раз реже поздняя толпа, если компьютер совсем не успевает.
 @export var thinnest := 0.4
 
-## Какую долю толпы сейчас тянет компьютер.
-var _ease := 1.0
+## Сколько тянет компьютер, от 0 до 1. Задаёт Steadiness.
+var capacity := 1.0
 
 
 ## Доля пути до самой густой толпы. Первые победы заметнее: корень растёт быстрее вначале.
@@ -38,7 +37,7 @@ func depth(kills: int) -> float:
 
 func limit(kills: int, elapsed: float) -> int:
 	var usual := mini(start_count + int(elapsed / growth_seconds), max_count)
-	return usual + int(late_count * depth(kills) * _ease)
+	return usual + int(late_count * depth(kills) * lerpf(thinnest, 1.0, capacity))
 
 
 ## Вместе с самим боссом.
@@ -53,9 +52,3 @@ func interval(kills: int) -> float:
 ## Стаи бывают разными, от одиночки до самой большой.
 func pack_size(kills: int, dice: RandomNumberGenerator) -> int:
 	return dice.randi_range(1, 1 + int(late_pack * depth(kills)))
-
-
-## Спрашивает режиссёр перед каждой стаей. Редеет толпа быстрее, чем густеет обратно.
-func watch_frames(frames_per_second: float) -> void:
-	var step := 0.02 if frames_per_second >= steady_frames else -0.08
-	_ease = clampf(_ease + step, thinnest, 1.0)

@@ -7,6 +7,8 @@ const PAUSE := 0.3
 const AHEAD := 8.0
 const FALL := 0.22
 const SPEED := 9.0
+## Клубов в каждом из двух слоёв тучи. Она во всё небо: лишний клуб стоит целого экрана.
+const PUFFS := 15
 
 var _pause := 0.5
 var _count := 0
@@ -16,12 +18,13 @@ func _begin() -> void:
 	global_position = ground(ahead(AHEAD))
 	for i in 2:
 		var tint := color_of(i).darkened(0.45)
-		var puffs := Puffs.trail(Puffs.smoke_mesh(spec.size * 0.75, tint, 0.9), 40, 1.8, 0.1)
+		var puffs := Puffs.trail(Puffs.smoke_mesh(spec.size * 0.75, tint, 0.9), PUFFS, 1.8, 0.1)
 		puffs.local_coords = false
 		puffs.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 		puffs.emission_box_extents = Vector3(spec.size * 0.7, 0.5, spec.size * 0.7)
 		puffs.position.y = HEIGHT + i * 0.6
 		add_child(puffs)
+		FxBudget.count(puffs)
 	lamp(self, 6.0)
 
 

@@ -46,7 +46,9 @@ func _process(delta: float) -> void:
 	if _time > stay + REACH_TIME + 0.5:
 		queue_free()
 		return
-	_pose()
+	# Пока роща стоит, двигать нечего.
+	if _time < REACH_TIME + RISE + 0.1 or _time > stay:
+		_pose()
 
 
 func _pose() -> void:

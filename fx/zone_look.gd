@@ -263,6 +263,7 @@ static func _ring(zone: Zone, mesh: Mesh, amount: float) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.mesh = mesh
 	p.amount = clampi(int(amount), 10, SNOW if zone.look == Zone.Look.BLIZZARD else 90)
+	p.fixed_fps = Puffs.SOFT_FPS
 	p.lifetime = 1.4
 	p.preprocess = 0.3
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
@@ -276,6 +277,7 @@ static func _ring(zone: Zone, mesh: Mesh, amount: float) -> CPUParticles3D:
 	p.scale_amount_max = 1.2
 	p.scale_amount_curve = FxMaterials.linger()
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	FxBudget.count(p)
 	return p
 
 

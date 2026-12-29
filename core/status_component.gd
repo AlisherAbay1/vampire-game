@@ -33,6 +33,8 @@ func _physics_process(delta: float) -> void:
 	if not is_immobilized():
 		_rest_left -= delta
 	if _active.is_empty():
+		# Здоровому существу считать нечего: узел проснётся с первым эффектом.
+		set_physics_process(_rest_left > 0.0)
 		return
 	var expired := false
 	for kind: StatusEffect.Kind in _active.keys():
@@ -64,6 +66,7 @@ func apply(effect: StatusEffect, hit_damage: float) -> void:
 	var active := _active[effect.kind]
 	active.time_left = maxf(active.time_left, time)
 	active.power = maxf(active.power, power)
+	set_physics_process(true)
 	changed.emit()
 
 
@@ -75,6 +78,7 @@ func clear() -> void:
 ## Начинает передышку: какое-то время существо нельзя сковать.
 func rest() -> void:
 	_rest_left = control_rest
+	set_physics_process(true)
 
 
 func has(kind: StatusEffect.Kind) -> bool:

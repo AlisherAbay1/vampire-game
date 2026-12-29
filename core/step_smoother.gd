@@ -8,15 +8,22 @@ extends RefCounted
 const JUMP := 2.5
 
 var _from := Vector3.INF
+var _since := 0
+## На сколько шагов физики растянуто это перемещение.
+var _steps := 1
 
 
-## Вызывается в начале шага физики, пока тело ещё на прежнем месте.
-func begin_step(place: Vector3) -> void:
+## Вызывается в начале шага физики, пока тело ещё на прежнем месте. Кто шагает реже,
+## за раз проходит больше: steps говорит, на сколько обычных шагов это растянуть.
+func begin_step(place: Vector3, steps := 1) -> void:
 	_from = place
+	_steps = steps
+	_since = Engine.get_physics_frames()
 
 
 ## Насколько картинка сейчас отстаёт от тела, которое стоит в этом месте.
 func lag(place: Vector3) -> Vector3:
 	if _from == Vector3.INF or _from.distance_squared_to(place) > JUMP * JUMP:
 		return Vector3.ZERO
-	return (_from - place) * (1.0 - Engine.get_physics_interpolation_fraction())
+	var passed := Engine.get_physics_frames() - _since + Engine.get_physics_interpolation_fraction()
+	return (_from - place) * maxf(1.0 - passed / _steps, 0.0)

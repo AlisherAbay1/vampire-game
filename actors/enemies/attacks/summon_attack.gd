@@ -4,6 +4,8 @@ extends EnemyAttack
 
 ## Ближе этого враг считается стоящим рядом.
 const NEARBY := 22.0
+## Если во всём месте уже столько врагов, подмога не нужна.
+const EVERYWHERE := 60
 
 @export var minion: EnemyData
 @export var count := 3
@@ -26,6 +28,8 @@ func sound() -> StringName:
 
 
 func is_wanted(enemy: Enemy) -> bool:
+	if Targeting.all(enemy.get_tree()).size() >= EVERYWHERE:
+		return false
 	var here := enemy.global_position
 	return Targeting.in_radius(enemy.get_tree(), here, NEARBY).size() <= crowd_limit
 

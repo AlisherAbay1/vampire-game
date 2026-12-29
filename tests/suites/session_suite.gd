@@ -33,11 +33,9 @@ func _check_pace() -> void:
 	var packs := range(60).map(func(_i: int) -> int: return pace.pack_size(800, dice))
 	check("в разгар охоты выходят стаями", packs.max() >= 6)
 	check("передышки короче", pace.interval(800) < pace.interval(0))
-	for i in 20:
-		pace.watch_frames(20.0)
+	pace.capacity = 0.3
 	check("слабый компьютер получает толпу реже", pace.limit(800, long_ago) < limits[3])
-	for i in 60:
-		pace.watch_frames(60.0)
+	pace.capacity = 1.0
 	check("и полную, когда справляется", pace.limit(800, long_ago) == limits[3])
 
 

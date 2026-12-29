@@ -26,7 +26,7 @@ static func arc(
 
 ## Несколько разрезов вокруг точки под случайными углами.
 static func flurry(parent: Node, center: Vector3, color: Color, radius: float, amount := 5) -> void:
-	for i in amount:
+	for i in FxBudget.some(parent, center, amount):
 		var turn := Basis.from_euler(Vector3(randf() * TAU, randf() * TAU, randf() * TAU))
 		var offset := Vector3(randf_range(-1, 1), randf_range(-0.4, 0.6), randf_range(-1, 1))
 		arc(

@@ -30,6 +30,11 @@ static func burst(parent: Node, pos: Vector3, color: Color, radius: float) -> vo
 	Blast.play(parent, pos, Matter.Kind.ENERGY, color, color.lightened(0.5), radius)
 
 
+## Язычок горения, яда или кровотечения. Горит вся толпа разом, поэтому он скромный.
+static func wisp(parent: Node, pos: Vector3, color: Color, radius: float) -> void:
+	Puffs.flames(parent, pos, color, color.lightened(0.5), radius * 0.6, 0.45)
+
+
 ## Искры, которые летят во все стороны и падают.
 static func sparks(parent: Node, pos: Vector3, color: Color, radius: float) -> void:
 	var p := CPUParticles3D.new()
@@ -42,7 +47,7 @@ static func sparks(parent: Node, pos: Vector3, color: Color, radius: float) -> v
 	p.initial_velocity_max = radius * 4.5 + 2.0
 	p.gravity = Vector3.DOWN * 12.0
 	_shrinking(p)
-	_play_once(p, parent, pos)
+	_play_once(p, parent, pos, true)
 
 
 ## Короткая вспышка света, которая освещает стены вокруг.
@@ -128,7 +133,7 @@ static func dust(parent: Node, pos: Vector3, radius: float, color: Color) -> voi
 	p.initial_velocity_max = 2.2
 	p.gravity = Vector3.UP * 0.6
 	p.scale_amount_curve = FxMaterials.swell()
-	_play_once(p, parent, pos + Vector3.UP * 0.3)
+	_play_once(p, parent, pos + Vector3.UP * 0.3, true)
 
 
 ## Столб света от земли вверх.
@@ -161,7 +166,8 @@ static func blood(parent: Node3D, pos: Vector3, push: Vector3, color: Color, amo
 	drops.scale_amount_max = 1.3
 	_shrinking(drops)
 	_play_once(drops, parent, pos)
-	BloodStain.spill(parent, pos + along * randf_range(0.2, 1.2), color, amount)
+	if FxBudget.is_generous(parent, pos):
+		BloodStain.spill(parent, pos + along * randf_range(0.2, 1.2), color, amount)
 
 
 ## Разлетающиеся капли.
@@ -190,11 +196,6 @@ static func _shrinking(p: CPUParticles3D) -> void:
 	p.scale_amount_curve = FxMaterials.shrink()
 
 
-static func _play_once(p: CPUParticles3D, parent: Node, pos: Vector3) -> void:
-	p.one_shot = true
+static func _play_once(p: CPUParticles3D, parent: Node, pos: Vector3, is_minor := false) -> void:
 	p.explosiveness = 0.95
-	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(p)
-	p.global_position = pos
-	p.finished.connect(p.queue_free)
-	p.emitting = true
+	FxBudget.launch(p, parent, pos, is_minor)

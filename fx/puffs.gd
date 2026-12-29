@@ -7,6 +7,8 @@ const FLAME := preload("res://assets/fx/flame.png")
 const SMOKE := preload("res://assets/fx/smoke.png")
 ## Больше частиц в одной вспышке глаз не различит.
 const MAX_AMOUNT := 48
+## Дым и пламя мягкие: тридцати кадров в секунду им хватает.
+const SOFT_FPS := 30
 
 
 static func flame_mesh(size: float, color: Color, accent: Color, energy := 1.35) -> Mesh:
@@ -24,13 +26,13 @@ static func flames(
 ) -> void:
 	var p := _puff(flame_mesh(radius * 1.05, color, accent), radius * 6.0 + 6.0, time)
 	p.emission_sphere_radius = radius * 0.4
+	p.explosiveness = 0.9
 	p.initial_velocity_min = radius * 0.5
 	p.initial_velocity_max = radius * 1.7
 	p.gravity = Vector3.UP * radius * 1.6
 	p.angle_min = -35.0
 	p.angle_max = 35.0
-	p.explosiveness = 0.88
-	_start(p, parent, pos)
+	FxBudget.launch(p, parent, pos)
 
 
 ## Клубы дыма, пыли или тумана. rise: как быстро поднимаются.
@@ -45,11 +47,12 @@ static func cloud(
 ) -> void:
 	var p := _puff(smoke_mesh(radius * 1.1, color, density), radius * 3.0 + 5.0, time)
 	p.emission_sphere_radius = radius * 0.5
+	p.explosiveness = 0.9
 	p.initial_velocity_min = radius * 0.3
 	p.initial_velocity_max = radius * 0.9
 	p.gravity = Vector3.UP * rise
 	p.scale_amount_curve = FxMaterials.swell()
-	_start(p, parent, pos)
+	FxBudget.launch(p, parent, pos, true)
 
 
 ## Твёрдые обломки или капли, которые разлетаются и падают.
@@ -62,6 +65,7 @@ static func chunks(
 	p.lifetime = time
 	p.direction = Vector3.UP
 	p.spread = 80.0 if up > 0.5 else 180.0
+	p.explosiveness = 0.9
 	p.initial_velocity_min = force * 0.45
 	p.initial_velocity_max = force
 	p.gravity = Vector3.DOWN * 16.0
@@ -71,7 +75,7 @@ static func chunks(
 	p.scale_amount_min = 0.4
 	p.scale_amount_max = 1.2
 	p.scale_amount_curve = FxMaterials.linger()
-	_start(p, parent, pos)
+	FxBudget.launch(p, parent, pos)
 
 
 ## Струи: капли, вытянутые по полёту.
@@ -85,13 +89,14 @@ static func spray(
 	p.lifetime = 0.75
 	p.direction = dir
 	p.spread = 58.0
+	p.explosiveness = 0.9
 	p.initial_velocity_min = force * 0.4
 	p.initial_velocity_max = force
 	p.gravity = Vector3.DOWN * 15.0
 	p.scale_amount_min = 0.5
 	p.scale_amount_max = 1.5
 	p.scale_amount_curve = FxMaterials.linger()
-	_start(p, parent, pos)
+	FxBudget.launch(p, parent, pos)
 
 
 ## Шлейф за летящим телом: частицы остаются там, где оно прошло.
@@ -109,6 +114,7 @@ static func trail(mesh: Mesh, amount: int, time: float, spread := 0.1) -> CPUPar
 static func _puff(mesh: Mesh, amount: float, time: float) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.mesh = mesh
+	p.fixed_fps = SOFT_FPS
 	p.amount = clampi(int(amount), 5, MAX_AMOUNT)
 	p.lifetime = time
 	p.lifetime_randomness = 0.3
@@ -121,16 +127,6 @@ static func _puff(mesh: Mesh, amount: float, time: float) -> CPUParticles3D:
 	p.gravity = Vector3.ZERO
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return p
-
-
-static func _start(p: CPUParticles3D, parent: Node, pos: Vector3) -> void:
-	p.one_shot = true
-	p.explosiveness = maxf(p.explosiveness, 0.9)
-	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(p)
-	p.global_position = pos
-	p.finished.connect(p.queue_free)
-	p.emitting = true
 
 
 static func _sheet_mesh(

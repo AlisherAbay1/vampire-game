@@ -12,12 +12,9 @@ static func drain(parent: Node, from: Vector3, target: Node3D, color: Color, tim
 	var mat := FxMaterials.glow(color, 4.0)
 	# Тот, к кому течёт кровь, может погибнуть раньше, чем она дотечёт.
 	var goal: WeakRef = weakref(target)
-	for i in 10:
-		var orb := MeshInstance3D.new()
-		orb.mesh = FxMaterials.ball()
+	for i in FxBudget.some(parent, from, 10):
+		var orb := Fx.part(parent, FxMaterials.pebble(), mat)
 		orb.scale = Vector3.ONE * SPARK_SIZE
-		orb.material_override = mat
-		parent.add_child(orb)
 		var start := (
 			from + Vector3(randf_range(-0.4, 0.4), randf_range(-0.5, 0.5), randf_range(-0.4, 0.4))
 		)
@@ -44,12 +41,9 @@ static func ice_wave(
 	for i in 34:
 		var distance := randf_range(1.5, reach)
 		var dir := forward.rotated(Vector3.UP, randf_range(-spread, spread))
-		var spike := MeshInstance3D.new()
 		var width := randf_range(0.3, 0.7)
 		var height := randf_range(0.8, 2.6)
-		spike.mesh = FxMaterials.spike()
-		spike.material_override = mat
-		parent.add_child(spike)
+		var spike := Fx.part(parent, FxMaterials.spike(), mat)
 		spike.global_position = pos + dir * distance + Vector3.DOWN * height * 0.5
 		spike.rotation = Vector3(randf_range(-0.4, 0.4), randf() * TAU, randf_range(-0.4, 0.4))
 		spike.scale = Vector3(width, height, width)
@@ -64,16 +58,14 @@ static func ice_wave(
 ## Шипы, пронзающие землю внутри круга.
 static func spikes(parent: Node, pos: Vector3, color: Color, radius: float) -> void:
 	var mat := FxMaterials.rock(color)
-	for i in 9:
-		var away := sqrt(i / 9.0) * radius * 0.85
+	var amount := maxi(FxBudget.some(parent, pos, 9), 3)
+	for i in amount:
+		var away := sqrt(float(i) / amount) * radius * 0.85
 		var at := pos + Vector3(cos(i * 2.4), 0, sin(i * 2.4)) * away
 		if FxMaterials.blocks_view(parent, at):
 			continue
 		var height := randf_range(1.4, 2.6) * (1.3 - away / radius * 0.5)
-		var spike := MeshInstance3D.new()
-		spike.mesh = FxMaterials.spike()
-		spike.material_override = mat
-		parent.add_child(spike)
+		var spike := Fx.part(parent, FxMaterials.spike(), mat)
 		spike.global_position = at + Vector3.DOWN * height * 0.5
 		spike.rotation = Vector3(randf_range(-0.25, 0.25), randf() * TAU, randf_range(-0.25, 0.25))
 		spike.scale = Vector3(height * 0.3, height, height * 0.3)
@@ -106,9 +98,7 @@ static func streak(
 
 ## Песок стягивается вокруг тела и сжимается.
 static func coffin(victim: Enemy, color: Color, time: float) -> void:
-	var shell := MeshInstance3D.new()
-	shell.mesh = FxMaterials.ball()
-	shell.material_override = FxMaterials.stone(color)
+	var shell := Fx.part(victim, FxMaterials.ball(), FxMaterials.stone(color))
 	# Песок летит к телу со всех сторон.
 	var sand := Puffs.trail(Puffs.smoke_mesh(1.3, color, 0.7), 26, 0.6)
 	sand.local_coords = true
@@ -122,7 +112,6 @@ static func coffin(victim: Enemy, color: Color, time: float) -> void:
 	var height := victim.data.height
 	shell.position.y = height * 0.5
 	shell.scale = Vector3(height, height, height) * 1.3
-	victim.add_child(shell)
 	Fx.dust(victim.get_parent(), victim.global_position, 1.2 + victim.data.radius, color)
 	var girth := victim.data.radius * 2.0 + 0.5
 	var tween := shell.create_tween()

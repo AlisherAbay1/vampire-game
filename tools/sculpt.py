@@ -12,6 +12,8 @@ import numpy as np
 from scipy.ndimage import map_coordinates
 from skimage.measure import marching_cubes
 
+import pack_model
+
 _NOISE = np.random.RandomState(3).rand(32, 32, 32).astype(np.float32)
 
 
@@ -385,6 +387,7 @@ class Model:
             parts.append((v, n, t, c, full, mat, None, True, np.zeros(len(v))))
         path = f"{folder}/{self.name}.glb"
         self._write(path, parts)
+        pack_model.pack(path)
         print(f"{self.name}: {sum(len(p[2]) for p in parts)} треугольников", flush=True)
 
     def _write(self, path, parts):

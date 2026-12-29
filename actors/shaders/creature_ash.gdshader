@@ -3,5 +3,5 @@ shader_type spatial;
 render_mode cull_disabled;
 
 #define ASH
-uniform float burnt = 0.0;
+instance uniform float burnt = 0.0;
 #include "creature.gdshaderinc"

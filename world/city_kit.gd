@@ -63,6 +63,19 @@ func finish() -> void:
 			near.visibility_range_end_margin = DETAIL_MARGIN
 			far.visibility_range_begin = DETAIL_DISTANCE + _reach
 			far.visibility_range_begin_margin = DETAIL_MARGIN
+			_simplify_shadow(near, far)
+
+
+## Тень рисуется несколько раз за кадр, а граней в ней не видно: её отбрасывают простые детали.
+func _simplify_shadow(near: MultiMeshInstance3D, far: MultiMeshInstance3D) -> void:
+	var shade := MultiMeshInstance3D.new()
+	shade.multimesh = far.multimesh
+	shade.material_override = far.material_override
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	shade.visibility_range_end = near.visibility_range_end
+	near.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_parent.add_child(shade)
 
 
 ## Узел, где стоит всё место.

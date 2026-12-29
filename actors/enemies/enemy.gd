@@ -31,9 +31,9 @@ var attack_cooldown := 0.0
 ## На сколько метров ушёл под землю по своей воле.
 var sunk := 0.0
 
-## Время шагов, пропущенных за спиной у вампира.
+## Время и число шагов, пропущенных вдали или за спиной у вампира.
 var _owed := 0.0
-var _parity := randi() % 2
+var _rested := randi() % 2
 ## Сколько ещё продержится призрак. У настоящих врагов бесконечность.
 var _haunting_left := INF
 var _inspired_left := 0.0
@@ -63,10 +63,10 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	model.begin_step()
 	if _may_skip_step():
-		_owed = delta
+		_owed += delta
 		return
+	model.begin_step()
 	delta += _owed
 	_owed = 0.0
 	allegiance.update(delta)
@@ -241,14 +241,14 @@ func rise_from_ground() -> void:
 	Fx.pillar(get_parent(), global_position, glow, data.color, 0.9 + data.radius, 7.0)
 
 
-## Кого не видно, тот шагает через кадр, зато сразу за двоих. Толпа вокруг вампира
+## Кто далеко или за спиной, шагает реже, зато сразу за двоих или троих. Толпа вокруг вампира
 ## стоит процессору вдвое меньше, а сам он ничего не замечает.
 func _may_skip_step() -> bool:
-	return (
-		_owed == 0.0
-		and model.is_out_of_sight()
-		and (Engine.get_physics_frames() + _parity) % 2 == 0
-	)
+	_rested += 1
+	if _rested < model.stride():
+		return true
+	_rested = 0
+	return false
 
 
 ## Что существо делает по собственной воле раньше любого состояния. Нужно боссам.
@@ -258,6 +258,8 @@ func _react() -> void:
 
 ## Трясина затягивает, а воскрешённый поднимается из-под земли.
 func _sink(delta: float) -> void:
+	if sunk == 0.0 and model.position.y == 0.0 and not status.has(StatusEffect.Kind.MIRE):
+		return
 	var depth := sunk * data.height
 	if status.has(StatusEffect.Kind.MIRE):
 		depth = maxf(depth, data.height * MIRE_DEPTH)

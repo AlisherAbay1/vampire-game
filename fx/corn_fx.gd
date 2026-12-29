@@ -85,7 +85,6 @@ static func popcorn(parent: Node, pos: Vector3, radius: float) -> void:
 	flakes.mesh = popcorn_mesh()
 	flakes.amount = int(clampf(radius * 14.0, 16.0, 60.0))
 	flakes.lifetime = 1.1
-	flakes.one_shot = true
 	flakes.explosiveness = 0.95
 	flakes.direction = Vector3.UP
 	flakes.spread = 75.0
@@ -96,11 +95,7 @@ static func popcorn(parent: Node, pos: Vector3, radius: float) -> void:
 	flakes.scale_amount_min = 0.2
 	flakes.scale_amount_max = 0.5
 	flakes.scale_amount_curve = FxMaterials.shrink()
-	flakes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(flakes)
-	flakes.global_position = pos + Vector3.UP * 0.4
-	flakes.emitting = true
-	flakes.finished.connect(flakes.queue_free)
+	FxBudget.launch(flakes, parent, pos + Vector3.UP * 0.4)
 
 
 ## Стебель с тремя початками, корнем в начале координат.

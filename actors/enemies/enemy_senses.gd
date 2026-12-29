@@ -10,25 +10,30 @@ static var _dice := RandomNumberGenerator.new()
 ## Сколько ещё перезаряжается каждая из редких атак.
 var _spent: Dictionary[EnemyAttack, float] = {}
 
-var _glance_left := 0.0
+var _glance_again := 0
 var _sees := false
 var _glanced_at: Actor
 
 @onready var _body: Enemy = owner
 
 
+func _ready() -> void:
+	set_physics_process(false)
+
+
 func _physics_process(delta: float) -> void:
-	_glance_left -= delta
 	for attack: EnemyAttack in _spent.keys():
 		_spent[attack] -= delta
 		if _spent[attack] <= 0.0:
 			_spent.erase(attack)
+	set_physics_process(not _spent.is_empty())
 
 
 ## Редкая атака уходит на перезарядку.
 func spend(attack: EnemyAttack) -> void:
 	if attack.recharge > 0.0:
 		_spent[attack] = attack.recharge
+		set_physics_process(true)
 
 
 func to_target() -> Vector3:
@@ -52,8 +57,9 @@ func target_point() -> Vector3:
 
 ## Спрашивают на каждую дальнюю атаку, поэтому ответ недолго помнится.
 func sees_target() -> bool:
-	if _glance_left <= 0.0 or not is_same(_glanced_at, _body.target):
-		_glance_left = GLANCE_TIME
+	var now := Engine.get_physics_frames()
+	if now >= _glance_again or not is_same(_glanced_at, _body.target):
+		_glance_again = now + int(GLANCE_TIME * Engine.physics_ticks_per_second)
 		_glanced_at = _body.target
 		var from := _body.global_position + Vector3.UP * minf(_body.data.height * 0.75, 2.2)
 		_sees = Targeting.is_clear(_body.get_world_3d(), from, target_point())

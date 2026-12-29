@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://ui/menu/pause_controller.gd" id="1"]
 [ext_resource type="Script" path="res://world/city.gd" id="2"]
@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://session/run.gd" id="17"]
 [ext_resource type="Script" path="res://session/hunt_director.gd" id="18"]
 [ext_resource type="Script" path="res://world/fall_guard.gd" id="19"]
+[ext_resource type="Script" path="res://session/steadiness.gd" id="20"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("17")
@@ -32,7 +33,9 @@ player = NodePath("../Player")
 [node name="Light" type="DirectionalLight3D" parent="Atmosphere"]
 transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 40, 0)
 shadow_enabled = true
-directional_shadow_max_distance = 80.0
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.2
+directional_shadow_max_distance = 60.0
 
 [node name="Weather" type="CPUParticles3D" parent="Atmosphere"]
 script = ExtResource("12")
@@ -61,6 +64,11 @@ script = ExtResource("18")
 session = NodePath("../Session")
 spawner = NodePath("../Spawner")
 player = NodePath("../Player")
+
+[node name="Steadiness" type="Node" parent="." node_paths=PackedStringArray("atmosphere", "director")]
+script = ExtResource("20")
+atmosphere = NodePath("../Atmosphere")
+director = NodePath("../Director")
 
 [node name="FallGuard" type="Node" parent="." node_paths=PackedStringArray("city")]
 script = ExtResource("19")

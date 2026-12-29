@@ -1,29 +1,29 @@
 class_name Lightning
-## Разряды: ломаная жила с заревом и ответвлениями.
+## Разряды: ломаная жила с заревом и ответвлениями. Нитей заготовлено по нескольку на каждую
+## длину: молнии бьют десятками в секунду, и гнуть каждую заново слишком долго.
 
 const SHADER := preload("res://fx/shaders/bolt.gdshader")
 ## Зарево шире самой жилы во столько раз.
 const HALO := 5.0
 const STEP := 0.7
+## Длины заготовок, метров. Нить растягивается до нужной длины от ближайшей.
+const LENGTHS: Array[float] = [1.5, 3.0, 6.0, 12.0, 24.0, 70.0]
+const VARIANTS := 5
 
 
 static func strike(
 	parent: Node, from: Vector3, to: Vector3, color: Color, width := 0.07, time := 0.22
 ) -> void:
+	var length := from.distance_to(to)
+	if length < 0.05 or FxBudget.share(parent, (from + to) * 0.5) <= 0.0:
+		return
 	var mat := FxMaterials.two_color(SHADER, color, color, 2.6)
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var camera := parent.get_viewport().get_camera_3d()
-	var eye := camera.global_position if camera else from + Vector3.UP
-	var line := _path(from, to)
-	_ribbon(surface, line, width * HALO, eye)
-	for i in clampi(line.size() / 5, 1, 4):
-		var root := line[randi_range(1, line.size() - 2)]
-		var away := (to - from).length() * randf_range(0.12, 0.3)
-		var turn := Vector3(randf_range(-1, 1), randf_range(-1, 0.6), randf_range(-1, 1))
-		var tip := root + ((to - from).normalized() * 0.6 + turn).normalized() * minf(away, 4.0)
-		_ribbon(surface, _path(root, tip), width * HALO * 0.5, eye)
-	var node := Fx.prop(parent, surface.commit(), mat, Vector3.ZERO)
+	mat.set_shader_parameter(&"width", width * HALO)
+	var node := Fx.prop(parent, _thread(length), mat, from)
+	var way := (to - from) / length
+	var up := Vector3.RIGHT if absf(way.y) > 0.95 else Vector3.UP
+	node.basis = Basis.looking_at(way, up) * Basis.from_scale(Vector3(1, 1, length))
+	node.extra_cull_margin = 1.0
 	var tween := node.create_tween()
 	tween.tween_method(Fx.fader(mat), 1.0, 0.55, time * 0.3)
 	tween.tween_method(Fx.fader(mat), 1.0, 0.0, time * 0.7)
@@ -32,10 +32,35 @@ static func strike(
 
 ## Короткие разряды во все стороны от точки.
 static func crackle(parent: Node, at: Vector3, color: Color, radius: float, amount := 5) -> void:
-	for i in amount:
+	for i in FxBudget.some(parent, at, amount):
 		var dir := Vector3(randf_range(-1, 1), randf_range(-0.4, 1), randf_range(-1, 1))
 		var tip := at + dir.normalized() * radius * randf_range(0.6, 1.1)
 		strike(parent, at, tip, color, 0.045, randf_range(0.15, 0.35))
+
+
+## Нить единичной длины вдоль -Z с изломами в метрах.
+static func _thread(length: float) -> Mesh:
+	var nominal := LENGTHS[-1]
+	for candidate in LENGTHS:
+		if length <= candidate * 1.4:
+			nominal = candidate
+			break
+	return FxMaterials.cached([&"bolt", nominal, randi() % VARIANTS], _spin.bind(nominal))
+
+
+static func _spin(length: float) -> Mesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var tip := Vector3.FORWARD * length
+	var line := _path(Vector3.ZERO, tip)
+	_lay(surface, line, 1.0, length)
+	for i in clampi(line.size() / 5, 1, 4):
+		var root := line[randi_range(1, line.size() - 2)]
+		var away := length * randf_range(0.12, 0.3)
+		var turn := Vector3(randf_range(-1, 1), randf_range(-1, 0.6), randf_range(-1, 1))
+		var end := root + (Vector3.FORWARD * 0.6 + turn).normalized() * minf(away, 4.0)
+		_lay(surface, _path(root, end), 0.5, length)
+	return surface.commit()
 
 
 static func _path(from: Vector3, to: Vector3) -> PackedVector3Array:
@@ -55,16 +80,11 @@ static func _path(from: Vector3, to: Vector3) -> PackedVector3Array:
 	return points
 
 
-## Лента лицом к камере. К концу сужается.
-static func _ribbon(
-	surface: SurfaceTool, points: PackedVector3Array, width: float, eye: Vector3
+## Лента без ширины: оба края лежат на нити, разводит их шейдер. К концу сужается.
+static func _lay(
+	surface: SurfaceTool, points: PackedVector3Array, girth: float, length: float
 ) -> void:
-	var edges: Array[Vector3] = []
 	var last := points.size() - 1
-	for i in points.size():
-		var along := points[mini(i + 1, last)] - points[maxi(i - 1, 0)]
-		var side := along.cross(points[i] - eye).normalized()
-		edges.append(side * width * lerpf(1.0, 0.45, float(i) / last))
 	for i in last:
 		for corner: Vector2i in [
 			Vector2i(0, 0),
@@ -75,5 +95,9 @@ static func _ribbon(
 			Vector2i(1, 0)
 		]:
 			var at := i + corner.x
-			surface.set_uv(Vector2(float(at) / last, corner.y))
-			surface.add_vertex(points[at] + edges[at] * (corner.y * 2.0 - 1.0))
+			var along := points[mini(at + 1, last)] - points[maxi(at - 1, 0)]
+			var share := float(at) / last
+			surface.set_normal(along.normalized())
+			surface.set_uv(Vector2(share, corner.y))
+			surface.set_uv2(Vector2(girth * lerpf(1.0, 0.45, share), 0))
+			surface.add_vertex(points[at] * Vector3(1, 1, 1.0 / length))

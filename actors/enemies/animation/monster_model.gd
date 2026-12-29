@@ -10,9 +10,16 @@ const HUMAN_HEIGHT := 1.85
 const FAR := 30.0
 const VERY_FAR := 55.0
 const BEHIND_MARGIN := 1.5
+const SLOWEST := 4
+## Дальше этого вместо подробной фигуры видна простая. Обратно подробная возвращается чуть ближе,
+## чтобы тварь на границе не мигала.
+const SIMPLE := 26.0
+const SIMPLE_MARGIN := 0.88
 ## В толпе больше этой границы сдвигаются к камере, но не дальше этой доли.
-const CROWD := 24.0
-const NEAREST_SHARE := 0.4
+const CROWD := 18.0
+const NEAREST_SHARE := 0.3
+## Простая фигура ближе этой доли своей границы не появляется: подмену было бы видно.
+const NEAREST_SIMPLE := 0.42
 ## Время, за которое тело сгорает в пепел.
 const ASH_TIME := 0.9
 
@@ -39,12 +46,12 @@ var _hips_rest := Vector3.ZERO
 var _kneel := 0.0
 var _frozen := false
 var _hold := 0.0
-var _skipped := 0.0
-## Соседи считают кости в разные кадры.
-var _turn := randi() % 4
+## Начало случайное: соседи считают кости в разные кадры.
+var _skipped := randf() * 0.06
 ## Раз во сколько кадров двигать кости.
 var _step := 1
 var _hidden := false
+var _is_far := false
 
 ## Пружина отдачи: x наклон назад, y в сторону.
 var _recoil := Vector2.ZERO
@@ -59,24 +66,26 @@ func _ready() -> void:
 	set_process(false)
 
 
-## Монитор бывает быстрее физики: между её шагами тело плывёт, а не скачет.
+## Монитор бывает быстрее физики, а дальние шагают через кадр: между шагами тело плывёт.
 func _process(_delta: float) -> void:
 	_figure.global_position = global_position + _smoother.lag(global_position)
 
 
-## Хозяин начинает шаг. Вдали и за спиной плавность не разглядеть.
+## Хозяин начинает шаг. За спиной у игрока плавность не нужна.
 func begin_step() -> void:
-	_smoother.begin_step(global_position)
+	_smoother.begin_step(global_position, stride())
 	_step = _frame_step()
-	var seen := _step == 1
-	if seen != is_processing():
-		set_process(seen)
+	if _hidden == is_processing():
+		set_process(not _hidden)
 		_figure.position = Vector3.ZERO
 
 
-## Существо за спиной у игрока или на другом конце места.
-func is_out_of_sight() -> bool:
-	return _hidden
+## Раз во сколько шагов физики хозяину достаточно думать и двигаться: вблизи каждый,
+## поодаль и за спиной у игрока через один, а кто далеко за спиной, ещё реже.
+func stride() -> int:
+	if _step == 1:
+		return 1
+	return 3 if _hidden and _is_far else 2
 
 
 func setup(data: EnemyData) -> void:
@@ -89,7 +98,7 @@ func setup(data: EnemyData) -> void:
 	add_child(instance)
 	_figure = instance
 	_skeleton = instance.find_children("*", "Skeleton3D", true, false)[0]
-	_skin = MonsterSkin.new(instance.find_children("*", "MeshInstance3D", true, false)[0])
+	_skin = MonsterSkin.new(_skeleton.get_node("Body"), _skeleton.get_node("Far"))
 	_bones.clear()
 	for i in _skeleton.get_bone_count():
 		_bones[_skeleton.get_bone_name(i)] = i
@@ -185,7 +194,7 @@ func animate(speed: float, delta: float) -> void:
 	if _frozen or _skeleton == null:
 		return
 	_skipped += delta
-	if (Engine.get_physics_frames() + _turn) % _step != 0:
+	if _skipped < (_step - 0.5) * get_physics_process_delta_time():
 		return
 	delta = _skipped
 	_skipped = 0.0
@@ -214,11 +223,14 @@ func _frame_step() -> int:
 	var distance := to.length()
 	var share := CROWD / maxf(Targeting.all(get_tree()).size(), CROWD)
 	share = maxf(share, NEAREST_SHARE)
-	_skin.cast_shadow(distance < VERY_FAR * share)
+	_is_far = distance > VERY_FAR * share
+	_skin.cast_shadow(not _is_far)
+	var edge := SIMPLE * maxf(share, NEAREST_SIMPLE) * maxf(_size, 1.0)
+	_skin.simplify(distance > (edge * SIMPLE_MARGIN if _skin.is_simple() else edge))
 	_hidden = to.dot(-camera.global_basis.z) < -BEHIND_MARGIN or distance > VERY_FAR
 	if _hidden:
-		return 4
-	return 4 if distance > VERY_FAR * share else 2 if distance > FAR * share else 1
+		return SLOWEST
+	return SLOWEST if _is_far else 2 if distance > FAR * share else 1
 
 
 func _advance(speed: float, delta: float) -> void:

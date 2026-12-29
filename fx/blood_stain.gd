@@ -4,8 +4,12 @@ extends MeshInstance3D
 
 const LIMIT := 70
 const DRY_TIME := 25.0
+## Кровь сохнет медленно: чаще обновлять семьдесят пятен незачем.
+const DRY_STEP := 0.25
 
 static var _stains: Array[BloodStain] = []
+
+var _dryness := 0.0
 
 
 static func spill(parent: Node3D, near: Vector3, color: Color, amount: float) -> void:
@@ -34,11 +38,22 @@ func _exit_tree() -> void:
 
 func _spread(mat: ShaderMaterial) -> void:
 	var set_size := func(share: float) -> void: mat.set_shader_parameter(&"spread", share)
-	var set_dry := func(share: float) -> void: mat.set_shader_parameter(&"dry", share)
 	var tween := create_tween()
 	tween.tween_interval(0.15)
 	tween.tween_method(set_size, 0.0, 1.0, 0.5).set_ease(Tween.EASE_OUT).set_trans(
 		Tween.TRANS_CUBIC
 	)
-	tween.tween_method(set_dry, 0.0, 1.0, DRY_TIME)
-	tween.tween_callback(queue_free)
+	tween.tween_callback(_start_drying.bind(mat))
+
+
+func _start_drying(mat: ShaderMaterial) -> void:
+	var tween := create_tween().set_loops()
+	tween.tween_interval(DRY_STEP)
+	tween.tween_callback(_dry.bind(mat))
+
+
+func _dry(mat: ShaderMaterial) -> void:
+	_dryness += DRY_STEP / DRY_TIME
+	mat.set_shader_parameter(&"dry", minf(_dryness, 1.0))
+	if _dryness >= 1.0:
+		queue_free()

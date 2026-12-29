@@ -1,5 +1,6 @@
 // Поверхность живых существ и их доспехов. Мелкий рельеф рисуется по координатам
 // модели в покое (UV и UV2), поэтому поры и царапины не плывут при движении.
+// Вся тварь это один материал: чем покрыта каждая точка, говорит прозрачность цвета вершины.
 // Подключается из creature.gdshader и creature_ash.gdshader.
 
 const int SKIN = 0;
@@ -10,14 +11,22 @@ const int BONE = 4;
 const int STONE = 5;
 const int ICE = 6;
 const int JELLY = 7;
+const int GLOW = 8;
+// Те же доли, что в tools/pack_model.py: вид поверхности едет в прозрачности цвета вершин.
+const float STYLE_STEPS = 15.0;
+const float ROUGHNESS_OF[9] = {0.55, 0.9, 0.6, 0.38, 0.45, 0.85, 0.12, 0.08, 0.5};
+const float METALLIC_OF[9] = {0.0, 0.0, 0.0, 0.75, 0.0, 0.0, 0.1, 0.0, 0.0};
 
-uniform int style = 0;
-uniform float roughness = 0.6;
-uniform float metallic = 0.0;
 // Дальше этого расстояния рельеф не виден и не считается.
 uniform float detail_distance = 26.0;
 
+varying flat int style;
+
 #include "res://shaders/noise3.gdshaderinc"
+
+void vertex() {
+	style = int(COLOR.a * STYLE_STEPS + 0.5);
+}
 
 float mottle(vec3 p) {
 	return noise(p + 40.0);
@@ -28,28 +37,28 @@ float ridge(vec3 p) {
 }
 
 // Высота рельефа в точке, в условных единицах.
-float relief(vec3 p) {
-	if (style == SKIN) {
+float relief(vec3 p, int kind) {
+	if (kind == SKIN) {
 		float folds = pow(ridge(p * vec3(16.0, 30.0, 16.0)), 5.0);
 		float veins = pow(ridge(p * 11.0 + mottle(p * 24.0) * 0.6), 14.0);
 		return mottle(p * 130.0) * 0.35 + folds * 0.7 + veins * 0.5;
 	}
-	if (style == CLOTH) {
+	if (kind == CLOTH) {
 		float weave = sin(p.x * 620.0) * sin(p.y * 620.0 + p.z * 420.0);
 		return weave * 0.18 + mottle(p * vec3(60.0, 9.0, 60.0)) * 0.9 + mottle(p * 16.0) * 0.8;
 	}
-	if (style == LEATHER) {
+	if (kind == LEATHER) {
 		return pow(ridge(p * 70.0), 3.0) * -0.8 + mottle(p * 26.0) * 0.8;
 	}
-	if (style == METAL) {
+	if (kind == METAL) {
 		float dents = mottle(p * 20.0) * 1.0;
 		float scratches = pow(ridge(p * vec3(24.0, 160.0, 90.0)), 12.0);
 		return dents - scratches * 0.7 + mottle(p * 170.0) * 0.12;
 	}
-	if (style == BONE) {
+	if (kind == BONE) {
 		return mottle(p * vec3(90.0, 14.0, 90.0)) - pow(ridge(p * 28.0), 16.0) * 1.2;
 	}
-	if (style == STONE) {
+	if (kind == STONE) {
 		return mottle(p * 22.0) * 1.4 + mottle(p * 60.0) * 0.7 - pow(ridge(p * 9.0), 14.0) * 2.0;
 	}
 	return mottle(p * 14.0) * 0.6 + pow(ridge(p * 8.0), 10.0) * 0.5;
@@ -60,7 +69,8 @@ void fragment() {
 #ifdef GHOST
 	vec2 cell = floor(mod(FRAGCOORD.xy, 4.0));
 	float lattice = fract(52.98 * fract(dot(cell, vec2(0.0671, 0.5837))));
-	if (lattice < fade) {
+	// Глаза и жилы светятся как прежде.
+	if (lattice < fade && style != GLOW) {
 		discard;
 	}
 #endif
@@ -75,12 +85,12 @@ void fragment() {
 	float distance_share = clamp(-VERTEX.z / detail_distance, 0.0, 1.0);
 	float detail = 1.0 - distance_share * distance_share;
 	float height = 0.5;
-	if (detail > 0.02) {
+	if (detail > 0.02 && style != GLOW) {
 		vec3 step_x = dFdx(p);
 		vec3 step_y = dFdy(p);
-		height = relief(p);
-		float slope_x = relief(p + step_x) - height;
-		float slope_y = relief(p + step_y) - height;
+		height = relief(p, style);
+		float slope_x = relief(p + step_x, style) - height;
+		float slope_y = relief(p + step_y, style) - height;
 		// Поворот нормали по наклону рельефа (способ Миккельсена).
 		vec3 across = cross(dFdy(VERTEX), NORMAL);
 		vec3 along = cross(NORMAL, dFdx(VERTEX));
@@ -89,7 +99,8 @@ void fragment() {
 		NORMAL = normalize(abs(area) * NORMAL - push * 0.0035 * detail);
 	}
 	float large = mottle(p * 5.0) * 0.6 + mottle(p * 13.0) * 0.4;
-	float rough = roughness;
+	float rough = ROUGHNESS_OF[style];
+	float metallic = METALLIC_OF[style];
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float rim = pow(1.0 - facing, 3.0);
 	vec3 albedo = base * (0.72 + large * 0.5);
@@ -125,20 +136,25 @@ void fragment() {
 	} else {
 		EMISSION = base * (0.1 + rim * 0.7);
 	}
-	if (style != ICE && style != JELLY) {
+	if (style < ICE) {
 		// Слабый собственный свет: тёмные твари не сливаются с ночной улицей.
 		EMISSION = albedo * (0.12 + rim * 0.4) + vec3(0.05, 0.05, 0.08) * rim;
+	}
+	if (style == GLOW) {
+		// Сила света лежит там, где у прочих поверхностей потёртость.
+		albedo = base;
+		EMISSION = base * edge;
 	}
 	ALBEDO = albedo;
 	METALLIC = style == METAL ? metallic * (1.0 - smoothstep(0.6, 0.8, large) * 0.6) : metallic;
 	ROUGHNESS = clamp(rough, 0.04, 1.0);
 	SPECULAR = 0.5;
 	// Кромка света, чтобы силуэт читался ночью.
-	RIM = 0.65;
+	RIM = style == GLOW ? 0.0 : 0.65;
 	RIM_TINT = 0.4;
 #ifdef ASH
 	float ember = smoothstep(burnt + 0.09, burnt, grain) * smoothstep(0.0, 0.1, burnt);
 	ALBEDO = mix(ALBEDO, vec3(0.02), smoothstep(0.0, 0.35, burnt));
-	EMISSION = mix(EMISSION, vec3(1.0, 0.22, 0.05) * 5.0, ember);
+	EMISSION = mix(style == GLOW ? EMISSION * (1.0 - burnt) : EMISSION, vec3(1.0, 0.22, 0.05) * 5.0, ember);
 #endif
 }

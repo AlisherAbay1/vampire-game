@@ -5,17 +5,19 @@ extends Node
 
 const GRAVITY := 20.0
 const REPATH_TIME := 0.3
+## Издали дорога меняется мало.
+const FAR_REPATH_TIME := 0.9
 ## С такой разницы высот цель считается стоящей на крыше.
 const ROOF_HEIGHT := 2.5
 const FLOAT_SPEED := 6.0
 ## С такого расстояния поворот пути считается пройденным.
 const SMALL_STEP := 0.8
 const BIG_STEP := 1.2
-## Раз в столько кадров враг проверяет, не теснят ли его соседи.
-const CROWD_FRAMES := 5
-## Раз в столько кадров враг сверяется с дорогой: вблизи и издали.
-const COURSE_FRAMES := 2
-const FAR_COURSE_FRAMES := 5
+## Раз в столько секунд враг проверяет, не теснят ли его соседи.
+const CROWD_TIME := 0.08
+## Раз в столько секунд враг сверяется с дорогой: вблизи и издали.
+const COURSE_TIME := 0.03
+const FAR_COURSE_TIME := 0.08
 const FAR := 14.0
 
 ## Скорость, которую просит текущее состояние. Сбрасывается каждый кадр.
@@ -26,9 +28,10 @@ var airborne := false
 var _repath := randf() * REPATH_TIME
 var _knockback := Vector3.ZERO
 var _climbing := false
-## Кадр, в который эта тварь пересчитывает давку: у соседей он другой.
-var _crowd_turn := randi() % CROWD_FRAMES
+## Начало случайное, чтобы соседи пересчитывали давку в разные кадры.
+var _crowd_left := randf() * CROWD_TIME
 var _crowd_push := Vector3.ZERO
+var _course_left := 0.0
 var _course := Vector3.ZERO
 
 @onready var _enemy: Enemy = owner
@@ -96,7 +99,7 @@ func approach(delta: float) -> void:
 		_:
 			dir = _path_direction(delta)
 	var flat := Vector3(dir.x, 0, dir.z)
-	flat = (flat + _separation()).limit_length(1.0)
+	flat = (flat + _separation(delta)).limit_length(1.0)
 	_enemy.face(flat, delta * 8.0)
 	wanted = Vector3(flat.x, dir.y, flat.z) * _enemy.data.speed
 
@@ -128,12 +131,14 @@ func _is_near_ground() -> bool:
 
 func _path_direction(delta: float) -> Vector3:
 	_repath -= delta
+	_course_left -= delta
 	var to := _enemy.senses.to_target()
-	var rest := COURSE_FRAMES if to.length_squared() < FAR * FAR else FAR_COURSE_FRAMES
-	if _course and (Engine.get_physics_frames() + _crowd_turn) % rest != 0:
+	var is_far := to.length_squared() > FAR * FAR
+	if _course and _course_left > 0.0:
 		return _course
+	_course_left = FAR_COURSE_TIME if is_far else COURSE_TIME
 	if _repath <= 0.0:
-		_repath = REPATH_TIME
+		_repath = FAR_REPATH_TIME if is_far else REPATH_TIME
 		_agent.target_position = _enemy.target.global_position
 	var dir := _agent.get_next_path_position() - _enemy.global_position
 	dir.y = 0.0
@@ -156,9 +161,11 @@ func _climb_rate() -> float:
 
 
 ## Чтобы толпа не слипалась в одну точку.
-func _separation() -> Vector3:
-	if Engine.get_physics_frames() % CROWD_FRAMES != _crowd_turn:
+func _separation(delta: float) -> Vector3:
+	_crowd_left -= delta
+	if _crowd_left > 0.0:
 		return _crowd_push
+	_crowd_left = CROWD_TIME
 	_crowd_push = Vector3.ZERO
 	var here := _enemy.global_position
 	var personal := 0.8 + _enemy.data.radius

@@ -4,12 +4,29 @@ extends MeshInstance3D
 
 const LENGTH := 14
 const FADE_TIME := 0.25
+## Лента каждый миг чертится заново, поэтому украшений разом не больше этого.
+const PLENTY := 24
+
+static var _count := 0
 
 var _target: Node3D
 var _width := 0.2
 var _points: PackedVector3Array = []
 var _mesh := ImmediateMesh.new()
 var _fade := 1.0
+
+
+## Не слишком ли их уже много для ещё одной, без которой можно обойтись.
+static func is_plenty() -> bool:
+	return _count >= PLENTY
+
+
+func _enter_tree() -> void:
+	_count += 1
+
+
+func _exit_tree() -> void:
+	_count -= 1
 
 
 static func create(target: Node3D, color: Color, width: float, energy := 1.6) -> Ribbon:

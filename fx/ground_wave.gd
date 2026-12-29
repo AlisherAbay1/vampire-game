@@ -25,13 +25,11 @@ func place(parent: Node, at: Vector3) -> void:
 
 
 func _ready() -> void:
-	_ring = MeshInstance3D.new()
-	_ring.mesh = FxMaterials.tube()
-	_ring.material_override = FxMaterials.glow(Color(color, 0.45), 1.5)
-	_ring.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var light := FxMaterials.glow(Color(color, 0.45), 1.5)
+	light.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_ring = Fx.part(self, FxMaterials.tube(), light)
 	_ring.position.y = HEIGHT * 0.5
 	_ring.visible = false
-	add_child(_ring)
 
 
 func _physics_process(delta: float) -> void:

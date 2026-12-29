@@ -38,11 +38,12 @@ static func create(model: PackedScene, side: float, mirrored := false) -> HandRi
 	return rig
 
 
-## То, что держат перед камерой, не бросает тень и не отсекается.
+## То, что держат перед камерой, не бросает тень, не отсекается и всегда подробно.
 static func prepare(mesh: MeshInstance3D) -> void:
 	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mesh.layers = LAYER
 	mesh.extra_cull_margin = 2.0
+	mesh.lod_bias = 3.0
 	CreatureSkin.apply(mesh)
 
 

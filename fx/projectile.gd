@@ -67,11 +67,11 @@ func _ready() -> void:
 	body.scale = full * 0.2
 	body.create_tween().tween_property(body, "scale", full, GROW_TIME)
 	var width := size * ProjectileLook.ribbon_share(self)
-	if width > 0.0:
+	if width > 0.0 and not Ribbon.is_plenty() and FxBudget.is_generous(self, global_position):
 		get_parent().add_child.call_deferred(Ribbon.create(self, color, width))
 	var trail := ProjectileLook.trail(self)
 	if trail:
-		add_child(trail)
+		FxBudget.adorn(self, trail)
 	_turn_forward()
 	# Мелочь летит десятками, свет у каждой вещи лишний.
 	if size < 0.2 or _lights >= MAX_LIGHTS:

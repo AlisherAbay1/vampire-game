@@ -18,6 +18,7 @@ func _ready() -> void:
 func rehearse() -> void:
 	session.discard()
 	director.active = false
+	$Steadiness.queue_free()
 	$Feedback.queue_free()
 	$Pause.queue_free()
 	player.set_process_unhandled_input(false)
