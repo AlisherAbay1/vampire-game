@@ -40,7 +40,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Архивы весят больше гигабайта, а нужны из них только файлы для Windows. Их и храним.
+      - name: Достать сохранённый Godot
+        id: godot
+        uses: actions/cache@v6
+        with:
+          path: |
+            ${{ runner.temp }}/godot
+            ~/AppData/Roaming/Godot/export_templates
+          key: godot-windows-${{ env.GODOT }}
+
       - name: Скачать Godot и шаблоны экспорта
+        if: steps.godot.outputs.cache-hit != 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
           base="https://github.com/godotengine/godot/releases/download/$GODOT"
@@ -54,7 +65,10 @@ jobs:
           7z x -y -bso0 -tzip "Godot_v${GODOT}_export_templates.tpz" 'templates/windows_*x86_64*' templates/version.txt
           dest="$(cygpath "$APPDATA")/Godot/export_templates/${GODOT/-/.}"
           mkdir -p "$dest" && mv templates/* "$dest/"
-          echo "GODOT_BIN=$(cygpath -m "$PWD")/Godot_v${GODOT}_win64_console.exe" >> "$GITHUB_ENV"
+          rm -r templates ./*.zip ./*.tpz
+
+      - name: Запомнить, где лежит Godot
+        run: echo "GODOT_BIN=$(cygpath -m "$RUNNER_TEMP")/godot/Godot_v${GODOT}_win64_console.exe" >> "$GITHUB_ENV"
 
       # Импорт моделей идёт больше минуты, а меняются они редко. Godot сверяет файлы сам
       # и переделывает только новое. Папка exported не хранится: экспорт каждый раз честный.
