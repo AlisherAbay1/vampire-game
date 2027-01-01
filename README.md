@@ -375,7 +375,7 @@
 | `fx` | эффекты: `matter.gd` из чего сделана сила, `blast.gd` взрывы, `puffs.gd` огонь, дым и брызги, `fx_shapes.gd` сетки предметов, `slash.gd` дуги клинков, `lightning.gd` разряды, `fx_budget.gd` общий запас частиц; файлы `*_look.gd` собирают внешность снарядов, областей, драконов и ударов с неба |
 | `ui` | интерфейс; `loading/rehearsal.gd` готовит эффекты до забега, `loading/wardrobe.gd` хранит собранные материалы |
 | `shaders` | общий шум, который подключают шейдеры |
-| `tools` | `check_layers.py` проверяет, что нижние слои не знают о верхних, `fx_textures.py` рисует кадры огня и дыма для `assets/fx`, лепка моделей (`sculpt.py` формы, `pack_model.py` складывает тварь в один кусок и делает ей простую фигуру для дали, `rigs.py` общие заготовки тел, `*_beasts.py` и `boss_*.py` сами твари) и `tools/audio` синтез звука, результат лежит в `assets` |
+| `tools` | `check_layers.py` проверяет, что нижние слои не знают о верхних, `run_checks.py` гоняет проверки собранного пакета в несколько потоков, `fx_textures.py` рисует кадры огня и дыма для `assets/fx`, лепка моделей (`sculpt.py` формы, `pack_model.py` складывает тварь в один кусок и делает ей простую фигуру для дали, `rigs.py` общие заготовки тел, `*_beasts.py` и `boss_*.py` сами твари) и `tools/audio` синтез звука, результат лежит в `assets` |
 | `tests` | проверки, по набору на каждую систему |
 
 Главные правила:
@@ -417,5 +417,7 @@ godot --headless --fixed-fps 60 --path . res://tests/test_runner.tscn
 
 ```
 godot --headless --path . --export-pack Checks build/checks.pck
-cd build && godot --headless --fixed-fps 60 --main-pack checks.pck res://tests/test_runner.tscn
+python3 tools/run_checks.py build/checks.pck --engine godot
 ```
+
+`run_checks.py` гоняет наборы в несколько процессов, по одному на ядро. Новый набор попадает туда сам из `SUITES` в `test_runner.gd`.
