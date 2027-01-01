@@ -36,7 +36,13 @@ func _physics_process(delta: float) -> void:
 		_begin()
 
 
+## Забег закрывают, и тотемы уходят вместе с ним. Рассыпаться им уже негде.
 func _exit_tree() -> void:
+	for totem in _standing():
+		totem.queue_free()
+
+
+func on_defeat(_absorbed: bool) -> void:
 	_topple()
 
 

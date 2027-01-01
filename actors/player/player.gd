@@ -9,6 +9,10 @@ signal died
 ## Опыт, который поглощённая жертва даёт каждой способности в ячейках.
 const ABSORBED_EXPERIENCE := 0.5
 
+## Сколько игровых секунд прожил в этом забеге. Считать их по номеру шага физики нельзя:
+## в замедлении шагов в секунде больше.
+var lived := 0.0
+
 @onready var health: HealthComponent = $Health
 @onready var status: StatusComponent = $Status
 @onready var buffs: BuffComponent = $Buffs
@@ -69,6 +73,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	lived += delta
 	head.begin_step()
 	if is_dead():
 		motor.stop()
@@ -139,7 +144,7 @@ func take_hit(hit: Hit) -> void:
 		angle = atan2(to.x, -to.z)
 	damaged.emit(angle)
 	# Закаляет сама рана, а не замах: иначе один огромный удар сделал бы вампира неубиваемым.
-	var wound := fortitude.soften(hit, hit.amount * body.hurt)
+	var wound := fortitude.soften(hit.amount * body.hurt, hit)
 	stats.train(PlayerStats.Kind.VITALITY, wound * 0.25)
 	health.damage(wound)
 	EventBus.player_wounded.emit(hit)
@@ -196,10 +201,11 @@ func _on_enemy_defeated(enemy: Enemy, absorbed: bool) -> void:
 	abilities.train_equipped(ABSORBED_EXPERIENCE if absorbed else 0.1)
 
 
-## Горение, яд и кровотечение ранят, пока вампира можно достать.
+## Горение, яд и кровотечение ранят, пока вампира можно достать. Крепкое тело, запас ран
+## и панцирь берегут от них так же, как от ударов.
 func _on_status_tick(damage: float, _color: Color) -> void:
 	if not is_invulnerable():
-		health.damage(damage)
+		health.damage(fortitude.soften(damage * body.hurt))
 
 
 ## Вторая жизнь срабатывает вместо смерти: о гибели тогда никто не узнаёт.

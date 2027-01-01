@@ -26,10 +26,11 @@ func is_shining() -> bool:
 	return _shining > 0.0
 
 
-func soften(amount: float, _hit: Hit) -> float:
+## Отвечает только на удары: за горение, которое ещё тлеет на боссе, вампир не в ответе.
+func soften(amount: float, hit: Hit) -> float:
 	if not is_shining():
 		return amount
-	if _answer_left <= 0.0 and is_awake():
+	if hit and _answer_left <= 0.0 and is_awake():
 		_answer_left = ANSWER_GAP
 		_answer()
 	return 0.0

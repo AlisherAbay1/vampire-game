@@ -15,6 +15,8 @@ func _ready() -> void:
 	menu.restarted.connect(_leave.bind(Router.restart))
 	menu.left.connect(_leave.bind(Router.open_menu))
 	player.died.connect(_on_died)
+	if not Router.is_watched:
+		_pause()
 
 
 func _exit_tree() -> void:

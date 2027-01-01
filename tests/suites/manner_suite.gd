@@ -13,6 +13,7 @@ func run() -> void:
 	await _every_manner_hurts()
 	await _near_miss_finds_the_enemy()
 	await _touches_work()
+	await _touches_count_game_time()
 	await _guest_waits_for_the_finisher()
 	await _guest_leaves_with_the_weapon()
 	await _beast_speaks_with_the_guest_power()
@@ -132,6 +133,24 @@ func _touches_work() -> void:
 	_touch([AbilityData.Element.SHADOW]).land(struck, 100.0, false)
 	await wait(ElementTouch.ECHO_DELAY + 0.2)
 	check("тень повторяет удар", struck.health.current < before)
+	clear_enemies()
+
+
+## Гибель босса замедляет время, и шагов физики в секунде становится больше.
+## Отдых между касаниями от этого не растягивается.
+func _touches_count_game_time() -> void:
+	await reset_stage(PLACE)
+	var enemy := _statue(front(5.0))
+	var touch := _touch([AbilityData.Element.WATER])
+	touch.land(enemy, 10.0, false)
+	await wait(ElementTouch.REST + 0.1)
+	touch.land(enemy, 10.0, false)
+	check("два касания ещё не заморозка", not enemy.status.has(StatusEffect.Kind.FREEZE))
+	Engine.physics_ticks_per_second = 240
+	await wait(ElementTouch.REST + 0.1)
+	touch.land(enemy, 10.0, false)
+	Engine.physics_ticks_per_second = 60
+	check("третье замораживает и в замедлении", enemy.status.has(StatusEffect.Kind.FREEZE))
 	clear_enemies()
 
 

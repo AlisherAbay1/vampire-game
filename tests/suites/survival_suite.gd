@@ -38,7 +38,7 @@ func _statuses() -> void:
 	]:
 		player.status.clear()
 		heal_player()
-		player.take_hit(Hit.new(10.0).with_statuses([_effect(kind, 1.0, 3.0)]))
+		player.take_hit(Hit.new(10.0).with_statuses([effect(kind, 1.0, 3.0)]))
 		var after_hit := player.health.current
 		var label: Label = tree.current_scene.get_node("Hud/Status")
 		check("%s видно на экране" % StatusEffect.TITLES[kind], label.visible)
@@ -53,7 +53,7 @@ func _slowness() -> void:
 	player.global_position = Vector3(18, 0.1, 18)
 	await wait(0.2)
 	var free := await _walked()
-	player.take_hit(Hit.new(1.0).with_statuses([_effect(StatusEffect.Kind.SLOW, 0.5, 5.0)]))
+	player.take_hit(Hit.new(1.0).with_statuses([effect(StatusEffect.Kind.SLOW, 0.5, 5.0)]))
 	var slowed := await _walked()
 	check("замедленный идёт медленнее: %.1f и %.1f м" % [slowed, free], slowed < free * 0.7)
 	player.status.clear()
@@ -123,11 +123,3 @@ func _closing() -> void:
 	var stock := Profile.blood
 	session.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
 	check("закрытое окно не съедает добычу", Profile.blood == stock + 40)
-
-
-func _effect(kind: StatusEffect.Kind, strength: float, duration: float) -> StatusEffect:
-	var effect := StatusEffect.new()
-	effect.kind = kind
-	effect.strength = strength
-	effect.duration = duration
-	return effect

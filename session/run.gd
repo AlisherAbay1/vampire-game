@@ -16,6 +16,8 @@ func _ready() -> void:
 
 ## Забег понарошку, для репетиции эффектов: без счёта, отдачи, паузы и смерти.
 func rehearse() -> void:
+	# Игрок мог отвернуться от окна ещё до начала, тогда забег уже стоит.
+	get_tree().paused = false
 	session.discard()
 	director.active = false
 	$Steadiness.queue_free()

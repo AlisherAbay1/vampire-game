@@ -70,6 +70,7 @@ func _rank_grows() -> void:
 	var masteries := tenth.boss_data.masteries.size()
 	check("десятый знает их все", tenth.data.attacks.size() == plain + masteries)
 	check("повадок не больше предела", tenth.traits.size() == TraitDeck.MOST)
+	_body_fits_the_look(tenth)
 	hit(tenth, 1e9)
 	tenth.health.damage(1e9)
 	await wait(3.0)
@@ -77,6 +78,16 @@ func _rank_grows() -> void:
 		"и помнит приёмы на второй стадии",
 		tenth.data.attacks.size() == tenth.boss_data.stages[1].attacks.size() + masteries
 	)
+
+
+## Матёрый босс крупнее первого, и попадать по нему можно всюду, где его видно.
+func _body_fits_the_look(boss: Boss) -> void:
+	var plain := boss.boss_data.stages[0]
+	var growth := boss.data.model_scale / plain.model_scale
+	var body: CapsuleShape3D = boss._collision.shape
+	check("матёрый босс крупнее (x%.2f)" % growth, growth > 1.2)
+	check("и выше телом", is_equal_approx(body.height / plain.height, growth))
+	check("и шире", is_equal_approx(body.radius / plain.radius, growth))
 
 
 func _masteries(data: BossData) -> void:
@@ -191,6 +202,40 @@ func _ritual() -> void:
 		hit(totem, 1e6)
 	var winded := func() -> bool: return boss.states.is_in(&"Winded")
 	check("разбил тотемы: босс выдохся", await wait_until(winded, 2.0))
+	await _ritual_ends_with_the_boss()
+	await _ritual_ends_with_the_run()
+
+
+func _ritual_ends_with_the_boss() -> void:
+	var ritual := RitualTrait.new()
+	var boss := await _calm_boss(ritual)
+	ritual._begin()
+	await wait(0.2)
+	boss.defeat(true)
+	check("без босса тотемы рассыпаются", _totems().is_empty())
+
+
+## Закрытый забег уносит тотемы раньше босса. Рассыпаться им уже негде.
+func _ritual_ends_with_the_run() -> void:
+	var ritual := RitualTrait.new()
+	var boss := await _calm_boss(ritual)
+	ritual._begin()
+	await wait(0.2)
+	var totems := _totems()
+	for totem: Enemy in totems:
+		totem.get_parent().remove_child(totem)
+	boss.get_parent().remove_child(boss)
+	check("тотемы закрытого забега не взрываются", totems.all(_is_standing))
+	check("а уходят вместе с ним", totems.all(_is_leaving))
+	boss.queue_free()
+
+
+func _is_standing(totem: Enemy) -> bool:
+	return totem.is_alive()
+
+
+func _is_leaving(totem: Enemy) -> bool:
+	return totem.is_queued_for_deletion()
 
 
 func _pyre() -> void:

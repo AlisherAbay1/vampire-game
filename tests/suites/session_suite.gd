@@ -16,6 +16,27 @@ func run() -> void:
 	await wait(0.5)
 	bind_scene()
 	check("R начинает заново", not player.is_dead() and player.abilities.owned.is_empty())
+	await _check_absent_player()
+
+
+## Игрок свернул окно. Забег не должен идти без него, даже если начался уже после этого.
+func _check_absent_player() -> void:
+	look_away(true)
+	check("без игрока забег встаёт на паузу", tree.paused)
+	Router.restart()
+	await wait(0.5)
+	bind_scene()
+	var menu: PauseMenu = tree.current_scene.get_node("Menu/PauseMenu")
+	check("начатый без него тоже ждёт", tree.paused and menu.visible)
+	check("и мышь свободна", Input.mouse_mode == Input.MOUSE_MODE_VISIBLE)
+	look_away(false)
+	check("сам он не продолжится", tree.paused)
+	await press(KEY_ESCAPE)
+	check("Esc возвращает в бой", not tree.paused and not menu.visible)
+	Router.restart()
+	await wait(0.5)
+	bind_scene()
+	check("при игроке забег начинается сразу", not tree.paused)
 
 
 ## Чем дальше зашёл вампир, тем гуще толпа, крупнее стаи и короче передышки.

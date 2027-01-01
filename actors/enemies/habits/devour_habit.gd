@@ -35,4 +35,4 @@ func _eat(prey: Enemy) -> void:
 	if _eaten < MOST:
 		_eaten += 1
 		body.might *= MIGHT
-		body.model.scale *= GROWTH
+		body.growth *= GROWTH

@@ -43,9 +43,9 @@ func shrugs_off(hit: Hit) -> bool:
 	return hit.blow in _resting
 
 
-## Сколько здоровья отнимет рана.
-func soften(hit: Hit, amount: float) -> float:
-	if hit.blow != 0:
+## Сколько здоровья отнимет рана. hit пустой, когда ранит горение или яд.
+func soften(amount: float, hit: Hit = null) -> float:
+	if hit and hit.blow != 0:
 		_resting[hit.blow] = REST
 	var wound := _wounds.take(amount, _player.health.maximum)
 	var blocked := minf(wound, shield)

@@ -120,3 +120,22 @@ func _can_be_cut_short() -> void:
 	check("и забег идёт", not tree.paused and Router.location == place("snow"))
 	check("второй раз её не навязывают", not Rehearsal.is_needed(place("snow")))
 	await wait(1.0)
+	await _plays_without_the_player()
+
+
+## Игрок ушёл, пока место грузилось: репетиция идёт своим чередом, а забег ждёт его на паузе.
+func _plays_without_the_player() -> void:
+	look_away(true)
+	Rehearsal.enter(tree, place("hell"))
+	var stage: Rehearsal = tree.root.get_child(-1)
+	await wait(0.5)
+	check("репетиция идёт и без игрока", not tree.paused and Sound.hushed)
+	await press(KEY_ESCAPE)
+	var is_over := func() -> bool: return not Sound.hushed
+	check("и доходит до конца", await wait_until(is_over, 1.0))
+	check("забег после неё ждёт на паузе", tree.paused)
+	await wait(1.0)
+	check("занавес меню не закрывает", not is_instance_valid(stage))
+	look_away(false)
+	await press(KEY_ESCAPE)
+	check("игрок вернулся и продолжил", not tree.paused)

@@ -15,8 +15,12 @@ func _ready() -> void:
 	status.ticked.connect(_on_status_tick)
 
 
+## Сначала решает защита, и только дошедший удар толкает, пускает кровь и накладывает эффекты.
+## Иначе заморозка сковала бы врага раньше, чем он увернулся.
 func take(hit: Hit) -> void:
-	if not _body.is_vulnerable():
+	var wound := _body.soften(hit.amount, hit) if _body.is_vulnerable() else 0.0
+	hit.is_missed = wound <= 0.0
+	if hit.is_missed:
 		return
 	for effect in hit.statuses:
 		_body.status.apply(effect, hit.amount)
@@ -24,7 +28,7 @@ func take(hit: Hit) -> void:
 	_body.model.flinch(hit.push, hit.amount / maxf(_body.health.maximum, 1.0) * 6.0)
 	_bleed(hit)
 	EventBus.enemy_hurt.emit(_body, hit)
-	_lose_health(_body.soften(hit.amount, hit))
+	_lose_health(wound)
 
 
 func _bleed(hit: Hit) -> void:

@@ -35,9 +35,9 @@ func _spawn_calm(id: String, distance: float) -> Enemy:
 	return enemy
 
 
-func _hurt(enemy: Enemy, amount: float, from: Vector3) -> float:
+func _hurt(enemy: Enemy, amount: float, from: Vector3, statuses: Array[StatusEffect] = []) -> float:
 	var before := enemy.health.current
-	enemy.take_hit(Hit.new(amount, Vector3.ZERO, from))
+	enemy.take_hit(Hit.new(amount, Vector3.ZERO, from).with_statuses(statuses))
 	return before - enemy.health.current
 
 
@@ -57,6 +57,10 @@ func _shield() -> void:
 	for i in 3:
 		_hurt(guard, guard.health.maximum * 0.3, ahead)
 	check("щит раскалывается", _hurt(guard, 40.0, ahead) > 30.0)
+	guard = await _spawn_calm("tower_guard", 6.0)
+	ahead = guard.global_position + _facing(guard) * 5.0
+	_hurt(guard, 40.0, ahead, [effect(StatusEffect.Kind.STUN)])
+	check("оглушённый щитом не закроется", _hurt(guard, 40.0, ahead) > 30.0)
 
 
 func _death_blast() -> void:
@@ -99,7 +103,9 @@ func _is_faded(enemy: Enemy) -> bool:
 func _phase() -> void:
 	var paper := await _spawn_calm("shikigami", 6.0)
 	check("сикигами становится тенью", await wait_until(_is_faded.bind(paper), 6.0))
-	check("тень не ранить", _hurt(paper, 20.0, Vector3.INF) == 0.0)
+	var burn := effect(StatusEffect.Kind.BURN)
+	check("тень не ранить", _hurt(paper, 20.0, Vector3.INF, [burn]) == 0.0)
+	check("и не поджечь", not paper.status.has(burn.kind))
 	var solid := func() -> bool: return paper.model.faded() < 0.1
 	check("и возвращается в тело", await wait_until(solid, 4.0))
 	check("тело ранить можно", _hurt(paper, 20.0, Vector3.INF) > 0.0)
@@ -135,6 +141,10 @@ func _quills() -> void:
 	_hurt(beast, 30.0, player.global_position)
 	await wait(1.5)
 	check("издали бить безопасно", not is_player_hurt())
+	beast = await _spawn_calm("behemoth", 3.6)
+	_hurt(beast, 30.0, player.global_position, [effect(StatusEffect.Kind.STUN)])
+	await wait(1.5)
+	check("оглушённый иглами не отвечает", not is_player_hurt())
 
 
 func _devour() -> void:
@@ -149,12 +159,42 @@ func _devour() -> void:
 	check("обжора съедает ослабевшего", await wait_until(fed, 4.0))
 	check("и становится сильнее", glutton.might > might)
 	check("жертвы больше нет", not is_instance_valid(prey) or not prey.is_alive())
+	var plain := enemy_data("gaki")
+	var seen := glutton.model.scale.y
+	var body: CapsuleShape3D = glutton._collision.shape
+	check("обжора вырос на глазах (x%.2f)" % seen, seen > 1.05)
+	check("и тело выросло вместе с видом", is_equal_approx(body.height / plain.height, seen))
+	check("попасть по нему теперь легче", is_equal_approx(glutton.data.radius / plain.radius, seen))
+	check("остальные обжоры прежние", spawner.spawn(plain, front(20.0)).data.height < body.height)
 
 
 func _dodge() -> void:
 	var tiger := await _spawn_calm("byakko", 7.0)
 	check("первый удар по тигру мимо", _hurt(tiger, 50.0, player.global_position) == 0.0)
 	check("второй достаёт", _hurt(tiger, 50.0, player.global_position) > 0.0)
+	for kind: StatusEffect.Kind in [
+		StatusEffect.Kind.FREEZE, StatusEffect.Kind.STUN, StatusEffect.Kind.BURN
+	]:
+		tiger = await _spawn_calm("byakko", 7.0)
+		var what: String = StatusEffect.TITLES[kind]
+		var lost := _hurt(tiger, 50.0, player.global_position, [effect(kind)])
+		check("%s увёртке не мешает" % what, lost == 0.0 and not tiger.status.has(kind))
+		_hurt(tiger, 50.0, player.global_position, [effect(kind)])
+		check("%s ложится со второго удара" % what, tiger.status.has(kind))
+	await _dodge_saves_from_touches()
+
+
+## Слияние трогает врага стихией сверх удара: мимо прошёл удар, мимо и стихия.
+func _dodge_saves_from_touches() -> void:
+	var tiger := await _spawn_calm("byakko", 7.0)
+	var fusion := AbilityFusion.combine(
+		ability_data("fire"), ability_data("ice_lances"), FusionPath.default()
+	)
+	var context := CastContext.new(player, AbilityInstance.new(fusion))
+	context.strike(tiger)
+	check("стихия слияния промахивается вместе с ударом", tiger.status.kinds().is_empty())
+	context.strike(tiger)
+	check("а попавшая остаётся", not tiger.status.kinds().is_empty())
 
 
 func _chill() -> void:
@@ -173,9 +213,21 @@ func _dive() -> void:
 	var under := func() -> bool: return worm.states.is_in(&"Buried")
 	check("червь уходит под землю", await wait_until(under, 2.0))
 	check("там его не достать", _hurt(worm, 50.0, Vector3.INF) == 0.0)
+	_nobody_aims_underground(worm)
 	check("выныривает под героем", await wait_until(is_player_hurt, 4.0))
 	await wait(0.3)
 	check("и снова уязвим", worm.is_vulnerable() and _hurt(worm, 50.0, Vector3.INF) > 0.0)
+	check("и снова под прицелом", Targeting.nearest(tree, worm.center(), 5.0) == worm)
+
+
+## Силы вампира не тратятся на того, кого под землёй всё равно не достать.
+func _nobody_aims_underground(worm: Enemy) -> void:
+	var at := worm.center()
+	var eyes := at + Vector3.UP * 4.0
+	var ray := Targeting.along_ray(player.get_world_3d(), tree, eyes, Vector3.DOWN, 10.0)
+	check("самонаводка зарывшегося не ищет", Targeting.nearest(tree, at, 5.0) == null)
+	check("прицел его не ловит", ray == null)
+	check("и взрыв не задевает", Targeting.in_radius(tree, at, 3.0).is_empty())
 
 
 func _attack_of(enemy: Enemy, kind: Script) -> EnemyAttack:

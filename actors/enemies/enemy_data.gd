@@ -81,6 +81,18 @@ func erupt(world: Node, at: Vector3, reach: float) -> void:
 		Blast.play(world, at + Vector3.UP, matter(), essence.color, essence.second_color(), radius)
 
 
+## Такое же существо, только крупнее. Тело растёт вместе с видом: иначе удары проходили бы
+## сквозь то, что видно.
+func grown(factor: float) -> EnemyData:
+	var bigger: EnemyData = duplicate()
+	bigger.essence = essence
+	bigger.accent_essence = accent_essence
+	bigger.model_scale *= factor
+	bigger.height *= factor
+	bigger.radius *= factor
+	return bigger
+
+
 func is_big() -> bool:
 	return radius >= BIG_RADIUS
 
