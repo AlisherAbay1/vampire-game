@@ -2,8 +2,8 @@
 
     python3 tools/run_checks.py build/checks.pck --engine godot --release build/vampire-game.exe
 
-Каждый набор идёт своим процессом и со своей папкой пользователя: сохранения соседей не мешают,
-а при падении сразу видно, какой набор виноват. Наборы из RELEASE_SUITES ещё раз проходят
+У каждого процесса своя папка пользователя: сохранения соседей не мешают. Долгие наборы идут
+по одному, короткие пачками, потому что сам запуск игры стоит дороже короткого набора. Наборы из RELEASE_SUITES ещё раз проходят
 на движке без отладки, то есть на самом exe. Упавшее не перезапускается, код выхода 0 значит,
 что прошло всё.
 """
@@ -26,20 +26,28 @@ LONGEST = ["rehearsal", "absorption", "boss", "session", "ability", "trophy", "f
 TROUBLE = re.compile(r"SCRIPT ERROR|Parse Error|Failed to load|ОШИБКА")
 TOTAL = re.compile(r"ИТОГ: пройдено (\d+), провалено (\d+)")
 TIMEOUT = 400
+BATCH = 4
 
 
 def suites():
     return re.findall(r"suites/(\w+)_suite\.gd", RUNNER.read_text(encoding="utf-8"))
 
 
-def run(engine, pack, suite):
-    """Возвращает вывод набора, число пройденных проверок, причину провала и секунды."""
+def batches(names):
+    """Долгие наборы по одному, остальные вперемешку пачками."""
+    short = [name for name in names if name not in LONGEST]
+    count = -(-len(short) // BATCH)
+    return [[name] for name in LONGEST if name in names] + [short[i::count] for i in range(count)]
+
+
+def run(engine, pack, names):
+    """Возвращает вывод пачки, число пройденных проверок, причину провала и секунды."""
     started = time.monotonic()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:
         log = Path(home) / "checks.log"
         # Вывод exe на Windows виден только через файл, поэтому читаем файл у всех.
         command = [engine, "--headless", "--fixed-fps", "60", "--log-file", log.as_posix()]
-        command += ["--main-pack", pack, SCENE, "--", f"--suite={suite}"]
+        command += ["--main-pack", pack, SCENE, "--", f"--suite={','.join(names)}"]
         try:
             code = subprocess.run(
                 command,
@@ -57,6 +65,8 @@ def run(engine, pack, suite):
         trouble = f"код выхода {code}"
     elif passed == 0:
         trouble = "нет итога"
+    elif set(re.findall(r"(?m)^== (\w+)", text)) != set(names):
+        trouble = "прошли не все наборы"
     else:
         found = TROUBLE.search(text)
         trouble = found.group() if found else ""
@@ -74,16 +84,18 @@ def main():
     options = parser.parse_args()
 
     pack = options.pack.resolve().as_posix()
-    queue = [("", options.engine, suite) for suite in suites()]
+    queue = [("", options.engine, names) for names in batches(suites())]
     if options.release:
         release = Path(options.release).resolve().as_posix()
-        queue += [(" на exe", release, suite) for suite in RELEASE_SUITES]
-    queue.sort(key=lambda job: LONGEST.index(job[2]) if job[2] in LONGEST else len(LONGEST))
+        queue.insert(1, (" на exe", release, RELEASE_SUITES))
 
     checks = 0
     failed = []
     with ThreadPoolExecutor(options.jobs) as pool:
-        jobs = {pool.submit(run, engine, pack, suite): suite + mark for mark, engine, suite in queue}
+        jobs = {
+            pool.submit(run, engine, pack, names): ", ".join(names) + mark
+            for mark, engine, names in queue
+        }
         for job in as_completed(jobs):
             text, passed, trouble, seconds = job.result()
             checks += passed
@@ -92,7 +104,7 @@ def main():
             if trouble:
                 failed.append(jobs[job])
                 print(text, flush=True)
-    print(f"ИТОГ: наборов {len(queue)}, проверок {checks}, провалены: {', '.join(failed) or 'нет'}")
+    print(f"ИТОГ: запусков {len(queue)}, проверок {checks}, провалены: {'; '.join(failed) or 'нет'}")
     return 1 if failed or not queue else 0
 
 

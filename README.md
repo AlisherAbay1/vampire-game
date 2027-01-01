@@ -420,4 +420,4 @@ godot --headless --path . --export-pack Checks build/checks.pck
 python3 tools/run_checks.py build/checks.pck --engine godot
 ```
 
-`run_checks.py` гоняет наборы по одному на ядро, каждый своим процессом. Новый набор попадает туда сам из `SUITES` в `test_runner.gd`.
+`run_checks.py` гоняет наборы в несколько процессов, по одному на ядро. Новый набор попадает туда сам из `SUITES` в `test_runner.gd`.
