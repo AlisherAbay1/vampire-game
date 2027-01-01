@@ -36,6 +36,14 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 
 
+## Звуковой поток читает громкость голосов, а Godot удаляет старые значения через кадр и его не ждёт:
+## если поток замрёт посреди чтения, игра вылетает. Захват замка раз в кадр дожидается чтения.
+## Ошибка движка, в 4.4.1 она есть.
+func _process(_delta: float) -> void:
+	AudioServer.lock()
+	AudioServer.unlock()
+
+
 ## Недоигранный звук держал бы файлы в памяти после выхода.
 func _exit_tree() -> void:
 	for voice in get_children():
