@@ -60,12 +60,35 @@ func _nothing_new_in_battle() -> void:
 		player.caster.cast(AbilityInstance.new(ability))
 		player.melee.attack()
 		await wait(0.3)
+	await _conquer_everything()
 	await wait(2.0)
 	tree.node_added.disconnect(_watch)
 	tree.node_removed.disconnect(_let_go)
 	tree.process_frame.disconnect(_inspect_all)
 	var few := _strangers.keys().slice(0, 3)
 	check("в бою нет незнакомых материалов: %s" % [few], _strangers.is_empty())
+
+
+## Испытания печатей, обряд у престола и сам владыка во всех обликах.
+func _conquer_everything() -> void:
+	await reset_stage(Vector3(0, 0.1, 18))
+	for district in conquest.districts:
+		_cast_now = district.data.title
+		conquest.challenge(district)
+		await wait(0.5)
+		conquest.take(district)
+		await wait(0.3)
+	_cast_now = "владыка"
+	conquest._call_overlord()
+	await wait(Conquest.DESCENT_TIME + 0.5)
+	var overlord := conquest.overlord
+	for stage in overlord.stage_count():
+		var dawn := overlord.boss_data.signatures[stage]
+		overlord.states.transition(&"Windup", {"attack": dawn})
+		await wait(5.0)
+		overlord.health.restore(1.0)
+		overlord.exhaust()
+		await wait(3.0)
 
 
 ## Новую повадку слияния легко забыть показать на репетиции.

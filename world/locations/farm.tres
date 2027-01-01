@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LocationData" load_steps=55 format=3]
+[gd_resource type="Resource" script_class="LocationData" load_steps=67 format=3]
 
 [ext_resource type="Script" path="res://world/blocks/farm/crossroad_block.gd" id="1"]
 [ext_resource type="Script" path="res://world/blocks/farm/field_block.gd" id="2"]
@@ -54,6 +54,48 @@
 [ext_resource type="Resource" path="res://actors/enemies/boss/data/hydra/hydra.tres" id="52"]
 [ext_resource type="Resource" path="res://actors/enemies/boss/data/count/count.tres" id="53"]
 [ext_resource type="Resource" path="res://actors/enemies/boss/data/clock/clock.tres" id="54"]
+[ext_resource type="Script" path="res://world/locations/district_data.gd" id="district"]
+[ext_resource type="Resource" path="res://progression/boons/claws.tres" id="boon_claws"]
+[ext_resource type="Resource" path="res://progression/boons/haste.tres" id="boon_haste"]
+[ext_resource type="Resource" path="res://progression/boons/swiftness.tres" id="boon_swiftness"]
+[ext_resource type="Resource" path="res://progression/boons/veins.tres" id="boon_veins"]
+[ext_resource type="Resource" path="res://progression/boons/vitality.tres" id="boon_vitality"]
+[ext_resource type="Resource" path="res://actors/enemies/boss/data/dawn/dawn.tres" id="overlord"]
+
+[sub_resource type="Resource" id="d1"]
+script = ExtResource("district")
+title = "Северный лабиринт"
+crossing = Vector2i(3, 3)
+trial = 5
+boon = ExtResource("boon_veins")
+
+[sub_resource type="Resource" id="d2"]
+script = ExtResource("district")
+title = "Ярмарка"
+crossing = Vector2i(6, 3)
+trial = 3
+boon = ExtResource("boon_swiftness")
+
+[sub_resource type="Resource" id="d3"]
+script = ExtResource("district")
+title = "Старая мельница"
+crossing = Vector2i(1, 5)
+trial = 1
+boon = ExtResource("boon_haste")
+
+[sub_resource type="Resource" id="d4"]
+script = ExtResource("district")
+title = "Брошенный балаган"
+crossing = Vector2i(3, 8)
+trial = 4
+boon = ExtResource("boon_vitality")
+
+[sub_resource type="Resource" id="d5"]
+script = ExtResource("district")
+title = "Южный лабиринт"
+crossing = Vector2i(6, 6)
+trial = 2
+boon = ExtResource("boon_claws")
 
 [resource]
 script = ExtResource("9")
@@ -77,3 +119,5 @@ light_energy = 0.85
 weather = 5
 roster = Array[ExtResource("13")]([ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17"), ExtResource("18"), ExtResource("19"), ExtResource("20"), ExtResource("21"), ExtResource("22"), ExtResource("23"), ExtResource("24"), ExtResource("25"), ExtResource("26"), ExtResource("27"), ExtResource("28"), ExtResource("29"), ExtResource("30"), ExtResource("31"), ExtResource("32"), ExtResource("33"), ExtResource("34"), ExtResource("35"), ExtResource("36"), ExtResource("37"), ExtResource("38"), ExtResource("39"), ExtResource("40"), ExtResource("41"), ExtResource("42"), ExtResource("43"), ExtResource("44"), ExtResource("45"), ExtResource("46"), ExtResource("47"), ExtResource("48")])
 bosses = Array[ExtResource("49")]([ExtResource("50"), ExtResource("51"), ExtResource("52"), ExtResource("53"), ExtResource("54")])
+districts = Array[ExtResource("district")]([SubResource("d1"), SubResource("d2"), SubResource("d3"), SubResource("d4"), SubResource("d5")])
+overlord = ExtResource("overlord")

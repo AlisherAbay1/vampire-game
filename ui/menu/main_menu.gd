@@ -19,7 +19,9 @@ func _ready() -> void:
 	Sound.play_music(&"menu")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	for location in LocationData.all():
-		var card := LocationCard.create(location, Profile.records.get(location.id, 0))
+		var card := LocationCard.create(
+			location, Profile.records.get(location.id, 0), Profile.conquests.get(location.id, 0)
+		)
 		card.pressed.connect(Rehearsal.enter.bind(get_tree(), location))
 		_places.add_child(card)
 	var surprise := LocationCard.create_random()
@@ -28,10 +30,20 @@ func _ready() -> void:
 	for tier: UpgradeData.Tier in TIERS:
 		_tiers.add_toggle(TIERS[tier])
 	_tiers.toggled.connect(_show_tier)
+	%PlacesHint.text = _places_hint()
 	_show_tier(_tier)
 	%Quit.pressed.connect(get_tree().quit)
 	Profile.changed.connect(_refresh)
 	_refresh()
+
+
+func _places_hint() -> String:
+	var all := LocationData.all().size()
+	if Profile.lands() == 0:
+		return "Выбери, где охотиться. Сломай пять печатей, свергни владыку, и земля станет твоей"
+	if Profile.lands() == all:
+		return "Вся ночь твоя: покорены все места"
+	return "Выбери, где охотиться. Покорено мест: %d из %d" % [Profile.lands(), all]
 
 
 func _enter_anywhere() -> void:

@@ -1,6 +1,7 @@
 class_name TrophyBanner
 extends VBoxContainer
-## Торжество победы: крупно называет силу, отнятую у босса, и рассказывает, что она умеет.
+## Торжество победы: крупно называет силу, отнятую у босса, или дар взятого района
+## и рассказывает, что это даёт.
 
 const STAY := 5.5
 
@@ -17,12 +18,19 @@ func _ready() -> void:
 
 func display(ability: AbilityInstance) -> void:
 	var data := ability.data
-	_heading.text = (
-		"Сила босса твоя" if ability.level <= Boss.TROPHY_LEVELS else "Сила босса крепнет"
+	announce(
+		"Сила босса твоя" if ability.level <= Boss.TROPHY_LEVELS else "Сила босса крепнет",
+		"%s, уровень %d" % [data.title, ability.level],
+		data.description,
+		data.color
 	)
-	_title.text = "%s, уровень %d" % [data.title, ability.level]
-	_title.modulate = data.color.lightened(0.25)
-	_story.text = data.description
+
+
+func announce(heading: String, title: String, story: String, color: Color) -> void:
+	_heading.text = heading
+	_title.text = title
+	_title.modulate = color.lightened(0.25)
+	_story.text = story
 	if _tween:
 		_tween.kill()
 	pivot_offset = size * 0.5

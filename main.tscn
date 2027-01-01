@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://ui/menu/pause_controller.gd" id="1"]
 [ext_resource type="Script" path="res://world/city.gd" id="2"]
@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://session/hunt_director.gd" id="18"]
 [ext_resource type="Script" path="res://world/fall_guard.gd" id="19"]
 [ext_resource type="Script" path="res://session/steadiness.gd" id="20"]
+[ext_resource type="Script" path="res://session/conquest/conquest.gd" id="21"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("17")
@@ -65,6 +66,14 @@ session = NodePath("../Session")
 spawner = NodePath("../Spawner")
 player = NodePath("../Player")
 
+[node name="Conquest" type="Node" parent="." node_paths=PackedStringArray("city", "player", "session", "director", "atmosphere")]
+script = ExtResource("21")
+city = NodePath("../City")
+player = NodePath("../Player")
+session = NodePath("../Session")
+director = NodePath("../Director")
+atmosphere = NodePath("../Atmosphere")
+
 [node name="Steadiness" type="Node" parent="." node_paths=PackedStringArray("atmosphere", "director")]
 script = ExtResource("20")
 atmosphere = NodePath("../Atmosphere")
@@ -74,9 +83,10 @@ director = NodePath("../Director")
 script = ExtResource("19")
 city = NodePath("../City")
 
-[node name="Hud" parent="." node_paths=PackedStringArray("player", "session") instance=ExtResource("4")]
+[node name="Hud" parent="." node_paths=PackedStringArray("player", "session", "conquest") instance=ExtResource("4")]
 player = NodePath("../Player")
 session = NodePath("../Session")
+conquest = NodePath("../Conquest")
 
 [node name="Feedback" type="Node" parent="."]
 
@@ -98,10 +108,11 @@ layer = 2
 
 [node name="PauseMenu" parent="Menu" instance=ExtResource("13")]
 
-[node name="Pause" type="Node" parent="." node_paths=PackedStringArray("menu", "grimoire", "player", "session")]
+[node name="Pause" type="Node" parent="." node_paths=PackedStringArray("menu", "grimoire", "player", "session", "conquest")]
 process_mode = 3
 script = ExtResource("1")
 menu = NodePath("../Menu/PauseMenu")
 grimoire = NodePath("../Menu/Grimoire")
 player = NodePath("../Player")
 session = NodePath("../Session")
+conquest = NodePath("../Conquest")

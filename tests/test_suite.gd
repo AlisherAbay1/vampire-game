@@ -9,6 +9,7 @@ var spawner: EnemySpawner
 var director: HuntDirector
 var session: GameSession
 var city: City
+var conquest: Conquest
 
 
 func setup(test_runner: TestRunner) -> void:
@@ -16,6 +17,7 @@ func setup(test_runner: TestRunner) -> void:
 	tree = runner.get_tree()
 	bind_scene()
 	director.active = false
+	conquest.active = false
 	clear_enemies()
 	# Трамвай сбил бы вампира посреди чужой проверки. Его проверяют отдельно.
 	for express: Express in features(Express):
@@ -29,6 +31,7 @@ func bind_scene() -> void:
 	director = run_scene.director
 	session = run_scene.session
 	city = run_scene.city
+	conquest = run_scene.conquest
 
 
 ## Где проходит проверка.
@@ -40,11 +43,11 @@ func place(id: String) -> LocationData:
 	return load("res://world/locations/%s.tres" % id)
 
 
-## Все боссы игры, каждый по одному разу, хотя многие живут в нескольких местах.
+## Все боссы игры и владыка, каждый по одному разу, хотя многие живут в нескольких местах.
 func every_boss() -> Array[BossData]:
 	var bosses: Array[BossData] = []
 	for home in LocationData.all():
-		for data in home.bosses:
+		for data: BossData in home.bosses + [home.overlord]:
 			if data not in bosses:
 				bosses.append(data)
 	return bosses

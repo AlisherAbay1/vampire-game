@@ -71,6 +71,11 @@ func is_escorting() -> bool:
 	return fights_monsters() and _body.target is Player
 
 
+## Служит до конца ночи, а не отмеренный срок.
+func is_eternal() -> bool:
+	return is_thrall and time_left == INF
+
+
 func damage_scale() -> float:
 	return power * (CHARMED_POWER if is_charmed() else 1.0)
 
@@ -88,7 +93,7 @@ func aura() -> Color:
 
 func _keep_up() -> void:
 	var master := _master()
-	if _body.global_position.distance_to(master.global_position) < LEASH:
+	if _body.data.is_rooted() or _body.global_position.distance_to(master.global_position) < LEASH:
 		return
 	var place := master.global_position + master.global_basis.z * 3.0
 	_body.global_position = Surface.below(_body.get_world_3d(), place) + Vector3.UP * 0.1

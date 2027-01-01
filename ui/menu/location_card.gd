@@ -5,13 +5,15 @@ extends Button
 const PICTURE := "res://assets/locations/%s.png"
 const SIZE := Vector2(288, 118)
 const SHADE := Color(0.02, 0.0, 0.03, 0.92)
+const MINE := Color(1.0, 0.3, 0.36)
 
 var _note: Label
+var _banner: Label
 var _record := ""
 var _description := ""
 
 
-static func create(location: LocationData, best_kills: int) -> LocationCard:
+static func create(location: LocationData, best_kills: int, conquests: int) -> LocationCard:
 	var card := LocationCard.new()
 	card._record = (
 		"Рекорд: %s побед" % Amount.brief(best_kills)
@@ -20,6 +22,8 @@ static func create(location: LocationData, best_kills: int) -> LocationCard:
 	)
 	card._description = location.description
 	card._build(PICTURE % location.id, location.title, location.color)
+	if conquests > 0:
+		card._raise_banner(conquests)
 	return card
 
 
@@ -57,7 +61,20 @@ func _build(picture_path: String, place: String, tint: Color) -> void:
 		leave.connect(_tell.bind(false))
 
 
+## Знамя в углу: эту землю вампир уже отбил.
+func _raise_banner(conquests: int) -> void:
+	_banner = _label("Покорено" if conquests == 1 else "Покорено: %d" % conquests, 15)
+	_banner.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_banner.modulate = MINE
+	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_banner.set_anchors_and_offsets_preset(PRESET_TOP_WIDE, PRESET_MODE_MINSIZE, 8)
+	add_child(_banner)
+
+
+## Описание занимает всю карточку, знамени рядом с ним нет места.
 func _tell(in_detail: bool) -> void:
+	if _banner:
+		_banner.visible = not in_detail
 	_note.text = _description if in_detail else _record
 
 

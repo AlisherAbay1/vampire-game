@@ -2,6 +2,8 @@ extends Node
 ## Профиль игрока, который переживает смерть: кровь, улучшения, рекорды и настройки.
 
 signal changed
+## Вампир получил дар до конца этой ночи.
+signal blessed(effect: UpgradeData.Effect, amount: float)
 
 ## Ползунок тянут долго, файл пишется один раз, когда его отпустят.
 const SAVE_DELAY := 0.5
@@ -10,18 +12,24 @@ const UPGRADES_PATH := "res://progression/upgrades/"
 const BACKUP := ".bak"
 const UNFINISHED := ".new"
 const BROKEN := ".broken"
+## Каждая покорённая земля платит дань: на столько больше крови с любой победы.
+const TRIBUTE := 0.1
 
 ## Собранная кровь, ею платят за улучшения.
 var blood := 0
 var levels: Dictionary[StringName, int] = {}
 ## Место -> больше всего побед за один забег.
 var records: Dictionary[StringName, int] = {}
+## Место -> сколько раз вампир сверг его владыку.
+var conquests: Dictionary[StringName, int] = {}
 var settings := {"music": 0.7, "effects": 0.9, "sensitivity": 1.0, "sharpness": 1.0}
 
 var _path := "user://profile.cfg"
 var _upgrades: Array[UpgradeData] = []
 ## Прибавки спрашивают много раз за кадр, поэтому они посчитаны заранее.
 var _bonuses: Dictionary[UpgradeData.Effect, float] = {}
+## Дары этой ночи. На диск они не попадают.
+var _tonight: Dictionary[UpgradeData.Effect, float] = {}
 var _saving: Timer
 
 
@@ -46,9 +54,20 @@ func level_of(upgrade: UpgradeData) -> int:
 	return levels.get(upgrade.id, 0)
 
 
-## Суммарная прибавка от всех купленных улучшений этого вида.
+## Суммарная прибавка этого вида: всё купленное и дары этой ночи.
 func bonus(effect: UpgradeData.Effect) -> float:
-	return _bonuses.get(effect, 0.0)
+	return _bonuses.get(effect, 0.0) + _tonight.get(effect, 0.0)
+
+
+## Забег начинается: дары прошлой ночи кончились.
+func begin_night() -> void:
+	_tonight.clear()
+
+
+## Дар до конца забега.
+func bless(effect: UpgradeData.Effect, amount: float) -> void:
+	_tonight[effect] = _tonight.get(effect, 0.0) + amount
+	blessed.emit(effect, amount)
 
 
 func can_buy(upgrade: UpgradeData) -> bool:
@@ -74,6 +93,18 @@ func bank(place: StringName, earned: int, kills: int) -> void:
 	save()
 
 
+## Владыка места свергнут.
+func conquer(place: StringName) -> void:
+	conquests[place] = conquests.get(place, 0) + 1
+	_count_bonuses()
+	save()
+
+
+## Сколько земель принадлежит вампиру.
+func lands() -> int:
+	return conquests.size()
+
+
 ## Меняет настройку сразу, а на диск кладёт чуть позже.
 func set_setting(key: String, value: float) -> void:
 	settings[key] = value
@@ -89,6 +120,7 @@ func save() -> void:
 	file.set_value("run", "blood", blood)
 	file.set_value("run", "levels", levels)
 	file.set_value("run", "records", records)
+	file.set_value("run", "conquests", conquests)
 	for key: String in settings:
 		file.set_value("settings", key, settings[key])
 	if file.save(_path + UNFINISHED) == OK:
@@ -112,6 +144,7 @@ func load_from(path: String) -> void:
 	blood = _value(file, "run", "blood", 0)
 	levels.assign(_value(file, "run", "levels", {}))
 	records.assign(_value(file, "run", "records", {}))
+	conquests.assign(_value(file, "run", "conquests", {}))
 	_count_bonuses()
 	for key: String in settings:
 		settings[key] = _value(file, "settings", key, settings[key])
@@ -150,3 +183,5 @@ func _count_bonuses() -> void:
 	for upgrade in upgrades():
 		var gain := upgrade.amount * level_of(upgrade)
 		_bonuses[upgrade.effect] = _bonuses.get(upgrade.effect, 0.0) + gain
+	var effect := UpgradeData.Effect.RICH_BLOOD
+	_bonuses[effect] = _bonuses.get(effect, 0.0) + TRIBUTE * lands()

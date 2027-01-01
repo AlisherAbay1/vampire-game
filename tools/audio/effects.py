@@ -336,6 +336,45 @@ def thunder(v):
 
 
 # Имя -> (как сделать, сколько вариантов, громкость).
+def chime(note, seconds, decay):
+    """Большой колокол: обертоны не в лад, верхние гаснут первыми."""
+    return sum(sine(note * k, seconds) * env(seconds, 0.002, decay / k) / k for k in (1, 2.0, 2.76, 4.1, 5.4))
+
+
+def trial(_v):
+    """Печать проснулась: удар колокола и свет, который разгорается."""
+    shine = moving_band(noise(1.6, 60), [700, 2400, 6200], 0.35) * np.hanning(int(1.6 * RATE))
+    x = mix((chime(293.7, 2.4, 0.8), 0, 1), (chime(440.0, 2.2, 0.6), 0.12, 0.6), (shine, 0, 0.5))
+    return reverb(x, 1.8, 0.35)
+
+
+def trial_lost(_v):
+    """Свет погас: колокол падает вниз и глохнет."""
+    fall = sine(sweep([330, 150], 1.1, 0.7), 1.1) * env(1.1, 0.005, 0.35)
+    return reverb(mix((fall, 0, 1), (boom(0.9, 61, 40), 0.25, 0.5)), 1.2, 0.3)
+
+
+def seal_broken(_v):
+    """Печать лопнула: звон осколков, удар снизу и вздох толпы."""
+    shards = mix(*((chime(f, 0.9, 0.18), 0.03 * i, 0.5) for i, f in enumerate((1240, 1660, 2090, 2490, 3320, 2790))))
+    sigh = growl([180, 240, 120], 1.6, 62, 18) * np.hanning(int(1.6 * RATE))
+    x = mix((boom(1.6, 63, 28), 0, 1), (shards, 0.02, 0.7), (band(noise(0.5, 64), 2500) * env(0.5, 0.001, 0.09), 0, 0.5), (sigh, 0.25, 0.35))
+    return reverb(x, 2.0, 0.3)
+
+
+def dawn(_v):
+    """Солнце всходит: гул растёт и светлеет."""
+    rise = moving_band(noise(2.6, 65), [180, 900, 3800], 0.5) * np.linspace(0.05, 1, int(2.6 * RATE)) ** 2
+    tone = sum(saw(f * sweep([0.5, 1.0], 2.6, 1.4), 2.6, 12) for f in (220, 277.2, 330)) * np.linspace(0, 1, int(2.6 * RATE)) ** 1.5
+    return reverb(mix((rise, 0, 1), (band(tone, 150, 2600), 0, 0.22)), 1.2, 0.25)
+
+
+def victory(_v):
+    """Земля взята: три колокола вверх и гром под ними."""
+    bells = mix(*((chime(f, 3.2, 1.0), at, g) for f, at, g in ((293.7, 0, 0.8), (370, 0.22, 0.8), (440, 0.44, 0.9), (587.3, 0.72, 1.0), (880, 0.72, 0.4))))
+    return reverb(mix((bells, 0, 1), (boom(2.0, 66, 26), 0.72, 0.9), (boom(1.2, 67, 34), 0, 0.5)), 2.6, 0.4)
+
+
 EFFECTS = {
     "claw_swing": (claw_swing, 3, 0.45), "sword_swing": (sword_swing, 3, 0.5), "heavy_swing": (heavy_swing, 2, 0.6),
     "hit_flesh": (hit_flesh, 4, 0.8), "hit_blade": (hit_blade, 3, 0.8), "hit_heavy": (hit_heavy, 2, 0.95),
@@ -351,5 +390,6 @@ EFFECTS = {
     "bounce": (bounce, 1, 0.6), "tram": (tram, 1, 0.9), "harvester": (harvester, 1, 0.9), "cart": (cart, 1, 0.85),
     "locomotive": (locomotive, 1, 0.9), "hunt": (hunt, 1, 0.9),
     "geyser": (geyser, 1, 0.7), "rumble": (rumble, 1, 0.6), "thunder": (thunder, 2, 0.8),
+    "trial": (trial, 1, 0.7), "trial_lost": (trial_lost, 1, 0.65), "seal_broken": (seal_broken, 1, 0.95), "dawn": (dawn, 1, 0.75), "victory": (victory, 1, 0.9),
     "ui_click": (ui_click, 1, 0.3), "ui_buy": (ui_buy, 1, 0.5), "fuse": (fuse, 1, 0.75),
 }

@@ -6,6 +6,7 @@ extends Node
 @export var grimoire: Grimoire
 @export var player: Player
 @export var session: GameSession
+@export var conquest: Conquest
 
 
 func _ready() -> void:
@@ -15,6 +16,7 @@ func _ready() -> void:
 	menu.restarted.connect(_leave.bind(Router.restart))
 	menu.left.connect(_leave.bind(Router.open_menu))
 	player.died.connect(_on_died)
+	conquest.won.connect(_on_won)
 	if not Router.is_watched:
 		_pause()
 
@@ -70,6 +72,13 @@ func _on_died() -> void:
 	session.finish()
 	menu.show_defeat(session)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## Победа ставит мир на паузу, но забега не кончает: охотиться можно и дальше.
+func _on_won() -> void:
+	grimoire.close()
+	menu.show_victory(session)
+	_freeze()
 
 
 ## Кровь, собранная за забег, не пропадает, даже если выйти раньше.

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BoonData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/boon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Кровь земли"
+summary = "+80 к запасу здоровья"
+effect = 1
+amount = 80.0

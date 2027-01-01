@@ -14,5 +14,9 @@ signal impact(point: Vector3, strength: float)
 signal boss_appeared(boss: Boss)
 signal boss_stage_changed(boss: Boss)
 signal boss_defeated(boss: Boss)
+## Район взят, его печать сломана.
+signal seal_broken(place: Vector3)
+## Владыка места свергнут.
+signal land_taken
 ## Короткое сообщение в центре экрана.
 signal notice(text: String, color: Color)

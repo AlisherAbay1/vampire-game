@@ -35,6 +35,12 @@ extends Resource
 @export var roster: Array[EnemyData] = []
 @export var bosses: Array[BossData] = []
 
+@export_group("Захват")
+## Районы, чьи печати надо сломать. Порядок выбирает игрок.
+@export var districts: Array[DistrictData] = []
+## Кто держит это место. Выходит, когда сломаны все печати.
+@export var overlord: BossData
+
 
 ## Список всех мест в порядке показа.
 static func all() -> Array[LocationData]:

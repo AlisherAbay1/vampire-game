@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BoonData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/boon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Волчий шаг"
+summary = "бег на 20% быстрее"
+effect = 2
+amount = 0.2

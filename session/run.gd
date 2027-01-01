@@ -8,6 +8,7 @@ extends Node3D
 @onready var spawner: EnemySpawner = $Spawner
 @onready var director: HuntDirector = $Director
 @onready var session: GameSession = $Session
+@onready var conquest: Conquest = $Conquest
 
 
 func _ready() -> void:
@@ -20,6 +21,7 @@ func rehearse() -> void:
 	get_tree().paused = false
 	session.discard()
 	director.active = false
+	conquest.active = false
 	$Steadiness.queue_free()
 	$Feedback.queue_free()
 	$Pause.queue_free()

@@ -22,6 +22,8 @@ func _ready() -> void:
 	EventBus.boss_appeared.connect(_on_boss_roar)
 	EventBus.boss_stage_changed.connect(_on_boss_stage)
 	EventBus.boss_defeated.connect(_slow_down.bind(0.25, 1.1).unbind(1))
+	EventBus.seal_broken.connect(_on_seal_broken.unbind(1))
+	EventBus.land_taken.connect(_on_land_taken)
 	player.damaged.connect(_on_player_damaged)
 	player.died.connect(Sound.play.bind(&"player_death"))
 	player.melee.swung.connect(_on_swung)
@@ -80,6 +82,16 @@ func _on_boss_stage(boss: Boss) -> void:
 	_slow_down(0.35, 0.6)
 	# Срок идёт у самого босса: если он исчезнет, рычать будет некому.
 	boss.create_tween().tween_callback(_on_boss_roar.bind(boss)).set_delay(1.6)
+
+
+func _on_seal_broken() -> void:
+	Sound.play(&"seal_broken")
+	player.head.shake(0.8)
+	_slow_down(0.35, 0.7)
+
+
+func _on_land_taken() -> void:
+	Sound.play(&"victory")
 
 
 func _on_player_damaged(_angle: float) -> void:

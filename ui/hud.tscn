@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1"]
 [ext_resource type="Script" path="res://ui/health_bar.gd" id="2"]
@@ -14,6 +14,9 @@
 [ext_resource type="Shader" path="res://ui/blood_overlay.gdshader" id="12"]
 [ext_resource type="Script" path="res://ui/status_label.gd" id="13"]
 [ext_resource type="Script" path="res://ui/trophy_banner.gd" id="14"]
+
+[ext_resource type="Script" path="res://ui/conquest/conquest_panel.gd" id="15"]
+[ext_resource type="Script" path="res://ui/conquest/seal_markers.gd" id="16"]
 
 [sub_resource type="ShaderMaterial" id="blood"]
 shader = ExtResource("12")
@@ -45,6 +48,13 @@ offset_right = 0
 offset_bottom = 0
 mouse_filter = 2
 script = ExtResource("5")
+
+[node name="Markers" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("8")
+script = ExtResource("16")
 
 [node name="Crosshair" type="ColorRect" parent="."]
 anchor_left = 0.5
@@ -139,6 +149,19 @@ theme = ExtResource("8")
 horizontal_alignment = 2
 vertical_alignment = 1
 theme_override_font_sizes/font_size = 20
+
+[node name="Conquest" type="VBoxContainer" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -324
+offset_top = 60
+offset_right = -24
+offset_bottom = 190
+grow_horizontal = 0
+mouse_filter = 2
+theme = ExtResource("8")
+theme_override_constants/separation = 3
+script = ExtResource("15")
 
 [node name="Abilities" type="HBoxContainer" parent="."]
 anchor_left = 0.5

@@ -78,7 +78,7 @@ func raise_nearest() -> Enemy:
 	var soul := find_soul()
 	if soul == null:
 		return null
-	var thralls := Targeting.thralls(get_tree())
+	var thralls := servants()
 	if thralls.size() >= _limit:
 		_oldest(thralls).perish()
 	var body := InfusedForm.of(soul.data, _essences)
@@ -87,6 +87,13 @@ func raise_nearest() -> Enemy:
 	_souls.erase(soul)
 	soul.queue_free()
 	return thrall
+
+
+## Поднятые и призванные. Вечный спутник места среди них не занимает.
+func servants() -> Array[Enemy]:
+	return Targeting.thralls(get_tree()).filter(
+		func(thrall: Enemy) -> bool: return not thrall.allegiance.is_eternal()
+	)
 
 
 ## Существо сразу встаёт на сторону вампира.

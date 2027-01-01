@@ -15,6 +15,9 @@ const VISITS := 10
 const ROAD_TIME := 20.0
 ## Ближе этого дорога считается пройденной. Под самыми воротами великану не встать.
 const ARRIVAL := 1.5
+## Сколько места нужно вокруг печати и как далеко до соседней.
+const SEAL_ROOM := 3.5
+const SEAL_GAP := 30.0
 
 
 ## Имя кадра -> [откуда смотреть, куда].
@@ -35,6 +38,7 @@ func run() -> void:
 		check("все улицы связаны, недоступны точки: %s" % [lost], lost.is_empty())
 	_check_layout()
 	_check_card()
+	_check_districts()
 	await _check_spring()
 	await _check_express()
 	await _check_approach(home)
@@ -83,6 +87,44 @@ func _check_card() -> void:
 	var picture := LocationCard.PICTURE % location().id
 	check("у места есть картинка в меню", ResourceLoader.exists(picture))
 	check("место есть в меню", location() in LocationData.all())
+
+
+## Печати стоят на перекрёстках: к ним доходит кто угодно, места хватает и мчащийся по улице
+## экипаж их не задевает. Престол посреди места тоже свободен.
+func _check_districts() -> void:
+	var districts := location().districts
+	check("районов %d" % districts.size(), districts.size() == 5)
+	check("у места есть владыка", location().overlord != null)
+	var places: Array[Vector3] = [Conquest.THRONE]
+	for district in districts:
+		places.append(city.crossing(district.crossing))
+	var tight: Array[Vector3] = []
+	for place in places:
+		var is_open := _maps().all(func(map: RID) -> bool: return _reachable(map, place))
+		if not is_open or _room_around(place) < SEAL_ROOM:
+			tight.append(place)
+	check("печати на открытых улицах, тесно у %s" % [tight], tight.is_empty())
+	var express: Express = features(Express)[0]
+	for i in districts.size():
+		var title := districts[i].title
+		var aside := absf(places[i + 1].x - express.position.x)
+		check("%s: не на пути экипажа" % title, aside > Conquest.WAKE_REACH)
+		for j in i:
+			var gap := places[i + 1].distance_to(places[j + 1])
+			check("%s: соседи не рядом" % title, gap > SEAL_GAP)
+
+
+## Сколько шагов от места до ближайшей стены, если смотреть во все стороны.
+func _room_around(place: Vector3) -> float:
+	var space := player.get_world_3d().direct_space_state
+	var eyes := place + Vector3.UP * 1.2
+	var least := INF
+	for i in 16:
+		var far := eyes + Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 16.0) * 12.0
+		var ray := PhysicsRayQueryParameters3D.create(eyes, far, Layers.WORLD)
+		var found := space.intersect_ray(ray)
+		least = minf(least, eyes.distance_to(found.position) if found else 12.0)
+	return least
 
 
 ## Середина постройки, чья буква стоит на карте раньше других таких же.
