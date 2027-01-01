@@ -58,7 +58,7 @@ func _scatter() -> void:
 		var away := enemy.global_position - here
 		away.y = 0.0
 		var push := away.normalized() * PUSH + Vector3.UP * 5.0
-		enemy.take_hit(Hit.new(DAMAGE, push, here).with_statuses([stun]))
+		enemy.take_hit(_player.stats.blow(enemy, DAMAGE, push, here).with_statuses([stun]))
 
 
 func _show() -> void:

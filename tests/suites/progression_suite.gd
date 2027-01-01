@@ -165,7 +165,43 @@ func _check_blows() -> void:
 	var hunted := player.stats.blow(boss, 100.0, Vector3.ZERO, Vector3.ZERO).amount
 	check("охотник бьёт боссов больнее", plain == 100.0 and is_equal_approx(hunted, 160.0))
 	check("и берёт с них больше", is_equal_approx(session._greed(boss), 1.6))
+	_check_hunter_everywhere(boss)
 	clear_enemies()
+
+
+## Охота на боссов действует на всё, чем вампир ранит сам, а не только на когти и заклинания.
+func _check_hunter_everywhere(boss: Boss) -> void:
+	boss.global_position = player.global_position + Vector3.FORWARD
+	var steel := AbilityData.new()
+	steel.touches = [AbilityData.Element.STEEL]
+	var bat: BatState = player.get_node("Motor/Bat")
+	var bite := func() -> void:
+		bat._bitten.clear()
+		bat._bite()
+	var ways := {
+		"укус мыши": bite,
+		"последняя капля": player.last_drop._erupt,
+		"вторая жизнь": player.second_life._scatter,
+		"стихия слияния": func() -> void: ElementTouch.new(player, steel).land(boss, 100.0, false),
+	}
+	for way: String in ways:
+		_grant(&"boss_hunter", 0)
+		var plain := _amount_of(ways[way])
+		_grant(&"boss_hunter", 4)
+		var hunted := _amount_of(ways[way])
+		check("охотник: %s больнее" % way, plain > 0.0 and is_equal_approx(hunted, plain * 1.6))
+
+
+## Сколько урона несёт боссу удар, который наносит это действие.
+func _amount_of(action: Callable) -> float:
+	var amounts: Array[float] = []
+	var note := func(enemy: Enemy, blow: Hit) -> void:
+		if enemy is Boss:
+			amounts.append(blow.amount)
+	EventBus.enemy_hurt.connect(note)
+	action.call()
+	EventBus.enemy_hurt.disconnect(note)
+	return amounts[0] if not amounts.is_empty() else 0.0
 
 
 func _check_frenzy() -> void:

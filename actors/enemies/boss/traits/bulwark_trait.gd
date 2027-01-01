@@ -31,6 +31,8 @@ func soften(amount: float, _hit: Hit) -> float:
 	if not is_casting():
 		return amount
 	_left -= minf(amount, boss.health.maximum * MOST_AT_ONCE)
+	# Ран нет, но видно, что купол поддаётся.
+	boss.model.flash()
 	if _left <= 0.0:
 		_shatter()
 	return 0.0

@@ -5,6 +5,8 @@ extends PlayerState
 const COLOR := Color(0.55, 0.05, 0.15)
 const BITE_REACH := 1.6
 const BITE_BLOOD := 4.0
+## Какую долю удара когтями несёт укус.
+const BITE_SHARE := 0.8
 
 var time_left := 0.0
 
@@ -47,9 +49,8 @@ func _bite() -> void:
 		if enemy in _bitten:
 			continue
 		_bitten.append(enemy)
-		enemy.take_hit(
-			Hit.new(player.melee.claw_damage() * 0.8, Vector3.ZERO, player.global_position)
-		)
+		var bite := player.melee.claw_damage() * BITE_SHARE
+		enemy.take_hit(player.stats.blow(enemy, bite, Vector3.ZERO, player.global_position))
 		player.thirst.feed(BITE_BLOOD)
 
 

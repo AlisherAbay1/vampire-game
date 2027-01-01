@@ -45,7 +45,7 @@ func temper(enemy: Enemy, statuses: Array[StatusEffect]) -> Array[StatusEffect]:
 
 ## broken: этот удар сломил врага, он ослаб или погиб.
 func land(enemy: Enemy, amount: float, broken: bool) -> void:
-	var now := Engine.get_physics_frames() / float(Engine.physics_ticks_per_second)
+	var now := _caster.lived
 	var id := enemy.get_instance_id()
 	var mark: Vector2 = _marks.get(id, Vector2(0, -REST))
 	if now - mark.y < REST and not broken:
@@ -109,7 +109,7 @@ func _touch(
 ## Удар без новых прикосновений: иначе цепочка не кончится никогда.
 func _echo(enemy: Enemy, amount: float) -> void:
 	if enemy.is_vulnerable() and not enemy.can_be_absorbed():
-		enemy.take_hit(Hit.new(amount, Vector3.ZERO, _caster.global_position))
+		enemy.take_hit(_caster.stats.blow(enemy, amount, Vector3.ZERO, _caster.global_position))
 
 
 func _splash(center: Enemy, at: Vector3, radius: float, amount: float) -> void:

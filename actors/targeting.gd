@@ -61,11 +61,11 @@ static func victims(tree: SceneTree, monsters: bool) -> Array[Actor]:
 	return list
 
 
-## Враги, чей край не дальше reach от точки.
+## Враги, чей край не дальше reach от точки. Зарывшихся здесь и дальше не видно и не достать.
 static func in_radius(tree: SceneTree, point: Vector3, reach: float) -> Array[Enemy]:
 	var found: Array[Enemy] = []
 	for enemy in all(tree):
-		if enemy.gap_to(point) <= reach:
+		if enemy.gap_to(point) <= reach and enemy.sunk == 0.0:
 			found.append(enemy)
 	return found
 
@@ -90,7 +90,7 @@ static func nearest(
 	var best_distance := reach
 	for enemy in all(tree):
 		var distance := enemy.center().distance_to(point)
-		if distance < best_distance and enemy not in skip:
+		if distance < best_distance and enemy not in skip and enemy.sunk == 0.0:
 			best = enemy
 			best_distance = distance
 	return best
@@ -108,6 +108,7 @@ static func along_ray(
 		if (
 			to.length() < reach
 			and similarity > best_match
+			and enemy.sunk == 0.0
 			and is_clear(world, from, enemy.center())
 		):
 			best = enemy

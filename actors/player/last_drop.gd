@@ -59,7 +59,8 @@ func _erupt() -> void:
 		var away := enemy.global_position - here
 		away.y = 0.0
 		var damage := DAMAGE * _player.stats.spell_scale()
-		enemy.take_hit(Hit.new(damage, away.normalized() * PUSH + Vector3.UP * 4.0, here))
+		var push := away.normalized() * PUSH + Vector3.UP * 4.0
+		enemy.take_hit(_player.stats.blow(enemy, damage, push, here))
 	Blast.play(world, here, Matter.Kind.BLOOD, COLOR, COLOR, RADIUS * 0.6)
 	Fx.shockwave(world, here, COLOR, RADIUS)
 	Guardian.surround(_player, Guardian.Kind.BLOOD, SHELTER, COLOR, COLOR)

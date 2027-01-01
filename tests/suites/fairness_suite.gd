@@ -14,6 +14,7 @@ func run() -> void:
 	_full = player.health.maximum
 	await _one_attack_is_one_wound()
 	await _nobody_kills_in_a_second()
+	await _fire_is_a_wound_too()
 	await _blood_has_a_limit()
 	await _evasion_saves()
 	await _misses_open_the_boss()
@@ -53,6 +54,7 @@ func _rest() -> void:
 		if node is Zone or node is Projectile or node is Hazard or node is GroundWave:
 			node.queue_free()
 	await reset_stage(PLACE)
+	player.status.clear()
 	await wait(2.0)
 	# Голод отнимал бы здоровье сам, без всякого врага.
 	player.thirst.feed(BloodThirst.MAXIMUM)
@@ -95,6 +97,25 @@ func _nobody_kills_in_a_second() -> void:
 		player.take_hit(Hit.new(_full))
 	check("двадцать смертельных ударов разом не убивают", not player.is_dead())
 	check("но раны настоящие (%.2f)" % player.health.share(), player.health.share() < 0.7)
+
+
+## Горение и яд подчиняются тем же правилам, что и удары: запасу ран и панцирю.
+func _fire_is_a_wound_too() -> void:
+	await _rest()
+	player.fortitude.shield = 40.0
+	player.status.apply(effect(StatusEffect.Kind.BURN), 20.0)
+	await wait(1.2)
+	check("панцирь горит раньше вампира", not is_player_hurt())
+	check("и тратится на это", player.fortitude.shield < 40.0)
+	player.status.clear()
+	player.fortitude.shield = 0.0
+	await _rest()
+	player.status.apply(effect(StatusEffect.Kind.BURN, 1.0), _full * 4.0)
+	await wait(1.0)
+	var left := player.health.share()
+	check("и огонь не убивает за секунду (%.2f)" % left, left > 1.0 - WORST_SECOND)
+	check("но жжёт", left < 1.0)
+	player.status.clear()
 
 
 func _blood_has_a_limit() -> void:
@@ -213,6 +234,18 @@ func _mirror() -> void:
 	hit(boss, 50.0)
 	check("зеркальный босс урона не получает", boss.health.current == before)
 	check("а удар возвращается", await wait_until(is_player_hurt, 3.0))
+	await _rest()
+	mirror = MirrorTrait.new()
+	boss = _calm_boss(mirror)
+	var burn := effect(StatusEffect.Kind.BURN, 0.2, 6.0)
+	boss.status.apply(burn, 100.0)
+	mirror._shine()
+	await wait(MirrorTrait.DURATION + MirrorTrait.SHOT_LIFE)
+	check("кто перестал бить, тому зеркало не отвечает", not is_player_hurt())
+	boss.status.clear()
+	mirror._shine()
+	boss.take_hit(Hit.new(50.0).with_statuses([burn]))
+	check("поджечь зеркало нельзя", not boss.status.has(burn.kind))
 
 
 func _leech() -> void:

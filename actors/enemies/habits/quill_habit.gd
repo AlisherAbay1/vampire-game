@@ -36,8 +36,9 @@ func _bristle() -> void:
 	wait.tween_callback(_shoot).set_delay(DELAY)
 
 
+## Удар, который сковал зверя, оставляет его и без ответа.
 func _shoot() -> void:
-	if not body.is_alive():
+	if not body.is_alive() or body.status.is_immobilized():
 		return
 	var hit := blow(DAMAGE)
 	for i in COUNT:

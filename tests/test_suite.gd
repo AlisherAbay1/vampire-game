@@ -122,6 +122,25 @@ func hit(enemy: Enemy, damage: float) -> void:
 	enemy.take_hit(Hit.new(damage))
 
 
+func effect(kind: StatusEffect.Kind, strength := 0.2, duration := 3.0) -> StatusEffect:
+	var made := StatusEffect.new()
+	made.kind = kind
+	made.strength = strength
+	made.duration = duration
+	return made
+
+
+## Игрок переключился на другое окно или вернулся: так об этом узнаёт и настоящая игра.
+func look_away(is_away: bool) -> void:
+	tree.root.propagate_notification(
+		(
+			Node.NOTIFICATION_APPLICATION_FOCUS_OUT
+			if is_away
+			else Node.NOTIFICATION_APPLICATION_FOCUS_IN
+		)
+	)
+
+
 ## Первый босс приходит без повадок: зеркало или стражи иначе вмешались бы в любую проверку.
 func spawn_first_boss(data: BossData, at: Vector3) -> Boss:
 	spawner._bosses_spawned = 0

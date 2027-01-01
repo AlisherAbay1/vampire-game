@@ -1,9 +1,18 @@
 extends Node
-## Переходы между меню и забегом. Помнит выбранное место.
+## Переходы между меню и забегом. Помнит выбранное место и то, смотрит ли игрок в окно:
+## уйти он мог, пока забег ещё грузился.
 
 const RUN := "res://main.tscn"
 
 var location: LocationData = load("res://world/locations/city.tres")
+var is_watched := true
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		is_watched = false
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		is_watched = true
 
 
 func start_run(place: LocationData) -> void:

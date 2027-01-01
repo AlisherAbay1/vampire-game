@@ -150,10 +150,9 @@ func exhaust() -> void:
 
 ## Босс с рангом крупнее и знает приёмы, которых не было у первого.
 func _seasoned(plain: EnemyData) -> EnemyData:
-	var better: EnemyData = plain.duplicate()
+	var better := plain.grown(1.0 + GROWTH * mini(rank, GROWING_RANKS))
 	better.attacks = plain.attacks + boss_data.masteries.slice(0, rank)
 	better.blood *= 1.0 + BLOOD_PER_RANK * rank
-	better.model_scale *= 1.0 + GROWTH * mini(rank, GROWING_RANKS)
 	return better
 
 

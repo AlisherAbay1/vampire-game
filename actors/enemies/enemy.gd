@@ -28,8 +28,16 @@ var habits: Array[Habit] = []
 ## На кого охотится. Выбирает Allegiance.
 var target: Actor
 var attack_cooldown := 0.0
-## На сколько метров ушёл под землю по своей воле.
+## На сколько своих ростов ушёл под землю по своей воле. Там его ни увидеть, ни достать.
 var sunk := 0.0
+## Во сколько раз вырос за бой. Тело растёт вместе с видом.
+var growth := 1.0:
+	set(new_growth):
+		var factor := new_growth / growth
+		growth = new_growth
+		data = data.grown(factor)
+		model.scale *= factor
+		_fit_body()
 
 ## Время и число шагов, пропущенных вдали или за спиной у вампира.
 var _owed := 0.0
@@ -90,16 +98,22 @@ func apply_data(new_data: EnemyData) -> void:
 	data = new_data
 	health.setup(data.health * toughness)
 	model.setup(data)
+	_fit_body()
+	if data.essence:
+		model.set_coat(data.essence, data.accent_essence)
+
+
+## Подгоняет тело под нынешние рост и ширину. Шире проложенных путей оно цеплялось бы за углы,
+## а удары всё равно считаются от настоящей ширины, data.radius.
+func _fit_body() -> void:
 	var shape := CapsuleShape3D.new()
 	shape.height = data.height
-	shape.radius = data.radius
+	shape.radius = minf(data.radius, CityNavigation.BIG_RADIUS)
 	_collision.shape = shape
 	_collision.position.y = data.height * 0.5
 	hint.position.y = data.height + 0.6
 	hint.modulate = data.color
 	mover.setup(data)
-	if data.essence:
-		model.set_coat(data.essence, data.accent_essence)
 
 
 # --- Сведения о себе и цели ---

@@ -171,9 +171,10 @@ func strike(enemy: Enemy, share := 1.0, push := Vector3.ZERO) -> void:
 	var before := enemy.health.current
 	var was_weak := enemy.can_be_absorbed()
 	var statuses := _touch.temper(enemy, ability.statuses) if _touch else ability.statuses
-	enemy.take_hit(caster.stats.blow(enemy, amount, push, position()).with_statuses(statuses))
+	var hit := caster.stats.blow(enemy, amount, push, position()).with_statuses(statuses)
+	enemy.take_hit(hit)
 	source.train(maxf(before - enemy.health.current, 0.0) / enemy.health.maximum)
-	if _touch:
+	if _touch and not hit.is_missed:
 		_touch.land(enemy, amount, enemy.is_dead() or enemy.can_be_absorbed() != was_weak)
 	if ability.life_steal > 0.0:
 		caster.fortitude.drink(amount * ability.life_steal)

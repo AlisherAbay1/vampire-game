@@ -19,6 +19,15 @@ const CROWD_TIME := 0.08
 const COURSE_TIME := 0.03
 const FAR_COURSE_TIME := 0.08
 const FAR := 14.0
+## На сколько метров летун смотрит вперёд и вверх.
+const LOOKOUT := 3.0
+const HEADROOM := 0.6
+## Столько секунд летун держится дороги, когда упёрся головой, и дольше этого не станет.
+const DETOUR_TIME := 3.0
+const LONGEST_DETOUR := 12.0
+## На ступеньку такой высоты пеший поднимается на ходу, подпрыгивая с такой скоростью.
+const STAIR := 0.5
+const STAIR_HOP := 4.6
 
 ## Скорость, которую просит текущее состояние. Сбрасывается каждый кадр.
 var wanted := Vector3.ZERO
@@ -33,18 +42,21 @@ var _crowd_left := randf() * CROWD_TIME
 var _crowd_push := Vector3.ZERO
 var _course_left := 0.0
 var _course := Vector3.ZERO
+var _detour_left := 0.0
+## С каждой неудачей крюк длиннее: короткого не хватило, чтобы обойти этот дом.
+var _detour_time := DETOUR_TIME
 
 @onready var _enemy: Enemy = owner
 @onready var _agent: NavigationAgent3D = $"../Agent"
 
 
-## Крупные твари ходят по своей карте, чтобы не застревать в щелях.
+## Крупные твари и великаны ходят по своим картам, чтобы не застревать в щелях и под карнизами.
 func setup(data: EnemyData) -> void:
 	airborne = data.travel == EnemyData.Travel.AIR
-	var big := data.is_big()
-	var human_map := _enemy.get_world_3d().navigation_map
-	_agent.set_navigation_map(_enemy.spawner.city.navigation.big_map if big else human_map)
-	_agent.path_desired_distance = BIG_STEP if big else SMALL_STEP
+	_agent.set_navigation_map(_enemy.spawner.city.navigation.map_for(data))
+	_agent.path_desired_distance = BIG_STEP if data.is_big() else SMALL_STEP
+	# Дорога лежит на земле, а летун над ней: до поворота он иначе никогда бы не долетел.
+	_agent.path_height_offset = -data.flight_height if airborne else 0.0
 
 
 func begin_frame() -> void:
@@ -61,7 +73,7 @@ func finish_frame(delta: float) -> void:
 	elif is_climbing():
 		_enemy.velocity.y = _enemy.data.speed
 	elif _enemy.is_on_floor() and _enemy.velocity.y <= 0.0:
-		_enemy.velocity.y = 0.0
+		_enemy.velocity.y = STAIR_HOP if _is_at_stair() else 0.0
 	else:
 		_enemy.velocity.y -= GRAVITY * delta
 	_knockback = _knockback.move_toward(Vector3.ZERO, 30.0 * delta)
@@ -92,14 +104,16 @@ func approach(delta: float) -> void:
 	var dir := Vector3.ZERO
 	match _enemy.data.travel:
 		EnemyData.Travel.AIR:
-			dir = _air_direction()
+			dir = _air_direction(delta)
 		EnemyData.Travel.WALLS when _is_target_on_roof() or not _is_near_ground():
 			dir = _enemy.senses.to_target().normalized()
 			_climbing = true
 		_:
 			dir = _path_direction(delta)
 	var flat := Vector3(dir.x, 0, dir.z)
-	flat = (flat + _separation(delta)).limit_length(1.0)
+	# В узком проходе двое распирали бы друг друга и застряли оба.
+	if not _enemy.is_on_wall():
+		flat = (flat + _separation(delta)).limit_length(1.0)
 	_enemy.face(flat, delta * 8.0)
 	wanted = Vector3(flat.x, dir.y, flat.z) * _enemy.data.speed
 
@@ -146,13 +160,41 @@ func _path_direction(delta: float) -> Vector3:
 	return _course
 
 
-## Напрямик к цели, а если впереди стена, сперва вверх через крышу.
-func _air_direction() -> Vector3:
-	var dir := _enemy.senses.to_target().normalized()
-	var from := _enemy.center()
-	if not Targeting.is_clear(_enemy.get_world_3d(), from, from + dir * (3.0 + _enemy.data.radius)):
-		return dir * 0.1 + Vector3.UP * 1.3
-	return Vector3(dir.x, _climb_rate() / _enemy.data.speed, dir.z)
+## Напрямик к цели, а если впереди стена, сперва вверх через крышу. Упёрся головой в карниз,
+## и тогда низом, по дороге.
+func _air_direction(delta: float) -> Vector3:
+	_detour_left -= delta
+	if _detour_left > 0.0:
+		var way := _path_direction(delta)
+		return Vector3(way.x, _climb_rate() / _enemy.data.speed, way.z)
+	_course_left -= delta
+	if _course_left > 0.0:
+		return _course
+	_course_left = FAR_COURSE_TIME
+	var to := _enemy.senses.to_target()
+	var dir := to.normalized()
+	if not _is_blocked(to.limit_length(LOOKOUT)):
+		_course = Vector3(dir.x, _climb_rate() / _enemy.data.speed, dir.z)
+	elif not _is_blocked(Vector3.UP * HEADROOM):
+		_course = dir * 0.1 + Vector3.UP * 1.3
+	else:
+		_detour_left = _detour_time
+		_detour_time = minf(_detour_time * 2.0, LONGEST_DETOUR)
+	return _course
+
+
+## Упрётся ли во что-нибудь тело, если сдвинется на столько. Луча из середины мало: он не видит
+## ни угла, который заденет плечо, ни карниза под ногами.
+func _is_blocked(motion: Vector3, rise := 0.1) -> bool:
+	return _enemy.test_move(_enemy.global_transform.translated(Vector3.UP * rise), motion)
+
+
+## Дорога идёт дальше, а ноги упёрлись в ступеньку: круглое тело само на неё не въедет.
+func _is_at_stair() -> bool:
+	if not _enemy.is_on_wall() or wanted == Vector3.ZERO:
+		return false
+	var step := Vector3(wanted.x, 0, wanted.z).normalized() * 0.3
+	return _is_blocked(step, 0.02) and not _is_blocked(step, STAIR)
 
 
 func _climb_rate() -> float:
