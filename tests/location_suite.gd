@@ -3,6 +3,19 @@ extends TestSuite
 ## Общие проверки места: карта сложена верно, до каждой улицы можно дойти, ни один враг
 ## не появится в стене, источник лечит, а то, что носится по улице, сбивает с ног.
 
+## Кто ходит к вампиру: рост, ширина и способ. Самым крупным на улицах теснее всего.
+const VISITORS := {
+	"пеший": [1.9, 0.4, EnemyData.Travel.GROUND],
+	"летун": [2.0, 0.5, EnemyData.Travel.AIR],
+	"великан": [6.4, 1.3, EnemyData.Travel.GROUND],
+	"крылатый великан": [6.8, 1.2, EnemyData.Travel.AIR],
+}
+## Сколько раз каждый выходит к вампиру и сколько секунд ему на дорогу.
+const VISITS := 10
+const ROAD_TIME := 20.0
+## Ближе этого дорога считается пройденной. Под самыми воротами великану не встать.
+const ARRIVAL := 1.5
+
 
 ## Имя кадра -> [откуда смотреть, куда].
 func views() -> Dictionary[String, Array]:
@@ -11,7 +24,8 @@ func views() -> Dictionary[String, Array]:
 
 func run() -> void:
 	make_player_immortal()
-	for map: RID in [city.get_navigation_map(), city.navigation.big_map]:
+	var home := player.global_position
+	for map in _maps():
 		# Карта собирается в отдельном потоке, а время в проверках бежит быстрее настоящего.
 		var ready := func() -> bool: return _reachable(map, city.street_points[0])
 		await wait_until(ready, 60.0)
@@ -23,16 +37,22 @@ func run() -> void:
 	_check_card()
 	await _check_spring()
 	await _check_express()
+	await _check_approach(home)
+	await _check_approach(city.street_points[city.street_points.size() / 3])
 	var frames := views()
 	for name in frames:
 		await _look(name, frames[name][0], frames[name][1])
+
+
+func _maps() -> Array[RID]:
+	return [city.get_navigation_map(), city.navigation.big_map, city.navigation.giant_map]
 
 
 func _reachable(map: RID, point: Vector3) -> bool:
 	if NavigationServer3D.map_get_iteration_id(map) == 0:
 		return false
 	var path := NavigationServer3D.map_get_path(map, player.global_position, point, true)
-	return not path.is_empty() and path[-1].distance_to(point) < 1.0
+	return not path.is_empty() and path[-1].distance_to(point) < ARRIVAL
 
 
 ## Каждая клетка занята ровно одной постройкой, и все виды построек на карте есть.
@@ -129,6 +149,44 @@ func _check_express() -> void:
 	await _wait_for_pass(express)
 	express.process_mode = Node.PROCESS_MODE_DISABLED
 	heal_player()
+
+
+## По дороге к вампиру никто не застревает: ни под навесом, ни на углу, ни на ступеньке.
+## Одному опоздать можно: толпа сходится разом, и в узком месте бывает давка.
+func _check_approach(place: Vector3) -> void:
+	put_player(place)
+	await wait(0.2)
+	var near := city.street_points.filter(
+		func(point: Vector3) -> bool:
+			var distance := point.distance_to(place)
+			return distance > spawner.min_distance and distance < spawner.max_distance
+	)
+	var coming: Dictionary[Enemy, String] = {}
+	for kind: String in VISITORS:
+		for i in VISITS:
+			var at: Vector3 = near[(i * near.size() + coming.size()) / VISITS % near.size()]
+			coming[_visitor(VISITORS[kind], at)] = "%s из %s" % [kind, at.round()]
+	var all_came := func() -> bool:
+		for enemy: Enemy in coming.keys():
+			if enemy.senses.target_distance() < 7.0:
+				coming.erase(enemy)
+				enemy.queue_free()
+		return coming.is_empty()
+	await wait_until(all_came, ROAD_TIME)
+	check("к %s доходят все: %s" % [place.round(), coming.values()], coming.size() <= 1)
+	clear_enemies()
+
+
+## Только идёт: ни приёмов, ни повадок.
+func _visitor(build: Array, at: Vector3) -> Enemy:
+	var data: EnemyData = enemy_data("thug").duplicate()
+	data.height = build[0]
+	data.radius = build[1]
+	data.travel = build[2]
+	data.speed = 6.0
+	data.attacks = []
+	data.habits = []
+	return spawner.spawn(data, at)
 
 
 func _wait_for_pass(express: Express) -> void:

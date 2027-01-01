@@ -34,7 +34,7 @@ func _bounce() -> void:
 ## Из ворот лабиринта до середины можно дойти.
 func _check_maze() -> void:
 	var maze := block_center("X")
-	for map: RID in [city.get_navigation_map(), city.navigation.big_map]:
+	for map in _maps():
 		var gate := maze + Vector3(0, 0.1, 31)
 		var path := NavigationServer3D.map_get_path(map, gate, maze + Vector3(0, 0.1, 5.2), true)
 		var is_there := not path.is_empty() and path[-1].distance_to(maze) < 7.0

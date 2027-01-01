@@ -150,9 +150,13 @@ func _stages_change_map() -> void:
 	var enemy := spawner.spawn(big, front(20.0))
 	var agent: NavigationAgent3D = enemy.get_node("Agent")
 	var wide := agent.get_navigation_map() == city.navigation.big_map
+	var tall := big.duplicate()
+	tall.height = CityNavigation.BIG_HEIGHT + 1.0
+	enemy.apply_data(tall)
+	var giant := agent.get_navigation_map() == city.navigation.giant_map
 	enemy.apply_data(enemy_data("thug"))
 	var usual := agent.get_navigation_map() == player.get_world_3d().navigation_map
-	check("смена размера меняет и карту дорог", wide and usual)
+	check("смена размера меняет и карту дорог", wide and giant and usual)
 	clear_enemies()
 	await wait(0.1)
 
