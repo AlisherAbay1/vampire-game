@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=19 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/gorgon.glb" id="2"]
@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://abilities/data/stone_wall.tres" id="11"]
 [ext_resource type="Resource" path="res://abilities/data/snake_call.tres" id="12"]
 [ext_resource type="Resource" path="res://abilities/data/granite_skin.tres" id="13"]
+[ext_resource type="Resource" path="res://actors/enemies/mind/tempers/duelist.tres" id="temper"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -77,6 +78,7 @@ radius = 0.8
 health = 520.0
 speed = 6.0
 travel = 1
+temper = ExtResource("temper")
 attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r4"), SubResource("r5")])
 blood_color = Color(0.5, 0.8, 0.1, 1)
 abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")])

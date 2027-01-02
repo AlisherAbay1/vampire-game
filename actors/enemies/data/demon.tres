@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
 
 [ext_resource type="Resource" path="res://abilities/data/spirit_armor.tres" id="own_spirit_armor"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://abilities/data/lava_lake.tres" id="9"]
 [ext_resource type="Resource" path="res://abilities/data/abyss_breath.tres" id="10"]
 [ext_resource type="Script" path="res://abilities/ability_data.gd" id="11"]
+[ext_resource type="Resource" path="res://actors/enemies/mind/tempers/duelist.tres" id="temper"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("4")
@@ -64,6 +65,7 @@ height = 3.2
 radius = 0.85
 health = 430.0
 speed = 5.4
+temper = ExtResource("temper")
 attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r3"), SubResource("r4")])
 abilities = Array[ExtResource("11")]([ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("own_spirit_armor")])
 unlock_kills = 30

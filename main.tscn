@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://ui/menu/pause_controller.gd" id="1"]
 [ext_resource type="Script" path="res://world/city.gd" id="2"]
@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://world/fall_guard.gd" id="19"]
 [ext_resource type="Script" path="res://session/steadiness.gd" id="20"]
 [ext_resource type="Script" path="res://session/conquest/conquest.gd" id="21"]
+[ext_resource type="Script" path="res://actors/enemies/mind/pack_mind.gd" id="22"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("17")
@@ -59,6 +60,9 @@ enemy_scene = ExtResource("6")
 boss_scene = ExtResource("7")
 city = NodePath("../City")
 player = NodePath("../Player")
+
+[node name="Mind" type="Node" parent="Spawner"]
+script = ExtResource("22")
 
 [node name="Director" type="Node" parent="." node_paths=PackedStringArray("session", "spawner", "player")]
 script = ExtResource("18")

@@ -35,7 +35,7 @@ func _fire(enemy: Enemy, volley: int) -> void:
 	var from := enemy.global_position + Vector3.UP * enemy.data.height * 0.62
 	if ring:
 		from = _knee_high(enemy)
-	var aim := (enemy.senses.target_point() - from).normalized()
+	var aim := (_aim_point(enemy, from) - from).normalized()
 	for i in count:
 		var dir := aim
 		if ring:
@@ -45,6 +45,14 @@ func _fire(enemy: Enemy, volley: int) -> void:
 			var share := float(i) / (count - 1) - 0.5
 			dir = aim.rotated(Vector3.UP, deg_to_rad(spread_degrees) * share)
 		_launch(enemy, from + dir * (enemy.data.radius + 0.3), dir)
+
+
+## Туда, где жертва будет, когда снаряд долетит. Самонаводящийся довернёт и сам.
+func _aim_point(enemy: Enemy, from: Vector3) -> Vector3:
+	var at := enemy.senses.target_point()
+	if ring or homing > 0.0:
+		return at
+	return at + enemy.senses.target_shift(from.distance_to(at) / speed)
 
 
 ## Невысоко над землёй, даже если враг парит: иначе кольцо прошло бы над головами.

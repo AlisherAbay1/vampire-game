@@ -4,12 +4,17 @@ extends Node
 
 ## Раз в столько секунд враг проверяет лучом, не закрыта ли жертва стеной.
 const GLANCE_TIME := 0.1
+## Дальше этого, секунд, путь жертвы не угадать.
+const LONGEST_GUESS := 1.1
+## Только что показанный приём враг повторяет реже: драка разнообразнее.
+const STALE := 0.4
 
 static var _dice := RandomNumberGenerator.new()
 
 ## Сколько ещё перезаряжается каждая из редких атак.
 var _spent: Dictionary[EnemyAttack, float] = {}
 
+var _last: EnemyAttack
 var _glance_again := 0
 var _sees := false
 var _glanced_at: Actor
@@ -55,6 +60,11 @@ func target_point() -> Vector3:
 	return _body.target.center()
 
 
+## На сколько жертва сместится за столько секунд, если враг верно угадал. Глупый и не гадает.
+func target_shift(seconds: float) -> Vector3:
+	return _body.tactics.foresight() * minf(seconds, LONGEST_GUESS)
+
+
 ## Спрашивают на каждую дальнюю атаку, поэтому ответ недолго помнится.
 func sees_target() -> bool:
 	var now := Engine.get_physics_frames()
@@ -91,8 +101,9 @@ func pick_attack(distance: float) -> EnemyAttack:
 	var fitting := _body.data.attacks.filter(_can_use.bind(distance))
 	var weights := PackedFloat32Array()
 	for attack: EnemyAttack in fitting:
-		weights.append(attack.weight)
-	return fitting[_dice.rand_weighted(weights)]
+		weights.append(attack.weight * (STALE if attack == _last else 1.0))
+	_last = fitting[_dice.rand_weighted(weights)]
+	return _last
 
 
 ## Луч зрения дорогой, поэтому он проверяется последним.

@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy.gd" id="1"]
 [ext_resource type="Script" path="res://actors/enemies/animation/monster_model.gd" id="2"]
@@ -19,6 +19,7 @@
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_senses.gd" id="senses"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_wounds.gd" id="wounds"]
+[ext_resource type="Script" path="res://actors/enemies/mind/enemy_tactics.gd" id="tactics"]
 
 [node name="Enemy" type="CharacterBody3D" groups=["enemies"]]
 collision_layer = 4
@@ -51,6 +52,9 @@ script = ExtResource("4")
 
 [node name="Senses" type="Node" parent="."]
 script = ExtResource("senses")
+
+[node name="Tactics" type="Node" parent="."]
+script = ExtResource("tactics")
 
 [node name="Wounds" type="Node" parent="."]
 script = ExtResource("wounds")

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
 
 [ext_resource type="Resource" path="res://abilities/data/spirit_armor.tres" id="own_spirit_armor"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://abilities/data/starburst.tres" id="7"]
 [ext_resource type="Script" path="res://abilities/ability_data.gd" id="8"]
 [ext_resource type="Resource" path="res://abilities/data/granite_skin.tres" id="9"]
+[ext_resource type="Resource" path="res://actors/enemies/mind/tempers/brute.tres" id="temper"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -28,6 +29,7 @@ height = 2.9
 radius = 0.7
 health = 230.0
 speed = 3.8
+temper = ExtResource("temper")
 attacks = Array[ExtResource("4")]([SubResource("r1")])
 abilities = Array[ExtResource("8")]([ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("own_spirit_armor"), ExtResource("9")])
 unlock_kills = 6

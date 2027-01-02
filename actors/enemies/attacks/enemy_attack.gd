@@ -2,6 +2,9 @@ class_name EnemyAttack
 extends Resource
 ## Базовая атака врага: когда годится и что делает после замаха.
 
+## Кто не достаёт дальше этого, тот бьёт вплотную.
+const CLOSE := 6.0
+
 ## Коронный приём объявляет себя на экране.
 @export var title := ""
 @export var min_distance := 0.0
@@ -48,6 +51,10 @@ func suits_thralls() -> bool:
 ## Сколько секунд после удара приём ещё идёт сам собой.
 func aftermath() -> float:
 	return 0.0
+
+
+func is_close() -> bool:
+	return max_distance < CLOSE
 
 
 ## Ранит ли сама. Призыв и лечение не ранят.

@@ -38,7 +38,8 @@ const MAX_ERUPTION := 4.5
 
 @export_group("Бой")
 @export var attacks: Array[EnemyAttack] = []
-
+## Как ведёт себя на охоте, из actors/enemies/mind/tempers. Без нрава идёт напрямик.
+@export var temper: Temper
 ## Повадки помимо ударов, из actors/enemies/habits.
 @export var habits: Array[GDScript] = []
 

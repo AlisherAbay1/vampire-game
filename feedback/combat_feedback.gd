@@ -7,17 +7,22 @@ const IMPACT_REACH := 26.0
 const HURT_VOICE_CHANCE := 0.4
 const DEEP_VOICE_RADIUS := 0.6
 const TICKS := 60
+## Раз в столько секунд слышно, что кто-то подкрался: чаще это стало бы шумом.
+const GROWL_REST := 1.4
 const CRITICAL_COLOR := Color(1.0, 0.85, 0.35)
 
 @export var player: Player
 
 var _slowdown: Tween
+var _growl_rest := 0.0
 
 
 func _ready() -> void:
 	EventBus.enemy_hurt.connect(_on_enemy_hurt)
 	EventBus.enemy_defeated.connect(_on_enemy_defeated)
 	EventBus.enemy_struck.connect(_on_enemy_struck)
+	EventBus.enemy_crept_up.connect(_on_enemy_crept_up)
+	EventBus.enemy_frightened.connect(_on_enemy_frightened)
 	EventBus.impact.connect(_on_impact)
 	EventBus.boss_appeared.connect(_on_boss_roar)
 	EventBus.boss_stage_changed.connect(_on_boss_stage)
@@ -35,6 +40,10 @@ func _ready() -> void:
 	player.abilities.matured.connect(Sound.play.bind(&"level_up").unbind(1))
 	player.necromancer.raised.connect(_on_raised)
 	player.stats.leveled.connect(Sound.play.bind(&"level_up").unbind(2))
+
+
+func _process(delta: float) -> void:
+	_growl_rest -= delta
 
 
 func _exit_tree() -> void:
@@ -61,6 +70,18 @@ func _on_enemy_defeated(enemy: Enemy, _absorbed: bool) -> void:
 
 func _on_enemy_struck(enemy: Enemy, attack: EnemyAttack) -> void:
 	Sound.play(attack.sound(), enemy.center(), voice_pitch(enemy.data))
+
+
+## Рык за спиной: есть миг, чтобы обернуться или отскочить.
+func _on_enemy_crept_up(enemy: Enemy) -> void:
+	if _growl_rest <= 0.0:
+		_growl_rest = GROWL_REST
+		Sound.play(&"monster_growl", enemy.center(), voice_pitch(enemy.data))
+
+
+## Струсивший визжит тоньше, чем раненый.
+func _on_enemy_frightened(enemy: Enemy) -> void:
+	Sound.play(&"enemy_hurt", enemy.center(), voice_pitch(enemy.data) * 1.5)
 
 
 func _on_impact(point: Vector3, strength: float) -> void:

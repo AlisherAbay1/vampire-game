@@ -11,6 +11,7 @@ const CANDIDATES := 4
 const HEALTH := 900.0
 const HEALTH_PER_RANK := 400.0
 const RETREATS: Array[float] = [0.65, 0.35]
+const RETREAT_SLACK := 0.01
 const NEAR := 16.0
 const FAR := 40.0
 const REFUGES := 5
@@ -24,6 +25,7 @@ const WARD_DEPTH := 0.36
 const WARD_REFILL := 0.09
 
 var _quarry: Enemy
+var _ward := WardHabit.create(WARD_DEPTH, WARD_REFILL)
 var _name := ""
 var _retreats := 0
 
@@ -35,7 +37,8 @@ func _ready() -> void:
 	_quarry.is_quarry = true
 	_quarry.adopt(BannerHabit.new())
 	_quarry.adopt((TRICKS.pick_random() as GDScript).new())
-	_quarry.adopt(WardHabit.create(WARD_DEPTH, WARD_REFILL))
+	_quarry.adopt(_ward)
+	_guard_retreat()
 	_quarry.model.attack(&"roar", 1.0)
 	EventBus.enemy_defeated.connect(_on_enemy_defeated)
 	director.send_pack(3 + rank, _quarry.global_position)
@@ -71,7 +74,7 @@ func _physics_process(_delta: float) -> void:
 	# Его могли унести со сцены, не победив: тогда охота тоже кончена.
 	if not is_instance_valid(_quarry):
 		_win()
-	elif _retreats < RETREATS.size() and _quarry.health.share() <= RETREATS[_retreats]:
+	elif _retreats < RETREATS.size() and _quarry.health.share() <= _retreat_share():
 		_retreat()
 
 
@@ -79,11 +82,23 @@ func _retreat() -> void:
 	if not _quarry.states.is_in(&"Chase"):
 		return
 	_retreats += 1
+	_guard_retreat()
 	director.send_pack(2 + rank, _quarry.global_position)
 	_vanish()
 	_quarry.global_position = _refuge()
 	_vanish()
 	EventBus.notice.emit("Наместник отступил: догони!", COLOR)
+
+
+## Пока он не отступил, сломить его нельзя: иначе раненный посреди замаха не успел бы уйти.
+func _guard_retreat() -> void:
+	var is_last := _retreats >= RETREATS.size()
+	_ward.least = 0.0 if is_last else _retreat_share() - RETREAT_SLACK
+
+
+## При какой доле здоровья он уйдёт. Чуть раньше, чем ослабеет.
+func _retreat_share() -> float:
+	return maxf(RETREATS[_retreats], _quarry.weak_share() + RETREAT_SLACK * 2.0)
 
 
 ## Самая далёкая от него из нескольких улиц: иначе он отступил бы на два шага.

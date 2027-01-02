@@ -58,9 +58,15 @@ func _can_be_absorbed(data: EnemyData) -> void:
 	health_before = player.health.maximum
 	player.health.restore(50.0)
 	var due := enemy.nourishment() + data.bonus_health
+	# Здоровье берём в миг последнего глотка: после него вампира уже могут ранить снаряды
+	# двойников, выпущенные, пока хозяин был жив.
+	var fed_to := [0.0]
+	var note := func(_amount: float) -> void: fed_to[0] = player.health.current
+	player.absorber.fed.connect(note)
 	player.absorber.start()
 	await wait(1.0)
-	var gained := player.health.current - 50.0
+	player.absorber.fed.disconnect(note)
+	var gained: float = fed_to[0] - 50.0
 	check("%s: лечит по силе, на %d" % [data.title, gained], gained >= due and gained < due + 6.0)
 	if data.bonus_health > 0.0:
 		check("%s: растёт запас здоровья" % data.title, player.health.maximum > health_before)

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
 
 [ext_resource type="Resource" path="res://abilities/data/water_dragon.tres" id="own_water_dragon"]
 [ext_resource type="Resource" path="res://abilities/data/plague_swarm.tres" id="own_plague_swarm"]
@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://actors/enemies/data/slime_small.tres" id="9"]
 [ext_resource type="Resource" path="res://abilities/data/snake_call.tres" id="10"]
 [ext_resource type="Resource" path="res://abilities/data/rubber_arms.tres" id="11"]
+[ext_resource type="Resource" path="res://actors/enemies/mind/tempers/brute.tres" id="temper"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -47,6 +48,7 @@ height = 1.9
 radius = 0.85
 health = 130.0
 speed = 3.4
+temper = ExtResource("temper")
 attacks = Array[ExtResource("5")]([SubResource("r1"), SubResource("r2")])
 abilities = Array[ExtResource("8")]([ExtResource("6"), ExtResource("7"), ExtResource("own_swamp"), ExtResource("own_plague_swarm"), ExtResource("own_water_dragon"), ExtResource("10"), ExtResource("11")])
 unlock_kills = 8

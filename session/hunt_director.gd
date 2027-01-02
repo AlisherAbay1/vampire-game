@@ -9,6 +9,10 @@ const ROOF_HEIGHT := 4.5
 const ROOF_PATIENCE := 3.0
 ## Стая выходит плотно: каждый не дальше этого от общей точки.
 const PACK_SPREAD := 2.8
+## После стольких побед толпа хитра в полную силу.
+const CUNNING_KILLS := 250.0
+## Из стольких улиц стая выбирает, откуда выйти.
+const DOORS := 3
 
 @export var pace := HuntPace.new()
 
@@ -61,9 +65,19 @@ func _physics_process(delta: float) -> void:
 ## Собирает стаю на одной улице, но не больше, чем сейчас уместится.
 func _gather_pack() -> void:
 	var room := _limit() - Targeting.all(get_tree()).size()
-	_pack_place = spawner.random_point()
+	_pack_place = _least_guarded()
 	for i in mini(pace.pack_size(session.kills, _dice), room):
 		_pack.append(_random_type())
+
+
+## Улица с той стороны, где вокруг вампира свободнее: так кольцо замыкается.
+func _least_guarded() -> Vector3:
+	var best := spawner.random_point()
+	for i in DOORS - 1:
+		var other := spawner.random_point()
+		if spawner.mind.load_at(other) < spawner.mind.load_at(best):
+			best = other
+	return best
 
 
 ## Зовёт стаю к этому месту, сколько бы врагов ни было вокруг. Выйдут они по одному за кадр.
@@ -80,9 +94,10 @@ func _release_pack() -> void:
 	spawner.spawn(_pack.pop_back(), _pack_place + aside * _dice.randf_range(0.0, PACK_SPREAD))
 
 
-## Чем больше побед, тем крепче следующие враги.
+## Чем больше побед, тем крепче следующие враги и тем хитрее вся толпа.
 func _harden() -> void:
 	spawner.toughness = session.toughness()
+	spawner.mind.cunning = clampf(session.kills / CUNNING_KILLS, 0.0, 1.0)
 
 
 func _limit() -> int:

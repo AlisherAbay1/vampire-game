@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Temper" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/mind/temper.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Дуэлянт"
+is_wary = true
+flanking = 0.3
+retreat = 0.7
+dodging = 0.7
+lead = 0.7
+caution = 0.5

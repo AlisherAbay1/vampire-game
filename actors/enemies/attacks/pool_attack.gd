@@ -26,10 +26,11 @@ func needs_sight() -> bool:
 
 
 func strike(enemy: Enemy) -> void:
+	var ahead := enemy.senses.target_shift(flight_time)
 	for i in count:
 		var angle := TAU * i / maxi(count - 1, 1)
 		var offset := Vector3.ZERO if i == 0 else Vector3(cos(angle), 0, sin(angle)) * scatter
-		_throw(enemy, enemy.target.global_position + offset)
+		_throw(enemy, enemy.target.global_position + ahead + offset)
 
 
 func _throw(enemy: Enemy, to: Vector3) -> void:

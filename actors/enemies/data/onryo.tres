@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=21 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/onryo.glb" id="2"]
@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://abilities/data/spirit_wave.tres" id="11"]
 [ext_resource type="Resource" path="res://abilities/data/mirage.tres" id="12"]
 [ext_resource type="Script" path="res://actors/enemies/habits/chill_habit.gd" id="13"]
+[ext_resource type="Resource" path="res://actors/enemies/mind/tempers/duelist.tres" id="temper"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -103,6 +104,7 @@ height = 2.4
 radius = 0.45
 health = 640.0
 speed = 4.6
+temper = ExtResource("temper")
 attacks = Array[ExtResource("8")]([SubResource("r3"), SubResource("r5"), SubResource("r6"), SubResource("r7")])
 habits = Array[GDScript]([ExtResource("13")])
 blood_color = Color(0.4, 0.6, 0.8, 1)

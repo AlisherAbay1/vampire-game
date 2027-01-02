@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=21 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/gaki.glb" id="2"]
@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://abilities/data/swamp.tres" id="11"]
 [ext_resource type="Resource" path="res://abilities/data/toad_call.tres" id="12"]
 [ext_resource type="Script" path="res://actors/enemies/habits/devour_habit.gd" id="13"]
+[ext_resource type="Resource" path="res://actors/enemies/mind/tempers/brute.tres" id="temper"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -96,6 +97,7 @@ height = 3.1
 radius = 1.2
 health = 1700.0
 speed = 4.6
+temper = ExtResource("temper")
 attacks = Array[ExtResource("8")]([SubResource("r1"), SubResource("r3"), SubResource("r5"), SubResource("r7")])
 habits = Array[GDScript]([ExtResource("13")])
 blood_color = Color(0.5, 0.25, 0.1, 1)
