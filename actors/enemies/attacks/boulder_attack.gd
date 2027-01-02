@@ -24,7 +24,7 @@ func needs_sight() -> bool:
 
 func strike(enemy: Enemy) -> void:
 	var from := enemy.global_position + Vector3.UP * enemy.data.height
-	var to := enemy.target.global_position
+	var to := enemy.target.global_position + enemy.senses.target_shift(flight_time)
 	var warning := Hazard.new()
 	warning.radius = radius
 	warning.delay = flight_time

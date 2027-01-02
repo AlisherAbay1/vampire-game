@@ -25,6 +25,7 @@ func physics_update(delta: float) -> void:
 	enemy.senses.spend(_attack)
 	if not enemy.target.is_dead():
 		_attack.strike(enemy)
+		enemy.tactics.on_struck(_attack)
 		EventBus.enemy_struck.emit(enemy, _attack)
 	# Атака могла сама сменить состояние, например прыжком.
 	if machine.current != self:

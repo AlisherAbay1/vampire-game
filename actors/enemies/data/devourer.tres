@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/devourer.glb" id="2"]
@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://abilities/data/abyss_breath.tres" id="9"]
 [ext_resource type="Resource" path="res://abilities/data/attraction.tres" id="10"]
 [ext_resource type="Resource" path="res://abilities/data/corpse_blast.tres" id="11"]
+[ext_resource type="Resource" path="res://actors/enemies/mind/tempers/brute.tres" id="temper"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -68,6 +69,7 @@ height = 3.0
 radius = 1.05
 health = 560.0
 speed = 4.2
+temper = ExtResource("temper")
 attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r3"), SubResource("r5")])
 abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
 bonus_health = 10.0

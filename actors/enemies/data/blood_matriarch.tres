@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=20 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/blood_matriarch.glb" id="2"]
@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://abilities/data/blood_moon.tres" id="11"]
 [ext_resource type="Resource" path="res://abilities/data/blood.tres" id="12"]
 [ext_resource type="Resource" path="res://abilities/data/night_wings.tres" id="13"]
+[ext_resource type="Resource" path="res://actors/enemies/mind/tempers/duelist.tres" id="temper"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -106,6 +107,7 @@ health = 1500.0
 speed = 5.6
 travel = 2
 flight_height = 1.2
+temper = ExtResource("temper")
 attacks = Array[ExtResource("9")]([SubResource("r1"), SubResource("r2"), SubResource("r4"), SubResource("r5"), SubResource("r6")])
 abilities = Array[ExtResource("10")]([ExtResource("11"), ExtResource("12"), ExtResource("13")])
 bonus_health = 32.0

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=19 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/fallen_vampire.glb" id="2"]
@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://abilities/data/blood_moon.tres" id="11"]
 [ext_resource type="Resource" path="res://abilities/data/reaper_scythe.tres" id="12"]
 [ext_resource type="Resource" path="res://abilities/data/night_wings.tres" id="13"]
+[ext_resource type="Resource" path="res://actors/enemies/mind/tempers/duelist.tres" id="temper"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -79,6 +80,7 @@ health = 720.0
 speed = 7.4
 travel = 2
 flight_height = 1.0
+temper = ExtResource("temper")
 attacks = Array[ExtResource("8")]([SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r5")])
 abilities = Array[ExtResource("9")]([ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")])
 bonus_health = 18.0

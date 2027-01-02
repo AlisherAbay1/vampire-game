@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=19 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/byakko.glb" id="2"]
@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://abilities/data/wind_scythe.tres" id="11"]
 [ext_resource type="Resource" path="res://abilities/data/werewolf.tres" id="12"]
 [ext_resource type="Script" path="res://actors/enemies/habits/dodge_habit.gd" id="13"]
+[ext_resource type="Resource" path="res://actors/enemies/mind/tempers/hunter.tres" id="temper"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -84,6 +85,7 @@ height = 2.6
 radius = 1.05
 health = 1300.0
 speed = 9.0
+temper = ExtResource("temper")
 attacks = Array[ExtResource("8")]([SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r5")])
 habits = Array[GDScript]([ExtResource("13")])
 abilities = Array[ExtResource("9")]([ExtResource("10"), ExtResource("11"), ExtResource("12")])

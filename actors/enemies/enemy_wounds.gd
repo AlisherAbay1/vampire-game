@@ -27,6 +27,7 @@ func take(hit: Hit) -> void:
 	_body.mover.push(hit.push)
 	_body.model.flinch(hit.push, hit.amount / maxf(_body.health.maximum, 1.0) * 6.0)
 	_bleed(hit)
+	_body.tactics.on_hurt()
 	EventBus.enemy_hurt.emit(_body, hit)
 	_lose_health(wound)
 

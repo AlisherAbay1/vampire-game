@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/tower_guard.glb" id="2"]
@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://abilities/data/sword.tres" id="10"]
 [ext_resource type="Resource" path="res://abilities/data/stone_wall.tres" id="11"]
 [ext_resource type="Script" path="res://actors/enemies/habits/shield_habit.gd" id="12"]
+[ext_resource type="Resource" path="res://actors/enemies/mind/tempers/brute.tres" id="temper"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -74,6 +75,7 @@ height = 2.9
 radius = 0.85
 health = 820.0
 speed = 4.2
+temper = ExtResource("temper")
 attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r4"), SubResource("r5")])
 habits = Array[GDScript]([ExtResource("12")])
 abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])

@@ -1,6 +1,6 @@
 class_name ChaseState
 extends EnemyState
-## Идёт к жертве и выбирает атаку по расстоянию.
+## Выбирает атаку по расстоянию, а пока бить рано, двигается. Куда, решает EnemyTactics.
 
 ## Слуга без дела держится рядом с хозяином.
 const ESCORT_DISTANCE := 5.0
@@ -14,10 +14,11 @@ func physics_update(delta: float) -> void:
 		if distance > ESCORT_DISTANCE:
 			enemy.mover.approach(delta)
 		return
-	if enemy.senses.in_attack_range(distance):
-		enemy.face(enemy.senses.to_target(), delta * 10.0)
-		enemy.mover.hover()
-		if enemy.attack_cooldown <= 0.0:
-			machine.transition(&"Windup", {"attack": enemy.senses.pick_attack(distance)})
-		return
-	enemy.mover.approach(delta)
+	if enemy.attack_cooldown <= 0.0 and enemy.senses.in_attack_range(distance):
+		var attack := enemy.senses.pick_attack(distance)
+		if enemy.tactics.may_strike(attack):
+			enemy.face(enemy.senses.to_target(), delta * 10.0)
+			enemy.mover.hover()
+			machine.transition(&"Windup", {"attack": attack})
+			return
+	enemy.tactics.move(distance, delta)

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=22 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/baphomet.glb" id="2"]
@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://abilities/data/demon_form.tres" id="12"]
 [ext_resource type="Resource" path="res://abilities/data/black_flames.tres" id="13"]
 [ext_resource type="Resource" path="res://abilities/data/abyss_breath.tres" id="14"]
+[ext_resource type="Resource" path="res://actors/enemies/mind/tempers/duelist.tres" id="temper"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -119,6 +120,7 @@ health = 2200.0
 speed = 6.0
 travel = 2
 flight_height = 0.4
+temper = ExtResource("temper")
 attacks = Array[ExtResource("10")]([SubResource("r1"), SubResource("r3"), SubResource("r4"), SubResource("r5"), SubResource("r6"), SubResource("r7")])
 blood_color = Color(0.3, 0.02, 0.05, 1)
 abilities = Array[ExtResource("11")]([ExtResource("12"), ExtResource("13"), ExtResource("14")])

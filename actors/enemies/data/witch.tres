@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=20 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/witch.glb" id="2"]
@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://abilities/data/plague_swarm.tres" id="11"]
 [ext_resource type="Resource" path="res://abilities/data/black_flames.tres" id="12"]
 [ext_resource type="Resource" path="res://abilities/data/snake_call.tres" id="13"]
+[ext_resource type="Resource" path="res://actors/enemies/mind/tempers/shepherd.tres" id="temper"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -104,6 +105,7 @@ health = 680.0
 speed = 6.4
 travel = 2
 flight_height = 2.4
+temper = ExtResource("temper")
 attacks = Array[ExtResource("9")]([SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r5"), SubResource("r6")])
 blood_color = Color(0.2, 0.5, 0.1, 1)
 abilities = Array[ExtResource("10")]([ExtResource("11"), ExtResource("12"), ExtResource("13")])

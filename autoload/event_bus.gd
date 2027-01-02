@@ -7,6 +7,10 @@ extends Node
 signal enemy_hurt(enemy: Enemy, hit: Hit)
 ## Замах кончился, враг бьёт.
 signal enemy_struck(enemy: Enemy, attack: EnemyAttack)
+## Враг бросается на вампира из-за спины.
+signal enemy_crept_up(enemy: Enemy)
+## Враг испугался и бежит.
+signal enemy_frightened(enemy: Enemy)
 signal player_wounded(hit: Hit)
 signal enemy_defeated(enemy: Enemy, absorbed: bool)
 ## Что-то взорвалось или рухнуло. strength: 0.3 слабо, 1 очень сильно.

@@ -17,6 +17,8 @@ const BIG_STEP := 1.2
 const CROWD_TIME := 0.08
 ## Раз в столько секунд враг сверяется с дорогой: вблизи и издали.
 const COURSE_TIME := 0.03
+## Такую тесноту стоящий терпит, доля полной скорости.
+const NUDGE := 0.4
 const FAR_COURSE_TIME := 0.08
 const FAR := 14.0
 ## На сколько метров летун смотрит вперёд и вверх.
@@ -102,16 +104,40 @@ func dash(force: Vector3) -> void:
 	_knockback = Vector3(force.x, 0, force.z)
 
 
+## К самой жертве: по улицам, по воздуху, а на крышу и по стене.
 func approach(delta: float) -> void:
-	var dir := Vector3.ZERO
-	match _enemy.data.travel:
-		EnemyData.Travel.AIR:
-			dir = _air_direction(delta)
-		EnemyData.Travel.WALLS when _is_target_on_roof() or not _is_near_ground():
-			dir = _enemy.senses.to_target().normalized()
-			_climbing = true
-		_:
-			dir = _path_direction(delta)
+	if (
+		_enemy.data.travel == EnemyData.Travel.WALLS
+		and (_is_target_on_roof() or not is_near_ground())
+	):
+		_climbing = true
+		_go(_enemy.senses.to_target().normalized(), delta)
+	else:
+		travel(_enemy.target.global_position, delta)
+
+
+## В любое место на улицах: в обход или наперерез.
+func travel(goal: Vector3, delta: float) -> void:
+	_go(_air_direction(goal, delta) if airborne else _path_direction(goal, delta), delta)
+
+
+## Шаг без поиска дороги, вблизи от жертвы. way не длиннее единицы. Куда смотреть, решает
+## тот, кто шагает.
+func step(way: Vector3, haste: float, delta: float) -> void:
+	hover()
+	if _climbing:
+		return
+	var flat := way * haste
+	if not _enemy.is_on_wall():
+		var crush := _separation(delta)
+		# Стоящего лёгкая теснота не шевелит, иначе толпа мелко дрожала бы.
+		if flat != Vector3.ZERO or crush.length_squared() > NUDGE * NUDGE:
+			flat = (flat + crush).limit_length(maxf(haste, 1.0))
+	wanted.x = flat.x * _enemy.data.speed
+	wanted.z = flat.z * _enemy.data.speed
+
+
+func _go(dir: Vector3, delta: float) -> void:
 	var flat := Vector3(dir.x, 0, dir.z)
 	# В узком проходе двое распирали бы друг друга и застряли оба.
 	if not _enemy.is_on_wall():
@@ -141,21 +167,22 @@ func _is_target_on_roof() -> bool:
 	return _enemy.target.global_position.y - _enemy.global_position.y > ROOF_HEIGHT
 
 
-func _is_near_ground() -> bool:
+func is_near_ground() -> bool:
 	return _enemy.global_position.y < ROOF_HEIGHT
 
 
-func _path_direction(delta: float) -> Vector3:
+func _path_direction(goal: Vector3, delta: float) -> Vector3:
 	_repath -= delta
 	_course_left -= delta
-	var to := _enemy.senses.to_target()
+	var to := goal - _enemy.global_position
+	to.y = 0.0
 	var is_far := to.length_squared() > FAR * FAR
 	if _course and _course_left > 0.0:
 		return _course
 	_course_left = FAR_COURSE_TIME if is_far else COURSE_TIME
 	if _repath <= 0.0:
 		_repath = FAR_REPATH_TIME if is_far else REPATH_TIME
-		_agent.target_position = _enemy.target.global_position
+		_agent.target_position = goal
 	var dir := _agent.get_next_path_position() - _enemy.global_position
 	dir.y = 0.0
 	_course = (to if dir.length() < 0.05 else dir).normalized()
@@ -164,16 +191,17 @@ func _path_direction(delta: float) -> Vector3:
 
 ## Напрямик к цели, а если впереди стена, сперва вверх через крышу. Упёрся головой в карниз,
 ## и тогда низом, по дороге.
-func _air_direction(delta: float) -> Vector3:
+func _air_direction(goal: Vector3, delta: float) -> Vector3:
 	_detour_left -= delta
 	if _detour_left > 0.0:
-		var way := _path_direction(delta)
+		var way := _path_direction(goal, delta)
 		return Vector3(way.x, _climb_rate() / _enemy.data.speed, way.z)
 	_course_left -= delta
 	if _course_left > 0.0:
 		return _course
 	_course_left = FAR_COURSE_TIME
-	var to := _enemy.senses.to_target()
+	var to := goal - _enemy.global_position
+	to.y = 0.0
 	var dir := to.normalized()
 	if not _is_blocked(to.limit_length(LOOKOUT)):
 		_course = Vector3(dir.x, _climb_rate() / _enemy.data.speed, dir.z)

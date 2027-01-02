@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=21 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/ryujin.glb" id="2"]
@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://abilities/data/thunder_god.tres" id="11"]
 [ext_resource type="Resource" path="res://abilities/data/water_dragon.tres" id="12"]
 [ext_resource type="Resource" path="res://abilities/data/tornado.tres" id="13"]
+[ext_resource type="Resource" path="res://actors/enemies/mind/tempers/shooter.tres" id="temper"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -116,6 +117,7 @@ health = 2400.0
 speed = 7.0
 travel = 2
 flight_height = 0.3
+temper = ExtResource("temper")
 attacks = Array[ExtResource("9")]([SubResource("r2"), SubResource("r3"), SubResource("r5"), SubResource("r6"), SubResource("r7")])
 blood_color = Color(0.2, 0.7, 0.9, 1)
 abilities = Array[ExtResource("10")]([ExtResource("11"), ExtResource("12"), ExtResource("13")])

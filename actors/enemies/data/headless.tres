@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/headless.glb" id="2"]
@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://abilities/data/sword.tres" id="9"]
 [ext_resource type="Resource" path="res://abilities/data/black_flames.tres" id="10"]
 [ext_resource type="Resource" path="res://abilities/data/moon_fang.tres" id="11"]
+[ext_resource type="Resource" path="res://actors/enemies/mind/tempers/hunter.tres" id="temper"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -73,6 +74,7 @@ height = 3.1
 radius = 1.05
 health = 600.0
 speed = 8.6
+temper = ExtResource("temper")
 attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r4"), SubResource("r5")])
 abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
 bonus_health = 12.0

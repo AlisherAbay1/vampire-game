@@ -28,6 +28,7 @@ func strike(enemy: Enemy) -> void:
 
 
 func _place(enemy: Enemy) -> void:
+	var ahead := enemy.senses.target_shift(delay)
 	for i in count:
 		var offset := Vector3.ZERO
 		if i > 0:
@@ -39,4 +40,4 @@ func _place(enemy: Enemy) -> void:
 		hazard.look = look
 		hazard.hit = hit(enemy)
 		hazard.against_monsters = enemy.allegiance.fights_monsters()
-		hazard.place(enemy.get_parent(), enemy.target.global_position + offset)
+		hazard.place(enemy.get_parent(), enemy.target.global_position + ahead + offset)

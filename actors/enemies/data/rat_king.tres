@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=19 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/rat_king.glb" id="2"]
@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://abilities/data/plague_swarm.tres" id="11"]
 [ext_resource type="Resource" path="res://abilities/data/blood_rush.tres" id="12"]
 [ext_resource type="Resource" path="res://abilities/data/poison_mist.tres" id="13"]
+[ext_resource type="Resource" path="res://actors/enemies/mind/tempers/swarm.tres" id="temper"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -79,6 +80,7 @@ radius = 0.9
 health = 300.0
 speed = 8.2
 travel = 1
+temper = ExtResource("temper")
 attacks = Array[ExtResource("9")]([SubResource("r2"), SubResource("r3"), SubResource("r4"), SubResource("r5")])
 blood_color = Color(0.5, 0.7, 0.1, 1)
 abilities = Array[ExtResource("10")]([ExtResource("11"), ExtResource("12"), ExtResource("13")])

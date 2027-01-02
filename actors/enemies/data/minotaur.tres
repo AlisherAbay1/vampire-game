@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/minotaur.glb" id="2"]
@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://abilities/data/oni_club.tres" id="9"]
 [ext_resource type="Resource" path="res://abilities/data/slam.tres" id="10"]
 [ext_resource type="Resource" path="res://abilities/data/inner_gates.tres" id="11"]
+[ext_resource type="Resource" path="res://actors/enemies/mind/tempers/brute.tres" id="temper"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("3")
@@ -63,6 +64,7 @@ height = 3.2
 radius = 1.05
 health = 660.0
 speed = 5.0
+temper = ExtResource("temper")
 attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r3"), SubResource("r4")])
 abilities = Array[ExtResource("8")]([ExtResource("9"), ExtResource("10"), ExtResource("11")])
 bonus_health = 14.0

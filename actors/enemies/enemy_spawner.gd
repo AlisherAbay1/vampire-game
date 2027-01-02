@@ -24,6 +24,9 @@ var toughness := 1.0
 
 var _bosses_spawned := 0
 
+## Что толпа знает сообща.
+@onready var mind: PackMind = $Mind
+
 
 func spawn(data: EnemyData, at: Vector3) -> Enemy:
 	var enemy: Enemy = enemy_scene.instantiate()

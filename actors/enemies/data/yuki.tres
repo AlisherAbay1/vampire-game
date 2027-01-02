@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
 
 [ext_resource type="Resource" path="res://abilities/data/ice_mirrors.tres" id="own_ice_mirrors"]
 [ext_resource type="Resource" path="res://abilities/data/water_dragon.tres" id="own_water_dragon"]
@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://abilities/data/ice_lances.tres" id="9"]
 [ext_resource type="Script" path="res://abilities/ability_data.gd" id="10"]
 [ext_resource type="Resource" path="res://abilities/data/snake_call.tres" id="11"]
+[ext_resource type="Resource" path="res://actors/enemies/mind/tempers/shooter.tres" id="temper"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("4")
@@ -57,6 +58,7 @@ height = 2.1
 radius = 0.4
 health = 130.0
 speed = 4.0
+temper = ExtResource("temper")
 attacks = Array[ExtResource("6")]([SubResource("r2"), SubResource("r3")])
 abilities = Array[ExtResource("10")]([ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("own_water_dragon"), ExtResource("own_ice_mirrors"), ExtResource("11")])
 unlock_kills = 11

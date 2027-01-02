@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=19 format=3]
 
 [ext_resource type="Resource" path="res://abilities/data/beast_bomb.tres" id="own_beast_bomb"]
 [ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="1"]
@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://abilities/data/blood_rush.tres" id="10"]
 [ext_resource type="Script" path="res://abilities/ability_data.gd" id="11"]
 [ext_resource type="Resource" path="res://abilities/data/werewolf.tres" id="12"]
+[ext_resource type="Resource" path="res://actors/enemies/mind/tempers/hunter.tres" id="temper"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("4")
@@ -63,6 +64,7 @@ height = 1.5
 radius = 0.55
 health = 120.0
 speed = 8.4
+temper = ExtResource("temper")
 attacks = Array[ExtResource("7")]([SubResource("r2"), SubResource("r3"), SubResource("r4")])
 abilities = Array[ExtResource("11")]([ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("own_beast_bomb"), ExtResource("12")])
 unlock_kills = 5

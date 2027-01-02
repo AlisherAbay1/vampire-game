@@ -1,7 +1,8 @@
 class_name Enemy
 extends Actor
-## Враг. Решения принимают состояния (States), удары описаны в EnemyData,
-## зрением и выбором атаки занят EnemySenses, ранами EnemyWounds. Здесь только тело.
+## Враг. Решения принимают состояния (States), удары описаны в EnemyData, где быть и когда
+## отступить, решает EnemyTactics, зрением и выбором атаки занят EnemySenses, ранами
+## EnemyWounds. Здесь только тело.
 
 const WEAK_SHARE := 0.3
 ## На какую долю роста затягивает трясина.
@@ -56,6 +57,7 @@ var _inspired_by := Color.TRANSPARENT
 @onready var wounds: EnemyWounds = $Wounds
 @onready var allegiance: Allegiance = $Allegiance
 @onready var mover: EnemyMover = $Mover
+@onready var tactics: EnemyTactics = $Tactics
 @onready var model: MonsterModel = $Model
 @onready var hint: Label3D = $Hint
 @onready var _collision: CollisionShape3D = $Collision
