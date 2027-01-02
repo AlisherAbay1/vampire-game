@@ -93,6 +93,11 @@ func grown(factor: float) -> EnemyData:
 	return bigger
 
 
+## Прикован к месту: сам не ходит, и сдвинуть его нельзя.
+func is_rooted() -> bool:
+	return speed <= 0.0
+
+
 func is_big() -> bool:
 	return radius >= BIG_RADIUS
 

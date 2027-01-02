@@ -18,6 +18,8 @@ const PACK_SPREAD := 2.8
 @export var player: Player
 
 var active := true
+## Насколько гуще толпа сейчас: испытание печати стягивает врагов, взятый район их отпугивает.
+var pressure := 1.0
 var roster: Array[EnemyData] = []
 var bosses: Array[BossData] = []
 
@@ -50,7 +52,7 @@ func _physics_process(delta: float) -> void:
 	_roof_time = _roof_time + delta if on_roof else 0.0
 	if _timer > 0.0:
 		return
-	_timer = pace.interval(session.kills)
+	_timer = pace.interval(session.kills) / pressure
 	if _is_roof_hunt():
 		_recall_stranded()
 	_gather_pack()
@@ -61,6 +63,13 @@ func _gather_pack() -> void:
 	var room := _limit() - Targeting.all(get_tree()).size()
 	_pack_place = spawner.random_point()
 	for i in mini(pace.pack_size(session.kills, _dice), room):
+		_pack.append(_random_type())
+
+
+## Зовёт стаю к этому месту, сколько бы врагов ни было вокруг. Выйдут они по одному за кадр.
+func send_pack(count: int, place: Vector3) -> void:
+	_pack_place = place
+	for i in count:
 		_pack.append(_random_type())
 
 
@@ -79,7 +88,8 @@ func _harden() -> void:
 func _limit() -> int:
 	if session.is_boss_fight():
 		return pace.limit_with_boss(session.kills)
-	return pace.limit(session.kills, _elapsed)
+	var usual := pace.limit(session.kills, _elapsed)
+	return mini(int(usual * pressure), maxi(usual, pace.most()))
 
 
 func _is_roof_hunt() -> bool:
@@ -90,7 +100,12 @@ func _is_roof_hunt() -> bool:
 func _recall_stranded() -> void:
 	for enemy in Targeting.all(get_tree()):
 		var stuck := not enemy.data.reaches_roofs() and enemy is not Boss
-		if stuck and enemy.states.is_in(&"Chase") and not enemy.senses.sees_target():
+		if (
+			stuck
+			and not enemy.is_quarry
+			and enemy.states.is_in(&"Chase")
+			and not enemy.senses.sees_target()
+		):
 			enemy.remove_from_group(&"enemies")
 			enemy.queue_free()
 			return

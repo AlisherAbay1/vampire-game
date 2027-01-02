@@ -130,9 +130,11 @@ func _play() -> void:
 	if not _knows_abilities:
 		patterns = WeaponPattern.all()
 	_progress.max_value = program.size() + patterns.size() + _count_boss_moves()
+	_progress.max_value += Conquest.TRIALS.size()
 	await _show_abilities(program)
 	await _show_forged(patterns)
 	await _show_bosses()
+	await _show_conquest()
 	await _steps(CURTAIN_CALL)
 	Engine.time_scale = 1.0
 	_knows_abilities = true
@@ -217,9 +219,27 @@ func _held(pattern: WeaponPattern) -> WeaponData:
 	return weapon
 
 
+## Каждое испытание печатей начинается и сразу кончается, последняя печать ломается.
+func _show_conquest() -> void:
+	var conquest := _run.conquest
+	var district := conquest.districts[0]
+	var usual := district.data
+	for kind: DistrictData.Kind in Conquest.TRIALS:
+		if _is_cut:
+			break
+		district.data = usual.duplicate()
+		district.data.trial = kind
+		conquest.challenge(district)
+		_progress.value += 1
+		await _steps(STEPS_PER_CAST)
+		conquest.take(district)
+		await _steps(STEPS_PER_CAST)
+	district.data = usual
+
+
 ## Все облики и приёмы хозяев места, без замахов и пауз.
 func _show_bosses() -> void:
-	for data in _location.bosses:
+	for data in _masters():
 		if _is_cut:
 			return
 		var place := _run.player.global_position + _run.player.look_forward() * 9.0
@@ -243,6 +263,12 @@ func _show_bosses() -> void:
 			boss.queue_free()
 
 
+func _masters() -> Array[BossData]:
+	var masters := _location.bosses.duplicate()
+	masters.append(_location.overlord)
+	return masters
+
+
 func _boss_moves(data: BossData, stage: int) -> Array[EnemyAttack]:
 	var moves: Array[EnemyAttack] = data.stages[stage].attacks.duplicate()
 	moves.append(data.signatures[stage])
@@ -254,7 +280,7 @@ func _boss_moves(data: BossData, stage: int) -> Array[EnemyAttack]:
 
 func _count_boss_moves() -> int:
 	var count := 0
-	for data in _location.bosses:
+	for data in _masters():
 		for i in data.stages.size():
 			count += _boss_moves(data, i).size()
 	return count

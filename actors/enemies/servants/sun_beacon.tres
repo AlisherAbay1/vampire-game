@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://core/status_effect.gd" id="1"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/rings_attack.gd" id="2"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/projectile_attack.gd" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/sun_beacon.glb" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="6"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("1")
+kind = 0
+duration = 3.0
+strength = 0.2
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2")
+max_distance = 16.0
+damage = 16.0
+windup = 1.0
+cooldown = 3.4
+pose = &"cast"
+bands = 5
+band_width = 2.6
+waves = 2
+delay = 1.1
+gap = 1.1
+statuses = Array[ExtResource("1")]([SubResource("r1")])
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("3")
+min_distance = 5.0
+max_distance = 26.0
+damage = 10.0
+windup = 0.7
+cooldown = 3.0
+recharge = 5.0
+pose = &"cast"
+count = 14
+ring = true
+speed = 9.0
+
+[resource]
+script = ExtResource("6")
+id = &"sun_beacon"
+title = "Солнечный маяк"
+model = ExtResource("4")
+gait = 0
+color = Color(1, 0.74, 0.28, 1)
+height = 3.4
+radius = 0.7
+health = 420.0
+speed = 0.0
+attacks = Array[ExtResource("5")]([SubResource("r2"), SubResource("r3")])
+blood_color = Color(1, 0.75, 0.3, 1)
+blood = 8.0

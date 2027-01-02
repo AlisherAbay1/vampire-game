@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://actors/enemies/attacks/dawn_attack.gd" id="1"]
+[ext_resource type="Resource" path="res://actors/enemies/boss/data/dawn/stage_1.tres" id="2"]
+[ext_resource type="Resource" path="res://actors/enemies/boss/data/dawn/stage_2.tres" id="3"]
+[ext_resource type="Resource" path="res://actors/enemies/boss/data/dawn/stage_3.tres" id="4"]
+[ext_resource type="Script" path="res://actors/enemies/enemy_data.gd" id="5"]
+[ext_resource type="Script" path="res://actors/enemies/attacks/enemy_attack.gd" id="6"]
+[ext_resource type="Script" path="res://actors/enemies/boss/boss_data.gd" id="7"]
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("1")
+title = "Рассвет: прячься в тень!"
+max_distance = 150.0
+damage = 38.0
+windup = 3.6
+cooldown = 2.0
+pose = &"roar"
+slabs = 6
+stand = 5.5
+turn_degrees = 20.0
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("1")
+title = "Солнце с другой стороны!"
+max_distance = 150.0
+damage = 38.0
+windup = 3.0
+cooldown = 2.0
+pose = &"roar"
+slabs = 0
+stand = 8.0
+turn_degrees = 110.0
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("1")
+title = "Заря: прячься в тень!"
+max_distance = 150.0
+damage = 38.0
+windup = 3.6
+cooldown = 2.0
+pose = &"roar"
+slabs = 6
+stand = 9.5
+turn_degrees = -40.0
+followup = SubResource("r2")
+
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("1")
+title = "Солнце с другой стороны!"
+max_distance = 150.0
+damage = 40.0
+windup = 2.8
+cooldown = 2.0
+pose = &"roar"
+slabs = 0
+stand = 8.0
+turn_degrees = 240.0
+
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("1")
+title = "Солнце с другой стороны!"
+max_distance = 150.0
+damage = 40.0
+windup = 3.0
+cooldown = 2.0
+pose = &"roar"
+slabs = 0
+stand = 8.0
+turn_degrees = 120.0
+followup = SubResource("r4")
+
+[sub_resource type="Resource" id="r6"]
+script = ExtResource("1")
+title = "Вечный полдень: прячься в тень!"
+max_distance = 150.0
+damage = 40.0
+windup = 3.6
+cooldown = 2.0
+pose = &"roar"
+slabs = 7
+stand = 12.5
+turn_degrees = 0.0
+followup = SubResource("r5")
+
+[resource]
+script = ExtResource("7")
+id = &"dawn"
+stages = Array[ExtResource("5")]([ExtResource("2"), ExtResource("3"), ExtResource("4")])
+signatures = Array[ExtResource("6")]([SubResource("r1"), SubResource("r3"), SubResource("r6")])
+music = &"finale"

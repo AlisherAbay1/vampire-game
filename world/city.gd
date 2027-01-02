@@ -40,6 +40,20 @@ func half_size() -> float:
 	return _location.layout.size() * CityBlock.PITCH * 0.5
 
 
+## Середина перекрёстка: какая улица с запада и какая с севера, 1 первая.
+func crossing(place: Vector2i) -> Vector3:
+	return Vector3(place.x, 0, place.y) * CityBlock.PITCH - Vector3(1, 0, 1) * half_size()
+
+
+## Точки улиц не ближе near и не дальше far от места.
+func streets_around(place: Vector3, near: float, far: float) -> Array[Vector3]:
+	return street_points.filter(
+		func(point: Vector3) -> bool:
+			var distance := point.distance_to(place)
+			return distance >= near and distance <= far
+	)
+
+
 func nearest_street(place: Vector3) -> Vector3:
 	var best := street_points[0]
 	for point in street_points:

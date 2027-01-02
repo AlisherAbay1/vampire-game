@@ -4,6 +4,7 @@ extends CanvasLayer
 
 @export var player: Player
 @export var session: GameSession
+@export var conquest: Conquest
 
 @onready var _health: HealthBar = $Health
 @onready var _abilities: AbilityBar = $Abilities
@@ -19,6 +20,8 @@ extends CanvasLayer
 @onready var _bat: Label = $Bat
 @onready var _rite: Label = $Rite
 @onready var _trophy: TrophyBanner = $Trophy
+@onready var _conquest: ConquestPanel = $Conquest
+@onready var _markers: SealMarkers = $Markers
 
 
 func _ready() -> void:
@@ -38,6 +41,9 @@ func _ready() -> void:
 	player.stats.leveled.connect(_on_stat_leveled)
 	player.thirst.mood_changed.connect(_on_mood_changed)
 	session.score_changed.connect(_refresh_score)
+	_conquest.bind(conquest, session)
+	_markers.bind(conquest, player)
+	conquest.claimed.connect(_on_claimed)
 	EventBus.boss_appeared.connect(_announce_boss.bind("На охоту выходит %s"))
 	EventBus.boss_stage_changed.connect(_announce_boss.bind("%s!"))
 	_refresh_score()
@@ -62,6 +68,8 @@ func _refresh_score() -> void:
 	var countdown := "До босса: %d" % session.kills_to_boss()
 	if session.is_boss_fight():
 		countdown = "Босс рядом"
+	elif session.is_boss_waiting():
+		countdown = "Босс ждёт"
 	_score.text = (
 		"Кровь: %s    Побеждено: %s    Поглощено: %s    %s"
 		% [
@@ -83,6 +91,12 @@ func _on_ability_gained(ability: AbilityInstance) -> void:
 	EventBus.notice.emit(message, ability.data.color)
 
 
+func _on_claimed(district: District) -> void:
+	var boon := district.data.boon
+	var story := "До конца ночи: %s" % boon.summary
+	_trophy.announce("%s: район твой" % district.data.title, boon.title, story, Seal.BLOOD)
+
+
 func _on_ability_matured(ability: AbilityInstance) -> void:
 	EventBus.notice.emit("%s: готова к слиянию (Tab)" % ability.data.title, ability.data.color)
 
@@ -90,7 +104,7 @@ func _on_ability_matured(ability: AbilityInstance) -> void:
 ## Подсказка обряда: кого поднимет R и сколько осталось времени.
 func _show_rite() -> void:
 	var necromancer := player.necromancer
-	var thralls := Targeting.thralls(get_tree()).size()
+	var thralls := necromancer.servants().size()
 	_rite.visible = necromancer.is_rite_open() or thralls > 0
 	if not necromancer.is_rite_open():
 		_rite.text = "Слуги: %d" % thralls

@@ -53,6 +53,7 @@ func _ready() -> void:
 	motor.jumped.connect(stats.train.bind(PlayerStats.Kind.AGILITY, 1.0))
 	motor.landed.connect(_on_landed)
 	EventBus.enemy_defeated.connect(_on_enemy_defeated)
+	Profile.blessed.connect(_on_blessed)
 	_remember_past_lives()
 	motor.start()
 	thirst.start()
@@ -199,6 +200,14 @@ func _on_landed(fall_speed: float) -> void:
 func _on_enemy_defeated(enemy: Enemy, absorbed: bool) -> void:
 	thirst.feed(enemy.data.blood * (2.0 if absorbed else 0.6))
 	abilities.train_equipped(ABSORBED_EXPERIENCE if absorbed else 0.1)
+
+
+## Дары, которые мало помнить: здоровье и жизни нужны вампиру сразу.
+func _on_blessed(effect: UpgradeData.Effect, amount: float) -> void:
+	if effect == UpgradeData.Effect.HEALTH:
+		health.raise_maximum(amount)
+	elif effect == UpgradeData.Effect.REVIVES:
+		second_life.left += int(amount)
 
 
 ## Горение, яд и кровотечение ранят, пока вампира можно достать. Крепкое тело, запас ран

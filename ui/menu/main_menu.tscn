@@ -49,6 +49,7 @@ modulate = Color(1, 0.35, 0.42, 1)
 theme_override_font_sizes/font_size = 24
 
 [node name="PlacesHint" type="Label" parent="Margin/Rows"]
+unique_name_in_owner = true
 theme_override_font_sizes/font_size = 16
 text = "Выбери, где охотиться"
 

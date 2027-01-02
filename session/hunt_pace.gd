@@ -40,6 +40,11 @@ func limit(kills: int, elapsed: float) -> int:
 	return usual + int(late_count * depth(kills) * lerpf(thinnest, 1.0, capacity))
 
 
+## Гуще толпа не бывает даже на испытании.
+func most() -> int:
+	return max_count + int(late_count * lerpf(thinnest, 1.0, capacity))
+
+
 ## Вместе с самим боссом.
 func limit_with_boss(kills: int) -> int:
 	return int(lerpf(count_with_boss, late_count_with_boss, depth(kills))) + 1

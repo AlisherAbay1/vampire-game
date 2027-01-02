@@ -402,6 +402,51 @@ def boss():
     return m.mixdown(strings=0.24, drums=0.55, bass=0.38, taiko=0.36, choir=0.34, lead=0.18)
 
 
+def finale():
+    """Бой с владыкой: орган во всю грудь, хор, колокола и тяжёлые гитары, ре гармонический минор."""
+    m = Track(144, 32)
+    roots = [38, 34, 31, 33, 38, 41, 36, 33]
+    shapes = {38: (62, 65, 69), 34: (58, 62, 65), 31: (58, 62, 67), 33: (57, 61, 64), 41: (60, 65, 69), 36: (60, 64, 67)}
+    hymn = [(0, 74, 3), (3, 76, 1), (4, 77, 2), (6, 74, 2), (8, 70, 2), (10, 74, 2), (12, 73, 4),
+            (16, 74, 2), (18, 77, 2), (20, 81, 3), (23, 79, 1), (24, 79, 2), (26, 76, 2), (28, 73, 2), (30, 76, 2)]
+    for bar in range(32):
+        at = bar * 4
+        root = roots[bar % 8]
+        chord = shapes[root]
+        full = bar >= 8
+        for i in range(16):
+            note = chord[(0, 1, 2, 1)[i % 4]] + 12 * (i % 8 > 3)
+            m.add("organ", organ((note,), m.beat * 0.24), at + i * 0.25, 1 if i % 4 == 0 else 0.6)
+        m.add("bass", organ((root, root + 12), m.beat * 3.8), at)
+        for i in range(8):
+            m.add("taiko", taiko(0.75 if i % 3 == 0 else 1.1), at + i * 0.5, 1 if i % 3 == 0 else 0.35)
+        if bar % 2 == 0:
+            m.add("choir", choir(tuple(n - 12 for n in chord) + (chord[0],), m.beat * 4 + 0.3, ((700, 1.0), (1100, 0.8), (2500, 0.3))), at)
+            m.add("choir", choir(shapes[roots[(bar + 1) % 8]], m.beat * 4 + 0.3, ((700, 1.0), (1100, 0.8), (2500, 0.3))), at + 4)
+        if full:
+            for beat in range(4):
+                m.add("drums", kick(2.2), at + beat)
+                m.add("drums", kick(2), at + beat + 0.5, 0.7)
+                m.add("drums", hat(0.06, beat + 30), at + beat + 0.5, 0.35)
+            m.add("drums", snare(), at + 1)
+            m.add("drums", snare(8), at + 3)
+            for beat, length in ((0, 1.4), (1.5, 0.9), (2.5, 0.4), (3, 0.9)):
+                m.add("guitar", guitar(root, length * m.beat), at + beat)
+        if bar % 8 == 0 and full:
+            for beat, note, length in hymn:
+                m.add("lead", lead(note, length * m.beat, 3600), at + beat)
+                m.add("lead", choir((note, note - 12), length * m.beat + 0.2, ((800, 1.0), (1250, 0.8), (2800, 0.4))), at + beat, 0.7)
+        if bar % 4 == 0:
+            toll = sum(sine(hz(62) * k, 4.5) * env(4.5, 0.002, 1.8 / k) / k for k in (1, 2.0, 2.76, 4.1, 5.4))
+            m.add("bell", toll, at)
+    m.wet("organ", 2.4, 0.3)
+    m.wet("choir", 3.0, 0.45)
+    m.wet("lead", 2.4, 0.35)
+    m.wet("bell", 3.6, 0.5)
+    m.wet("taiko", 1.8, 0.2)
+    return m.mixdown(organ=0.2, bass=0.28, taiko=0.36, choir=0.32, drums=0.52, guitar=0.24, lead=0.26, bell=0.2)
+
+
 def menu():
     """Меню: орган, хор и одинокая шкатулка."""
     m = Track(66, 8)
@@ -423,5 +468,5 @@ def menu():
 
 THEMES = {
     "city": city, "snow": snow, "hell": hell, "desert": desert, "farm": farm, "port": port, "grove": grove,
-    "boss": boss, "menu": menu,
+    "boss": boss, "finale": finale, "menu": menu,
 }

@@ -90,6 +90,8 @@ func _slide(delta: float) -> void:
 
 ## Чем крупнее тварь, тем труднее её сдвинуть.
 func push(force: Vector3) -> void:
+	if _enemy.data.is_rooted():
+		return
 	var weight := maxf(_enemy.data.radius / 0.4, 1.0)
 	_knockback = Vector3(force.x, 0, force.z) / weight
 	_enemy.velocity.y = maxf(_enemy.velocity.y, force.y / weight)

@@ -38,7 +38,9 @@ func _music() -> void:
 		check(
 			"%s: есть музыка" % place.title, ResourceLoader.exists(Sound.MUSIC_PATH % place.music)
 		)
-	check("у босса своя музыка", ResourceLoader.exists(Sound.MUSIC_PATH % MusicDirector.BOSS))
+	for data in every_boss():
+		var theme := Sound.MUSIC_PATH % data.music
+		check("у босса %s есть музыка" % data.id, ResourceLoader.exists(theme))
 
 
 func _expect(who: String, effect: StringName) -> void:

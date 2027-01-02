@@ -21,8 +21,10 @@ func run() -> void:
 		_window = window
 		tree.root.size = window
 		await _battle()
+		await _conquest()
 		await _grimoire()
 		await _pause()
+		await _first_menu()
 		await _main_menu()
 	tree.root.size = usual
 	runner.forget_profile()
@@ -100,6 +102,35 @@ func _battle() -> void:
 	player.status.clear()
 
 
+## Каждое испытание, и то, что пишет печать до него и после.
+func _conquest() -> void:
+	var hud: Node = tree.current_scene.get_node("Hud")
+	var conquest_now := conquest
+	conquest_now.changed.emit()
+	await wait(0.05)
+	_check_screen("печати", hud)
+	var district := conquest_now.districts[0]
+	var usual := district.data
+	for kind: DistrictData.Kind in DistrictData.TRIALS:
+		district.data = usual.duplicate()
+		district.data.trial = kind
+		conquest_now.challenge(district)
+		await wait(0.1)
+		_check_screen(DistrictData.TRIALS[kind], hud)
+		if kind == DistrictData.Kind.RESCUE:
+			await shot("9_layout_trial_%d" % _window.x)
+		conquest_now._end_trial()
+	district.data = usual
+	for phase: Conquest.Phase in Conquest.Phase.values():
+		conquest_now.phase = phase
+		conquest_now.changed.emit()
+		await wait(0.05)
+		_check_screen("захват, глава %d" % phase, hud)
+	conquest_now.phase = Conquest.Phase.SEALS
+	conquest_now._end_trial()
+	clear_enemies()
+
+
 func _longest_trophy() -> AbilityData:
 	var longest: AbilityData = null
 	for location in LocationData.all():
@@ -162,18 +193,38 @@ func _pause() -> void:
 	await wait(0.05)
 	_check_screen("итог забега", menu)
 	await shot("9_layout_defeat_%d" % _window.x)
+	menu.show_victory(session)
+	await wait(0.05)
+	_check_screen("итог победы", menu)
+	await shot("9_layout_victory_%d" % _window.x)
 	menu.hide()
+
+
+## Меню того, кто ещё ничего не покорил: здесь самая длинная подсказка.
+func _first_menu() -> void:
+	Profile.conquests.clear()
+	var layer := _open_menu()
+	await wait(0.1)
+	_check_screen("первое меню", layer)
+	await shot("9_layout_first_menu_%d" % _window.x)
+	layer.queue_free()
+
+
+func _open_menu() -> CanvasLayer:
+	var layer := CanvasLayer.new()
+	layer.layer = 90
+	layer.add_child(load("res://ui/menu/main_menu.tscn").instantiate())
+	tree.root.add_child(layer)
+	return layer
 
 
 func _main_menu() -> void:
 	Profile.blood = HUGE
 	for location in LocationData.all():
 		Profile.records[location.id] = HUGE
-	var layer := CanvasLayer.new()
-	layer.layer = 90
-	var menu: Control = load("res://ui/menu/main_menu.tscn").instantiate()
-	layer.add_child(menu)
-	tree.root.add_child(layer)
+		Profile.conquests[location.id] = HUGE
+	var layer := _open_menu()
+	var menu: Control = layer.get_child(0)
 	await wait(0.1)
 	_check_screen("главное меню", menu)
 	await shot("9_layout_menu_%d" % _window.x)
